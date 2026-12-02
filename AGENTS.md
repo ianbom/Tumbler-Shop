@@ -1,27 +1,40 @@
-# Repository guide
+# Panduan agen Tumbler
 
-## Stack and boundaries
-- Laravel 13 / PHP 8.3 backend; Inertia 3 + React 19 + TypeScript frontend.
-- Browser entrypoints: `resources/js/app.tsx` and `resources/css/app.css`; route/page wiring starts in `routes/web.php`, with Inertia pages under `resources/js/pages`.
-- `resources/js/actions`, `resources/js/routes`, and `resources/js/wayfinder` are Wayfinder-generated. Change Laravel routes/controllers, then let the Vite Wayfinder plugin regenerate them; do not hand-edit generated files.
-- Use generated Wayfinder functions for frontend links/forms that target Laravel routes, not hardcoded URLs.
-- Shared Inertia props live in `app/Http/Middleware/HandleInertiaRequests.php`; changes there affect every page.
+Tumbler adalah nama kerja toko botol minum yang diadaptasi dari AxeGear. Gunakan pola storefront dan alur e-commerce yang sudah ada. Target katalog adalah satu halaman produk dengan SKU terpisah untuk setiap kombinasi kapasitas dan warna yang dijual.
 
-## Setup and runtime
-- Full setup: `composer run setup`. It installs both ecosystems, creates `.env`, generates the key, runs migrations, then builds assets.
-- Local stack: `composer run dev`. It starts the Laravel server, queue listener, and Vite together; queued behavior can differ from tests because tests force `QUEUE_CONNECTION=sync`.
-- Local defaults use SQLite plus database-backed sessions, cache, and queues. Ensure the configured SQLite database exists and migrations have run.
-- Biteship and Midtrans flows need `BITESHIP_API_KEY`, `MIDTRANS_SERVER_KEY`, and `MIDTRANS_CLIENT_KEY`; ordinary tests should fake external HTTP.
+<!-- bmad:context -->
+<!-- Verified 2026-12-02 against 5c58f98. Managed by bmad-project-context. -->
 
-## Verification
-- Canonical full check: `composer run ci:check`; order is ESLint check, Prettier check, TypeScript, then PHP lint/test.
-- PHP suite: `composer test`. This clears config, checks Pint, then runs Pest.
-- Focus one Pest file/test: `php artisan test tests/Feature/FooTest.php` or `php artisan test --filter="test name"`.
-- Frontend-only checks: `npm run lint:check && npm run format:check && npm run types:check`.
-- Apply formatters deliberately: `composer run lint` for PHP; `npm run lint` fixes ESLint findings; `npm run format` rewrites `resources/`.
-- Pest uses in-memory SQLite, array cache/session/mail, and synchronous queues. `RefreshDatabase` is imported but not globally enabled in `tests/Pest.php`; opt tests into it when isolation requires it.
+## Baca sesuai tugas
 
-## Frontend constraints
-- `@/*` resolves to `resources/js/*`.
-- ESLint requires top-level type imports and alphabetized import groups. It intentionally ignores generated Wayfinder directories and `resources/js/components/ui/*`.
-- Vite excludes `leaflet` and `react-leaflet` from dependency optimization; preserve this unless map behavior is revalidated.
+- Katalog, varian, dan cakupan fitur. Baca [PRD](prd.md) untuk aturan bisnis, alur pembeli/admin, dan kriteria penerimaan.
+- UI, konten toko, dan aksesibilitas. Baca [panduan desain](design.md) untuk bentuk katalog, foto produk, dan keadaan pemilih varian.
+- Perubahan lintas modul, stok, pembayaran, dan pengiriman. Baca [arsitektur](docs/architecture.md) untuk perilaku saat ini, batas modul, dan kontrak integrasi.
+- Jika `.codegraph/` berisi indeks, gunakan `codegraph_explore` atau `codegraph explore "<simbol atau pertanyaan>"` sebelum pencarian teks atau pembacaan file untuk memahami kode. Gunakan pencarian biasa jika indeks belum tersedia.
+
+## Batas implementasi
+
+- Backend Laravel 13 dan PHP 8.3+, frontend Inertia 3, React 19, dan TypeScript. Rute berawal di `routes/web.php` dan `routes/api.php`. Halaman Inertia ada di `resources/js/pages`.
+- `resources/js/actions`, `resources/js/routes`, dan `resources/js/wayfinder` adalah hasil Wayfinder. Ubah rute/controller Laravel dan regenerasikan lewat plugin Vite. Gunakan fungsi rute hasil Wayfinder untuk tautan dan form Laravel.
+- Browser masuk lewat `resources/js/app.tsx` dan `resources/css/app.css`. Perubahan shared props di `app/Http/Middleware/HandleInertiaRequests.php` memengaruhi semua halaman.
+- `@/*` mengarah ke `resources/js/*`. Gunakan top-level type imports dan urutan grup import ESLint. ESLint mengecualikan direktori Wayfinder dan `resources/js/components/ui/*`. Pertahankan pengecualian optimasi Vite untuk `leaflet` dan `react-leaflet` kecuali perilaku peta diuji kembali.
+
+## Setup dan verifikasi
+
+- `composer run setup` menyiapkan dependensi, `.env`, key, migrasi, dan build. `composer run dev` menjalankan Laravel, Vite, worker antrean, dan scheduler. Default lokal memakai SQLite dan driver database untuk session, cache, serta queue.
+- Checkout memakai DOKU dan Biteship. Rujuk `.env.example` serta `config/services.php` untuk nama konfigurasi. Gunakan HTTP fake untuk tes aplikasi yang menyentuh provider.
+- `composer run ci:check` menjalankan ESLint, Prettier, TypeScript, Pint, dan Pest. Gunakan `composer test` untuk sisi PHP. Untuk satu kasus gunakan `php artisan test --filter="nama tes"`.
+- Tes Pest memakai SQLite in-memory, array cache/session/mail, dan antrean sinkron. Aktifkan `RefreshDatabase` di tes yang memerlukan isolasi database. Untuk frontend gunakan `npm run lint:check`, `npm run format:check`, dan `npm run types:check`.
+- Terapkan formatter secara sengaja. `composer run lint` menjalankan Pint, `npm run lint` memperbaiki temuan ESLint, dan `npm run format` menulis ulang file yang cocok di `resources/`.
+
+<!-- /bmad:context -->
+
+## BMad di Codex
+
+- Dalam sesi Codex baru, gunakan `$bmad` untuk status dan memilih workflow. Untuk pembaruan instruksi repo gunakan `$bmad-project-context`. Untuk revisi produk, UX, atau arsitektur, sebutkan dokumen yang relevan dari daftar di atas.
+- BMad Core Tools dan Method dipasang per proyek. Konfigurasi tim berada di `_bmad/config.toml`. Simpan artefak kerja BMad di `_bmad-output/`. Perbarui dokumen yang ditautkan di atas saat keputusan menjadi acuan proyek.
+- Periksa instalasi dengan `npx --yes bmad-method@7.1.0 status`.
+
+## Catatan perubahan
+
+Setiap selesai mengubah repo, catat perubahan di [CHANGELOG.md](CHANGELOG.md) pada tanggal pengerjaan. Tulis satu butir per perubahan yang berkaitan, sertakan area yang terdampak, alasan bila relevan, dan hasil verifikasi yang dijalankan.

@@ -19,11 +19,6 @@ class ProductBrowsingService
 {
     public function homeData(Request $request): array
     {
-        $banners = $this->activeBanners('homepage')->get();
-        $collectionBanners = $this->activeBanners('collection')
-            ->limit(2)
-            ->get();
-        $ctaBanner = $this->activeBanners('cta')->first();
         $sort = match ($request->query('sort')) {
             'best_seller' => 'best_seller',
             'price' => 'price',
@@ -33,10 +28,10 @@ class ProductBrowsingService
 
         return [
             'canRegister' => Features::enabled(Features::registration()),
-            'heroBanners' => $banners->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
-            'promoBanner' => $this->bannerCard($banners->skip(1)->first()),
-            'ctaBanner' => $this->bannerCard($ctaBanner),
-            'collectionBanners' => $collectionBanners->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
+            'heroBanners' => fn () => $this->activeBanners('homepage')->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
+            'promoBanner' => fn () => $this->bannerCard($this->activeBanners('homepage')->skip(1)->first()),
+            'ctaBanner' => fn () => $this->bannerCard($this->activeBanners('cta')->first()),
+            'collectionBanners' => fn () => $this->activeBanners('collection')->limit(2)->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
             'collections' => Collection::query()->where('is_active', true)->orderBy('sort_order')->get(['name', 'slug', 'banner_mobile_url']),
             'hajjSeries' => fn () => $this->productsForSection('hajj', 3),
             'wePresent' => fn () => $this->productsForSection('new_arrival', 5),

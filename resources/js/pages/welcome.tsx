@@ -8,6 +8,8 @@ import {
     MessageCircle,
     Mountain,
     Package,
+    Pause,
+    Play,
     Tag,
     Truck,
 } from 'lucide-react';
@@ -114,6 +116,7 @@ function Hero({
     const [index, setIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
+    const [paused, setPaused] = useState(false);
     const banner = total > 0 ? slides[index % total] : defaultBanner;
     const href =
         banner.button_url &&
@@ -124,6 +127,7 @@ function Hero({
     useEffect(() => {
         if (
             total < 2 ||
+            paused ||
             hovered ||
             focused ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -137,7 +141,7 @@ function Hero({
         );
 
         return () => window.clearInterval(timer);
-    }, [total, hovered, focused]);
+    }, [total, paused, hovered, focused]);
 
     return (
         <section
@@ -194,6 +198,18 @@ function Hero({
                             }
                         >
                             <ChevronRight size={20} aria-hidden="true" />
+                        </button>
+                        <button
+                            className="shop-home-hero-pause"
+                            type="button"
+                            aria-label={paused ? 'Putar banner' : 'Jeda banner'}
+                            onClick={() => setPaused((current) => !current)}
+                        >
+                            {paused ? (
+                                <Play size={16} aria-hidden="true" />
+                            ) : (
+                                <Pause size={16} aria-hidden="true" />
+                            )}
                         </button>
                     </div>
                 )}

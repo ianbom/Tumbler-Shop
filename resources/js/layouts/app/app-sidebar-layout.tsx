@@ -1,0 +1,25 @@
+import { AppContent } from '@/components/app-content';
+import { AppShell } from '@/components/app-shell';
+import { AppSidebar } from '@/components/app-sidebar';
+import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { Toaster } from '@/components/ui/sonner';
+import type { AppLayoutProps } from '@/types';
+
+export default function AppSidebarLayout({
+    children,
+    breadcrumbs = [],
+}: AppLayoutProps) {
+    return (
+        <AppShell variant="sidebar">
+            <AppSidebar />
+            <AppContent
+                variant="sidebar"
+                className="overflow-x-clip bg-canvas text-ink selection:bg-primary selection:text-white"
+            >
+                <AppSidebarHeader breadcrumbs={breadcrumbs} />
+                {children}
+                <Toaster />
+            </AppContent>
+        </AppShell>
+    );
+}

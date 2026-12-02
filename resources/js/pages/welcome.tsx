@@ -1,0 +1,721 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+    ArrowRight,
+    Backpack,
+    ChevronLeft,
+    ChevronRight,
+    Grid2X2,
+    MessageCircle,
+    Mountain,
+    Package,
+    Tag,
+    Truck,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import ShopProductCard from '@/components/ShopProductCard';
+import type { ProductCard } from '@/components/ShopProductCard';
+import ShopLayout from '@/layouts/shop-layout';
+import { normalizeWhatsappPhone } from '@/lib/utils';
+import {
+    about,
+    contact,
+    home,
+    list,
+    login,
+    myOrder,
+    newProduct,
+} from '@/routes';
+import { shipping } from '@/routes/policy';
+
+type Banner = {
+    id: number;
+    title: string;
+    subtitle: string | null;
+    image_desktop_url: string | null;
+    image_mobile_url: string | null;
+    button_text: string | null;
+    button_url: string | null;
+};
+
+type Category = {
+    id: number;
+    name: string;
+    slug: string;
+    image_url: string | null;
+    products_count: number;
+};
+
+type HomeSort = {
+    sort: 'latest' | 'best_seller' | 'price';
+    order: 'asc' | 'desc';
+};
+
+type Props = {
+    heroBanners: (Banner | null)[];
+    ctaBanner: Banner | null;
+    mostLoved: (Omit<ProductCard, 'title'> & { name: string })[];
+    homeCategories: Category[];
+    homePromoCount: number;
+    homeProducts: ProductCard[];
+    homeSort: HomeSort;
+};
+
+const defaultBanner: Banner = {
+    id: 0,
+    title: 'Jelajahi perlengkapan AxeGear untuk trail, enduro, dan aktivitas outdoor',
+    subtitle: null,
+    image_desktop_url: '/img/all-product.webp',
+    image_mobile_url: null,
+    button_text: null,
+    button_url: null,
+};
+
+const sorts = [
+    { label: 'Terbaru', sort: 'latest', order: 'desc' },
+    { label: 'Terlaris', sort: 'best_seller', order: 'desc' },
+    { label: 'Harga Terendah', sort: 'price', order: 'asc' },
+    { label: 'Harga Tertinggi', sort: 'price', order: 'desc' },
+] as const;
+
+const formatCount = new Intl.NumberFormat('id-ID');
+
+function HomeLink({
+    href,
+    className,
+    children,
+}: {
+    href: string;
+    className?: string;
+    children: ReactNode;
+}) {
+    return /^https?:\/\//i.test(href) ? (
+        <a href={href} className={className}>
+            {children}
+        </a>
+    ) : (
+        <Link href={href} className={className}>
+            {children}
+        </Link>
+    );
+}
+
+function Hero({
+    banners,
+    contactHref,
+}: {
+    banners: (Banner | null)[];
+    contactHref: string;
+}) {
+    const slides = banners.filter((banner): banner is Banner =>
+        Boolean(banner?.image_desktop_url || banner?.image_mobile_url),
+    );
+    const total = slides.length;
+    const [index, setIndex] = useState(0);
+    const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
+    const banner = total > 0 ? slides[index % total] : defaultBanner;
+    const href =
+        banner.button_url &&
+        /^(?:\/(?![/\\])|https?:\/\/)/i.test(banner.button_url)
+            ? banner.button_url
+            : list.url();
+
+    useEffect(() => {
+        if (
+            total < 2 ||
+            hovered ||
+            focused ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            return;
+        }
+
+        const timer = window.setInterval(
+            () => setIndex((current) => (current + 1) % total),
+            5000,
+        );
+
+        return () => window.clearInterval(timer);
+    }, [total, hovered, focused]);
+
+    return (
+        <section
+            className="shop-home-hero"
+            aria-label="Koleksi AxeGear"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setFocused(false);
+                }
+            }}
+        >
+            <div className="shop-home-hero-media">
+                <HomeLink href={href} className="shop-home-hero-link">
+                    <picture>
+                        {banner.image_mobile_url && (
+                            <source
+                                media="(max-width: 767px)"
+                                srcSet={banner.image_mobile_url}
+                            />
+                        )}
+                        <img
+                            src={
+                                banner.image_desktop_url ??
+                                banner.image_mobile_url ??
+                                defaultBanner.image_desktop_url ??
+                                undefined
+                            }
+                            alt={banner.title}
+                            fetchPriority="high"
+                        />
+                    </picture>
+                </HomeLink>
+                {total > 1 && (
+                    <div className="shop-home-hero-controls">
+                        <button
+                            type="button"
+                            aria-label="Banner sebelumnya"
+                            onClick={() =>
+                                setIndex(
+                                    (current) => (current + total - 1) % total,
+                                )
+                            }
+                        >
+                            <ChevronLeft size={20} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Banner berikutnya"
+                            onClick={() =>
+                                setIndex((current) => (current + 1) % total)
+                            }
+                        >
+                            <ChevronRight size={20} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
+            </div>
+            <div className="shop-home-hero-caption">
+                <h2>{banner.title}</h2>
+                {banner.subtitle && <p>{banner.subtitle}</p>}
+                <div className="shop-home-actions">
+                    <HomeLink
+                        href={href}
+                        className="shop-button shop-button-primary"
+                    >
+                        {banner.button_text || 'Jelajahi Koleksi'}
+                    </HomeLink>
+                    <HomeLink href={contactHref} className="shop-button">
+                        Hubungi CS Sebelum Order
+                    </HomeLink>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function CategoryTile({
+    href,
+    name,
+    label,
+    image,
+    promo = false,
+    all = false,
+}: {
+    href: string;
+    name: string;
+    label: string;
+    image?: string | null;
+    promo?: boolean;
+    all?: boolean;
+}) {
+    const Icon = promo ? Tag : Grid2X2;
+
+    return (
+        <Link
+            className="shop-home-category"
+            href={href}
+            data-promo={promo || undefined}
+        >
+            <div
+                className="shop-home-category-image"
+                data-all={all || undefined}
+            >
+                {image ? (
+                    <img src={image} alt="" loading="lazy" decoding="async" />
+                ) : (
+                    <Icon size={40} aria-hidden="true" />
+                )}
+            </div>
+            <div className="shop-home-category-label">
+                <h3>{name}</h3>
+                <p>{label}</p>
+                <span className="shop-home-section-link">
+                    Lihat Produk <ArrowRight size={13} aria-hidden="true" />
+                </span>
+            </div>
+        </Link>
+    );
+}
+
+function carouselBounds(scroller: HTMLDivElement) {
+    return {
+        previous: scroller.scrollLeft > 1,
+        next:
+            scroller.scrollLeft <
+            scroller.scrollWidth - scroller.clientWidth - 1,
+    };
+}
+
+function BestSellers({
+    products,
+    isAuthenticated,
+}: {
+    products: Props['mostLoved'];
+    isAuthenticated: boolean;
+}) {
+    const carousel = useRef<HTMLDivElement>(null);
+    const [{ previous, next }, setBounds] = useState({
+        previous: false,
+        next: false,
+    });
+
+    useEffect(() => {
+        const scroller = carousel.current;
+
+        if (!scroller) {
+            return;
+        }
+
+        const observer = new ResizeObserver(() =>
+            setBounds(carouselBounds(scroller)),
+        );
+        observer.observe(scroller);
+
+        return () => observer.disconnect();
+    }, [products.length]);
+
+    function move(direction: number) {
+        const scroller = carousel.current;
+        const firstCard = scroller?.firstElementChild;
+
+        if (!scroller || !firstCard) {
+            return;
+        }
+
+        const step =
+            firstCard.getBoundingClientRect().width +
+            parseFloat(getComputedStyle(scroller).columnGap);
+        scroller.scrollBy({
+            left: step * direction,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 'instant'
+                : 'smooth',
+        });
+    }
+
+    return (
+        <section
+            className="shop-home-section shop-home-best"
+            aria-labelledby="home-best-sellers"
+        >
+            <div className="shop-container">
+                <div className="shop-home-section-head">
+                    <div>
+                        <h2 id="home-best-sellers">Best Sellers</h2>
+                        <p>Produk favorit pelanggan AxeGear</p>
+                    </div>
+                    {products.length > 0 && (
+                        <div className="shop-home-carousel-buttons">
+                            <button
+                                type="button"
+                                aria-label="Best Sellers sebelumnya"
+                                aria-controls="home-best-carousel"
+                                disabled={!previous}
+                                onClick={() => move(-1)}
+                            >
+                                <ChevronLeft size={18} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="Best Sellers berikutnya"
+                                aria-controls="home-best-carousel"
+                                disabled={!next}
+                                onClick={() => move(1)}
+                            >
+                                <ChevronRight size={18} aria-hidden="true" />
+                            </button>
+                        </div>
+                    )}
+                </div>
+                {products.length > 0 ? (
+                    <div
+                        id="home-best-carousel"
+                        className="shop-home-carousel"
+                        ref={carousel}
+                        tabIndex={0}
+                        aria-label="Daftar produk Best Sellers"
+                        onScroll={(event) =>
+                            setBounds(carouselBounds(event.currentTarget))
+                        }
+                    >
+                        {products.map((product) => (
+                            <ShopProductCard
+                                key={product.id + ':' + product.is_wishlisted}
+                                product={{ ...product, title: product.name }}
+                                isAuthenticated={isAuthenticated}
+                                placement="home"
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <p className="shop-home-empty">
+                        Belum ada produk Best Sellers.
+                    </p>
+                )}
+            </div>
+        </section>
+    );
+}
+
+function HomeInformation({
+    contactHref,
+    orderHref,
+}: {
+    contactHref: string;
+    orderHref: string;
+}) {
+    return (
+        <>
+            <section className="shop-home-trust" aria-labelledby="home-trust">
+                <div className="shop-container">
+                    <div className="shop-home-centered">
+                        <p className="shop-home-eyebrow">
+                            Kenapa Belanja di AxeGear
+                        </p>
+                        <h2 id="home-trust">
+                            Bantuan Belanja dan Pesanan AxeGear
+                        </h2>
+                    </div>
+                    <div className="shop-home-trust-grid">
+                        <div>
+                            <Package size={32} aria-hidden="true" />
+                            <h3>Lacak Pesanan</h3>
+                            <p>
+                                Lihat status pesanan dan pengiriman dari akun
+                                Anda.
+                            </p>
+                            <Link className="shop-button" href={orderHref}>
+                                Cek Pesanan
+                            </Link>
+                        </div>
+                        <div>
+                            <MessageCircle size={32} aria-hidden="true" />
+                            <h3>Bantuan Belanja</h3>
+                            <p>
+                                Tanyakan stok, pilihan ukuran, atau detail
+                                produk ke tim AxeGear.
+                            </p>
+                            <HomeLink
+                                href={contactHref}
+                                className="shop-button shop-button-primary"
+                            >
+                                Hubungi CS
+                            </HomeLink>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section className="shop-home-story" aria-labelledby="home-story">
+                <div className="shop-container">
+                    <div className="shop-home-story-inner">
+                        <div className="shop-home-centered">
+                            <p className="shop-home-eyebrow">
+                                AxeGear Performance Gear
+                            </p>
+                            <h2 id="home-story">
+                                Perlengkapan untuk Perjalanan Berikutnya
+                            </h2>
+                            <p>
+                                Temukan perlengkapan untuk trail, enduro, dan
+                                aktivitas outdoor dalam koleksi AxeGear.
+                            </p>
+                            <div className="shop-home-story-highlights">
+                                <Link href={list.url()}>
+                                    <Backpack size={16} aria-hidden="true" />{' '}
+                                    Perlengkapan trail dan enduro
+                                </Link>
+                                <HomeLink href={contactHref}>
+                                    <MessageCircle
+                                        size={16}
+                                        aria-hidden="true"
+                                    />{' '}
+                                    Bantuan stok dan ukuran
+                                </HomeLink>
+                            </div>
+                        </div>
+                        <div className="shop-home-story-grid">
+                            {[
+                                {
+                                    icon: Backpack,
+                                    eyebrow: 'Perlengkapan',
+                                    title: 'Katalog AxeGear',
+                                    description:
+                                        'Jelajahi tas, hydropack, dan aksesori untuk aktivitas Anda.',
+                                    href: list.url(),
+                                    label: 'Lihat Katalog',
+                                },
+                                {
+                                    icon: Package,
+                                    eyebrow: 'Koleksi Terbaru',
+                                    title: 'Produk Baru',
+                                    description:
+                                        'Lihat perlengkapan yang baru hadir dalam koleksi AxeGear.',
+                                    href: newProduct.url(),
+                                    label: 'Lihat Produk Baru',
+                                },
+                                {
+                                    icon: Mountain,
+                                    eyebrow: 'Profil Merek',
+                                    title: 'Tentang AxeGear',
+                                    description:
+                                        'Kenali AxeGear dan koleksi perlengkapannya.',
+                                    href: about.url(),
+                                    label: 'Tentang Kami',
+                                },
+                            ].map(
+                                ({
+                                    icon: Icon,
+                                    eyebrow,
+                                    title,
+                                    description,
+                                    href,
+                                    label,
+                                }) => (
+                                    <article
+                                        key={title}
+                                        className="shop-home-story-card"
+                                    >
+                                        <span className="shop-home-story-tag">
+                                            {eyebrow}
+                                        </span>
+                                        <span className="shop-home-story-icon">
+                                            <Icon
+                                                size={22}
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <h3>{title}</h3>
+                                        <p>{description}</p>
+                                        <Link href={href}>
+                                            {label}
+                                            <ArrowRight
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                        </Link>
+                                    </article>
+                                ),
+                            )}
+                        </div>
+                        <div className="shop-home-story-footer shop-home-centered">
+                            <h3>Temukan Perlengkapan AxeGear Anda</h3>
+                            <p>
+                                Jelajahi koleksi atau hubungi kami untuk
+                                informasi produk.
+                            </p>
+                            <div className="shop-home-actions">
+                                <HomeLink
+                                    href={contactHref}
+                                    className="shop-button shop-home-gold"
+                                >
+                                    Hubungi AxeGear
+                                </HomeLink>
+                                <Link href={list.url()} className="shop-button">
+                                    Jelajahi Koleksi
+                                    <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section
+                className="shop-home-features"
+                aria-label="Pengiriman dan bantuan"
+            >
+                <div className="shop-container">
+                    <div className="shop-home-feature-grid">
+                        <Link href={shipping.url()}>
+                            <Truck size={27} aria-hidden="true" />
+                            <h2>Pengiriman</h2>
+                            <p>Lihat informasi pengiriman pesanan AxeGear.</p>
+                        </Link>
+                        <HomeLink href={contactHref}>
+                            <MessageCircle size={27} aria-hidden="true" />
+                            <h2>Bantuan Belanja</h2>
+                            <p>
+                                Hubungi tim AxeGear untuk pertanyaan seputar
+                                produk dan pesanan.
+                            </p>
+                        </HomeLink>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}
+
+export default function Welcome({
+    heroBanners,
+    ctaBanner,
+    mostLoved,
+    homeCategories,
+    homePromoCount,
+    homeProducts,
+    homeSort,
+}: Props) {
+    const { auth, shop } = usePage<{
+        auth: { user: unknown | null };
+        shop?: { contact_phone?: string | null };
+    }>().props;
+    const phone = normalizeWhatsappPhone(shop?.contact_phone);
+    const contactHref = phone ? 'https://wa.me/' + phone : contact.url();
+    const isAuthenticated = Boolean(auth.user);
+
+    return (
+        <ShopLayout>
+            <Head title="AxeGear" />
+            <div className="shop-home">
+                <h1 className="sr-only">AxeGear Performance Gear</h1>
+                <Hero banners={heroBanners} contactHref={contactHref} />
+                <section
+                    className="shop-home-section shop-home-categories"
+                    aria-labelledby="home-categories"
+                >
+                    <div className="shop-container">
+                        <div className="shop-home-section-head">
+                            <div>
+                                <h2 id="home-categories">Kategori Produk</h2>
+                                <p>Pilihan kategori AxeGear</p>
+                            </div>
+                            <Link
+                                href={list.url()}
+                                className="shop-home-section-link"
+                            >
+                                Lihat semua
+                                <ArrowRight size={14} aria-hidden="true" />
+                            </Link>
+                        </div>
+                        <div className="shop-home-grid">
+                            <CategoryTile
+                                href={list.url()}
+                                name="Semua"
+                                label="Lihat semua produk"
+                                all
+                            />
+                            <CategoryTile
+                                href={list.url({ query: { type: 'discount' } })}
+                                name="Promo"
+                                label={
+                                    formatCount.format(homePromoCount) +
+                                    ' produk'
+                                }
+                                image={ctaBanner?.image_desktop_url}
+                                promo
+                            />
+                            {homeCategories.map((category) => (
+                                <CategoryTile
+                                    key={category.id}
+                                    href={list.url({
+                                        query: { category: category.slug },
+                                    })}
+                                    name={category.name}
+                                    label={
+                                        formatCount.format(
+                                            category.products_count,
+                                        ) + ' produk'
+                                    }
+                                    image={category.image_url}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </section>
+                <BestSellers
+                    products={mostLoved}
+                    isAuthenticated={isAuthenticated}
+                />
+                <section
+                    className="shop-home-section shop-home-arrivals"
+                    aria-labelledby="home-arrivals"
+                >
+                    <div className="shop-container">
+                        <div className="shop-home-section-head">
+                            <div>
+                                <h2 id="home-arrivals">Our New Arrivals</h2>
+                                <p>Jelajahi koleksi perlengkapan AxeGear</p>
+                            </div>
+                            <nav
+                                className="shop-home-tabs shop-chip-row"
+                                aria-label="Urutan produk beranda"
+                            >
+                                {sorts.map(({ label, sort, order }) => (
+                                    <Link
+                                        key={label}
+                                        href={
+                                            sort === 'latest'
+                                                ? home.url()
+                                                : home.url({
+                                                      query: { sort, order },
+                                                  })
+                                        }
+                                        only={['homeProducts', 'homeSort']}
+                                        preserveScroll
+                                        preserveState
+                                        aria-current={
+                                            homeSort.sort === sort &&
+                                            homeSort.order === order
+                                                ? 'true'
+                                                : undefined
+                                        }
+                                    >
+                                        {label}
+                                    </Link>
+                                ))}
+                            </nav>
+                        </div>
+                        {homeProducts.length > 0 ? (
+                            <div className="shop-home-grid">
+                                {homeProducts.map((product) => (
+                                    <ShopProductCard
+                                        key={
+                                            product.id +
+                                            ':' +
+                                            product.is_wishlisted
+                                        }
+                                        product={product}
+                                        isAuthenticated={isAuthenticated}
+                                        placement="home"
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="shop-home-empty">
+                                Belum ada produk yang tersedia.
+                            </p>
+                        )}
+                    </div>
+                </section>
+                <HomeInformation
+                    contactHref={contactHref}
+                    orderHref={isAuthenticated ? myOrder.url() : login.url()}
+                />
+            </div>
+        </ShopLayout>
+    );
+}

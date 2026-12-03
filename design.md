@@ -10,6 +10,8 @@ status: draft
 
 Tumbler adalah nama kerja toko. Tata letak storefront yang ada menjadi acuan untuk katalog tumbler dan botol minum. [PRD](prd.md) · [Arsitektur](docs/architecture.md)
 
+Rancangan ini menjadi acuan adaptasi Tumbler. Storefront yang berjalan masih memakai identitas dan konten AxeGear. Lihat [spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) untuk rute, layar, dan keadaan yang tersedia, serta [sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) untuk token sumber dan selisih implementasi. Aturan SKU, stok, dan transaksi dirinci di [aturan bisnis](docs/product/BUSINESS-RULES.md).
+
 ## Daftar isi
 
 - [Tujuan situs dan kebutuhan pengunjung](#tujuan-situs-dan-kebutuhan-pengunjung)

@@ -7,27 +7,43 @@ Tumbler adalah nama kerja toko botol minum yang diadaptasi dari AxeGear. Gunakan
 
 ## Baca sesuai tugas
 
-- Katalog, varian, dan cakupan fitur. Baca [PRD](prd.md) untuk aturan bisnis, alur pembeli/admin, dan kriteria penerimaan.
-- UI, konten toko, dan aksesibilitas. Baca [panduan desain](design.md) untuk bentuk katalog, foto produk, dan keadaan pemilih varian.
-- Perubahan lintas modul, stok, pembayaran, dan pengiriman. Baca [arsitektur](docs/architecture.md) untuk perilaku saat ini, batas modul, dan kontrak integrasi.
+| Tugas | Dokumen acuan |
+| --- | --- |
+| Fitur, katalog, atau varian | [PRD](prd.md) · [Aturan bisnis](docs/product/BUSINESS-RULES.md) · [Arsitektur](docs/architecture.md) |
+| Alur stok, pembayaran, atau pengiriman | [Aturan bisnis](docs/product/BUSINESS-RULES.md) · [Alur sistem](docs/architecture/SYSTEM-FLOW.md) · [Aturan keamanan](docs/security/SECURITY-RULES.md) |
+| Database, model, atau migrasi | [ERD](docs/database/ERD.md) · [Kamus data](docs/database/DATA-DICTIONARY.md) · [Aturan database](docs/database/DATABASE-RULES.md) |
+| Login, sesi, atau akun | [Autentikasi](docs/security/AUTHENTICATION.md) · [Aturan keamanan](docs/security/SECURITY-RULES.md) |
+| Izin dan kepemilikan | [Otorisasi](docs/security/AUTHORIZATION.md) · [Aturan keamanan](docs/security/SECURITY-RULES.md) |
+| UI, konten, atau halaman | [Desain](design.md) · [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) · [Aturan frontend](docs/engineering/FRONTEND-RULES.md) |
+| Backend atau lintas modul | [Arsitektur](docs/architecture.md) · [Aturan backend](docs/engineering/BACKEND-RULES.md) · [Standar kode](docs/engineering/CODING-STANDARDS.md) |
+| Setup, kontribusi, atau informasi keamanan | [README](README.md) · [Kontribusi](CONTRIBUTING.md) · [Kebijakan keamanan](SECURITY.md) |
+
 - Jika `.codegraph/` berisi indeks, gunakan `codegraph_explore` atau `codegraph explore "<simbol atau pertanyaan>"` sebelum pencarian teks atau pembacaan file untuk memahami kode. Gunakan pencarian biasa jika indeks belum tersedia.
 
 ## Batas implementasi
 
-- Backend Laravel 13 dan PHP 8.3+, frontend Inertia 3, React 19, dan TypeScript. Rute berawal di `routes/web.php` dan `routes/api.php`. Halaman Inertia ada di `resources/js/pages`.
+- Backend Laravel 13, frontend Inertia 3, React 19, dan TypeScript. Gunakan PHP 8.4+ untuk lockfile saat ini. Rute berawal di `routes/web.php`, `routes/settings.php`, dan `routes/api.php`. Halaman Inertia ada di `resources/js/pages`.
 - `resources/js/actions`, `resources/js/routes`, dan `resources/js/wayfinder` adalah hasil Wayfinder. Ubah rute/controller Laravel dan regenerasikan lewat plugin Vite. Gunakan fungsi rute hasil Wayfinder untuk tautan dan form Laravel.
 - Browser masuk lewat `resources/js/app.tsx` dan `resources/css/app.css`. Perubahan shared props di `app/Http/Middleware/HandleInertiaRequests.php` memengaruhi semua halaman.
 - `@/*` mengarah ke `resources/js/*`. Gunakan top-level type imports dan urutan grup import ESLint. ESLint mengecualikan direktori Wayfinder dan `resources/js/components/ui/*`. Pertahankan pengecualian optimasi Vite untuk `leaflet` dan `react-leaflet` kecuali perilaku peta diuji kembali.
+- Dukung kontrak yang dipakai pelanggan dan data lama. Pelihara pemeriksaan akses server, idempotensi, reservasi stok dan voucher, serta snapshot riwayat. Bedakan baseline dari target kapasitas × warna saat memperbarui UI.
+- Lindungi perubahan pengguna. Batasi edit pada cakupan dan pertahankan dependensi yang sudah ada. Tindakan terhadap produksi, data destruktif, penambahan dependensi, commit, dan push mengikuti izin yang diberikan untuk tugas terkait. Jaga kredensial dan data pribadi di luar diff serta laporan.
 
 ## Setup dan verifikasi
 
-- `composer run setup` menyiapkan dependensi, `.env`, key, migrasi, dan build. `composer run dev` menjalankan Laravel, Vite, worker antrean, dan scheduler. Default lokal memakai SQLite dan driver database untuk session, cache, serta queue.
+- `composer run setup` menyiapkan lingkungan lokal baru. Perintah ini memasang dependensi, membuat key, menjalankan migrasi, dan membangun aset. `composer run dev` menjalankan Laravel, Vite, worker antrean, dan scheduler. `npm run build` membangun aset, termasuk setelah perubahan kontrak Wayfinder. [Setup](README.md#menjalankan-di-lokal)
 - Checkout memakai DOKU dan Biteship. Rujuk `.env.example` serta `config/services.php` untuk nama konfigurasi. Gunakan HTTP fake untuk tes aplikasi yang menyentuh provider.
 - `composer run ci:check` menjalankan ESLint, Prettier, TypeScript, Pint, dan Pest. Gunakan `composer test` untuk sisi PHP. Untuk satu kasus gunakan `php artisan test --filter="nama tes"`.
 - Tes Pest memakai SQLite in-memory, array cache/session/mail, dan antrean sinkron. Aktifkan `RefreshDatabase` di tes yang memerlukan isolasi database. Untuk frontend gunakan `npm run lint:check`, `npm run format:check`, dan `npm run types:check`.
 - Terapkan formatter secara sengaja. `composer run lint` menjalankan Pint, `npm run lint` memperbaiki temuan ESLint, dan `npm run format` menulis ulang file yang cocok di `resources/`.
 
 <!-- /bmad:context -->
+
+## Definition of Done
+
+- Verifikasi melalui entrypoint normal serta kondisi gagal yang relevan. Catat pemeriksaan yang lulus, yang gagal, dan yang belum dijalankan.
+- Perbarui dokumen pemilik kontrak yang berubah. Tandai persyaratan target, perbedaan implementasi, dan hal yang belum terverifikasi.
+- Periksa diff akhir, tautan, dan lingkup berkas. Catat perubahan serta hasil pemeriksaan di [changelog](CHANGELOG.md).
 
 ## BMad di Codex
 
@@ -37,4 +53,4 @@ Tumbler adalah nama kerja toko botol minum yang diadaptasi dari AxeGear. Gunakan
 
 ## Catatan perubahan
 
-Setiap selesai mengubah repo, catat perubahan di [CHANGELOG.md](CHANGELOG.md) pada tanggal pengerjaan. Tulis satu butir per perubahan yang berkaitan, sertakan area yang terdampak, alasan bila relevan, dan hasil verifikasi yang dijalankan.
+Setiap selesai mengubah repo, catat perubahan di bagian **Unreleased** pada [CHANGELOG.md](CHANGELOG.md). Sertakan tanggal pengerjaan, area yang terdampak, alasan bila relevan, dan hasil verifikasi yang dijalankan.

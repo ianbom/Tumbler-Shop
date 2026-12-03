@@ -10,13 +10,53 @@ status: draft
 
 Tumbler adalah nama kerja toko yang dikembangkan dari AxeGear. Dokumen ini mencatat batas sistem yang sudah berjalan dan kontrak varian yang dituju. Cakupan konversi dan kriteria penerimaan ada di [PRD](../prd.md). Struktur keputusan mengikuti [BMad v7.1.0 Architecture Spine](../.agents/skills/bmod-method/doc-templates/template-arch-spine.md).
 
+## Konteks dan sasaran arsitektur
+
+Peta di bawah menggambarkan baseline sumber `c36e930`. Arsitektur mendukung dua permukaan interaksi, storefront dan admin, dengan stok serta pesanan di satu aplikasi Laravel. Pemisahan proses pembayaran, pengiriman, dan persediaan diperlukan karena masing-masing mempunyai pemilik status dan waktu konfirmasi sendiri. Sasaran konversi adalah mengubah domain katalog sambil mempertahankan batas transaksi yang sudah ada. Untuk daftar kebutuhan lihat [PRD](../prd.md), untuk perilaku lihat [aturan bisnis](product/BUSINESS-RULES.md), dan untuk aliran lihat [alur sistem](architecture/SYSTEM-FLOW.md).
+
+```mermaid
+flowchart LR
+    Viewer[Pengunjung dan pembeli] --> Browser[Browser Inertia dan React]
+    Admin[Pengelola toko] --> Browser
+    Browser <-->|HTTP web| Laravel[Laravel storefront dan admin]
+    Laravel <--> Database[(Database Eloquent)]
+    Laravel --> Files[(Disk aset)]
+    Laravel <-->|Checkout, status, webhook| Doku[DOKU QRIS]
+    Laravel <-->|Tarif, booking, tracking, webhook| Biteship[Biteship]
+    Browser <-->|OAuth redirect| Google[Google OAuth]
+    Laravel <-->|Pertukaran dan profil OAuth| Google
+    Scheduler[Laravel scheduler] --> Laravel
+    Laravel --> Queue[(Antrean Laravel)]
+    Worker[Worker Laravel] --> Queue
+    Worker --> Mail[Transport mail]
+    Laravel -->|Email pengiriman| Mail
+```
+
 ## Stack dan batas sistem
 
 Laravel 13 melayani toko dan admin dalam satu aplikasi. Rute web menghubungkan controller ke halaman Inertia 3 dan endpoint JSON untuk tindakan seperti pemilihan ongkir. Controller memakai Form Request untuk validasi input dan mendelegasikan aturan bisnis ke service atau action. Eloquent dan migrasi mengatur relasi serta penyimpanan. Rute API menerima notifikasi eksternal DOKU dan Biteship. [Manifest PHP](../composer.json) · [Rute web](../routes/web.php) · [Rute API](../routes/api.php) · [Bootstrap Laravel](../bootstrap/app.php)
 
 React 19 dan TypeScript merender halaman Inertia dari `resources/js/pages`. `app.tsx` memilih layout admin, autentikasi, atau pengaturan berdasarkan nama halaman. Layout toko memakai `ShopLayout` untuk navigasi, konten, dan footer. Ini struktur awal dari AxeGear untuk adaptasi visual Tumbler. Props bersama seperti pengguna, jumlah isi keranjang, dan koleksi unggulan berasal dari `HandleInertiaRequests`. [Manifest frontend](../package.json) · [Entry point](../resources/js/app.tsx) · [CSS](../resources/css/app.css) · [Layout toko](../resources/js/layouts/shop-layout.tsx) · [Layout admin](../resources/js/layouts/app/app-sidebar-layout.tsx) · [Middleware Inertia](../app/Http/Middleware/HandleInertiaRequests.php)
 
+| Modul | Tanggung jawab dan batas dependensi | Titik masuk |
+| --- | --- | --- |
+| Katalog dan konten | Publik membaca produk terbit, kategori, koleksi, halaman kampanye, blog, dan galeri. Admin mengelola data, banner, aset, serta pengaturan toko. | [Browsing](../app/Services/Customer/ProductBrowsingService.php) · [Admin produk](../app/Services/Admin/ProductManagementService.php) · [Konten](../routes/web.php) |
+| Identitas dan akun | Fortify serta Google login membentuk sesi. Middleware dan pemeriksaan kepemilikan menentukan akses transaksi dan operasi admin. | [Autentikasi](security/AUTHENTICATION.md) · [Otorisasi](security/AUTHORIZATION.md) |
+| Pembelian dan persediaan | Keranjang menunjuk SKU. Checkout mengikat alamat, penawaran ongkir, voucher, total, dan snapshot. Aksi stok mengurus finalisasi dan pelepasan saat status memenuhi syarat. | [Keranjang](../app/Services/Customer/CartService.php) · [Checkout](../app/Services/Customer/CheckoutService.php) · [Aksi stok](../app/Actions/Stock) |
+| Pembayaran dan pengiriman | Klien provider mengurus HTTP dan normalisasi respons. Service, action, serta webhook memproses perubahan domain dengan batas transaksi lokal. | [Klien provider](../app/Services/Integrations) · [Alur](architecture/SYSTEM-FLOW.md) |
+| Operasi toko | Admin memproses order, memeriksa log, mengatur notifikasi dan alamat, serta membaca laporan dengan ekspor CSV. | [Admin order](../app/Services/Admin/OrderManagementService.php) · [Laporan](../app/Services/Admin/ReportService.php) |
+| Persistensi | Eloquent, constraint migrasi, dan snapshot menangani hubungan transaksi. Driver dapat dikonfigurasi. SQL laporan hanya mempunyai cabang SQLite dan sintaks bergaya MySQL. | [ERD](database/ERD.md) · [Aturan database](database/DATABASE-RULES.md) · [Laporan](../app/Services/Admin/ReportService.php) |
+
+## Runtime dan operasi
+
+- **HTTP dan rendering.** Blade memasang container Inertia dan aset Vite. Controller mengembalikan halaman Inertia, redirect, atau JSON/stream sesuai endpoint. Route API mencakup `/api/user` dengan Sanctum dan dua webhook provider. Konfigurasi menyalakan opsi SSR, tetapi peninjauan sumber belum memverifikasi worker SSR yang aktif. [Blade](../resources/views/app.blade.php) · [Inertia](../config/inertia.php) · [Rute API](../routes/api.php) · [Aturan frontend](engineering/FRONTEND-RULES.md)
+- **Proses latar.** `payments:sync-expired-doku` dijadwalkan tiap menit dan `shipments:replay-biteship-webhooks` tiap sepuluh menit. Keduanya `withoutOverlapping()`. Email pembayaran untuk penerima aktif masuk antrean setelah commit. Email saat shipment dibuat dikirim sinkron dalam request admin setelah transaksi booking. Aktivitas scheduler dan worker produksi perlu diverifikasi. [Jadwal](../routes/console.php) · [Job email](../app/Jobs/SendPaidOrderNotificationJob.php) · [Layanan shipment](../app/Services/Admin/ShipmentManagementService.php)
+- **Cache dan error.** Driver cache lokal default database. Rekonsiliasi pembayaran menggunakan `Cache::lock` per pembayaran, di samping row lock dan penanda domain. Validasi aplikasi memakai `ValidationException`; respons dan redirect dipetakan di controller. Log checkout, sinkronisasi, tracking, dan aktivitas admin merupakan bukti operasional yang tersedia di desain. Pengumpulan log, alarm, dan retensi produksi berstatus `UNKNOWN`. [Cache](../config/cache.php) · [Rekonsiliasi](../app/Actions/Payments/SyncDokuPaymentAction.php) · [Logging](../config/logging.php) · [Aturan keamanan](security/SECURITY-RULES.md)
+- **Deployment dan skala.** `public/` adalah titik masuk web. Build, storage file, cache/session/queue, worker, scheduler, dan integrasi provider menjadi dependensi operasi. Deployment aktif, topologi replika, dan penyimpanan bersama tidak terverifikasi dari kode. Banyak worker atau replika harus berbagi atau mengoordinasikan state yang bergantung pada database dan lock. Pemeriksaan kapasitas serta topologi aktual merupakan pekerjaan terpisah. [Entry point](../public/index.php) · [Composer](../composer.json) · [Filesystem](../config/filesystems.php) · [README](../README.md)
+
 ## Keputusan dan aturan lintas fitur
+
+Catatan berstatus `berlaku` merangkum kontrak kode pada baseline. Label `target` berasal dari persyaratan konversi. Format mengadaptasi konteks dan batas arc42 serta status, keputusan, dan dampak dari MADR. Riwayat lokal belum memuat alasan historis untuk setiap keputusan. [arc42](https://github.com/arc42/arc42-template) · [MADR](https://github.com/adr/madr)
 
 ### AD-1. Rute Laravel sebagai acuan frontend [berlaku]
 
@@ -38,7 +78,7 @@ Keranjang pelanggan menyimpan `product_variant_id`, kuantitas, dan harga saat it
 | --- | --- |
 | **Reserve** | Checkout memvalidasi ulang alamat milik pembeli, tarif Biteship yang dipilih untuk keranjang itu, harga, dimensi, dan stok. Dalam transaksi, server mengunci baris terkait, membuat pesanan serta snapshot alamat dan item, membuat pembayaran QRIS dan data awal pengiriman, lalu menaikkan `reserved_stock`. `user_id` dan `checkout_idempotency_key` mengidentifikasi pengulangan checkout. [Checkout](../app/Services/Customer/CheckoutService.php) · [Migrasi pesanan](../database/migrations/2026_04_30_000011_create_orders_table.php) |
 | **Commit** | Setelah `SUCCESS` DOKU tervalidasi, finalisasi mengurangi `stock` dan `reserved_stock`, menulis log stok, dan menandai `stock_finalized_at`. Pembayaran sukses yang datang setelah reservasi dilepas tetap dicatat sebagai uang masuk. Kasus itu menyimpan alasan kegagalan finalisasi untuk admin dan menahan proses pemenuhan. [Penerapan status](../app/Actions/Payments/ApplyDokuPaymentStatusAction.php) · [Finalisasi stok](../app/Actions/Stock/FinalizeReservedStockAction.php) · [Status admin](../app/Services/Admin/OrderManagementService.php) |
-| **Release** | Kedaluwarsa terverifikasi melepas reservasi stok dan voucher tanpa mengurangi stok fisik. Jalur kegagalan pembuatan checkout yang menutup pesanan juga melepas keduanya. Respons sukses DOKU yang cacat atau gagal disimpan dipertahankan untuk rekonsiliasi. Penanda `stock_released_at` dan `stock_finalized_at` mencegah pelepasan berulang. [Pelepasan stok](../app/Actions/Stock/ReleaseStockReservationAction.php) · [Checkout](../app/Services/Customer/CheckoutService.php) |
+| **Release** | Kedaluwarsa terverifikasi melepas reservasi stok dan voucher tanpa mengurangi stok fisik. Jalur kegagalan pembuatan checkout yang menutup pesanan juga melepas keduanya. Respons sukses DOKU yang cacat atau gagal disimpan dipertahankan untuk rekonsiliasi. `stock_released_at` dan `stock_finalized_at` menjaga pelepasan stok, sedangkan `voucher_released_at` menjaga pelepasan voucher. [Pelepasan stok](../app/Actions/Stock/ReleaseStockReservationAction.php) · [Pelepasan voucher](../app/Actions/Vouchers/ReleaseVoucherReservationAction.php) · [Checkout](../app/Services/Customer/CheckoutService.php) |
 
 ### AD-4. Bukti pembayaran dan pengiriman punya jalur terpisah [berlaku]
 
@@ -63,3 +103,15 @@ Migrasi adalah acuan skema. `DatabaseSeeder` memanggil `AxeGearSqlSeeder` dan `U
 | Katalog dan keranjang | Jalankan tes form varian, pilihan yang masuk ke keranjang, dan batas stok. Saat pemilih kapasitas diterapkan, periksa harga, stok, dan ID SKU pada dua kapasitas dengan warna sama serta kombinasi yang tidak tersedia. [Form varian](../tests/Feature/Admin/ProductVariantFormTest.php) · [Detail produk](../tests/Feature/Customer/ProductDetailCartStateTest.php) · [Stok keranjang](../tests/Feature/Customer/CartStockAvailabilityTest.php) |
 | Pembayaran dan pengiriman | Periksa bukti sukses berulang, kedaluwarsa terverifikasi, lookup gagal yang mempertahankan reservasi, dan webhook Biteship yang datang sebelum booking. [Webhook DOKU](../tests/Feature/Customer/DokuWebhookTest.php) · [Rekonsiliasi DOKU](../tests/Feature/Customer/DokuReconciliationTest.php) · [Ongkir Biteship](../tests/Feature/Customer/BiteshipShippingRateTest.php) · [Pemenuhan admin](../tests/Feature/Admin/OrderFulfillmentWorkflowTest.php) |
 | Data awal | Periksa penggantian katalog dan penolakan impor jika katalog masih dirujuk. [Tes seeder](../tests/Feature/AxeGearSqlSeederTest.php) |
+
+## Pertanyaan terbuka
+
+| ID | Keputusan atau bukti yang dibutuhkan | Acuan |
+| --- | --- | --- |
+| `OQ-01` | Nama, logo, foto, spesifikasi dan klaim yang disetujui, kontak, serta kebijakan toko Tumbler. | [PRD](../prd.md#keputusan-tertunda-dan-risiko) · [Desain](../design.md#keputusan-yang-masih-terbuka) |
+| `OQ-02` | Dataset awal, inventaris skema aktual tiap lingkungan, serta strategi menjaga riwayat ketika mengganti katalog atau memakai database lama. | [Aturan database](database/DATABASE-RULES.md#data-awal-dan-dump-axegear) |
+| `OQ-03` | Status lisensi aplikasi dan cakupan aset. | [README](../README.md#lisensi) |
+| `OQ-04` | Kanal pelaporan privat, dukungan versi, target penanganan, dan kebijakan pengungkapan. | [Kebijakan keamanan](../SECURITY.md#keputusan-yang-perlu-ditetapkan-pemilik) |
+| `OQ-05` | Kewajiban MFA, aturan penautan Google, pencabutan sesi, perlindungan admin terakhir, klasifikasi label, dan retensi data/log. | [Aturan keamanan](security/SECURITY-RULES.md#verifikasi-sebelum-produksi) |
+| `OQ-06` | Runtime, driver, ingress, layanan eksternal, worker/scheduler dan alur deployment produksi yang benar-benar aktif. | [Runtime](#runtime-dan-operasi) · [Deployment](../README.md#deployment) |
+| `OQ-07` | Strategi cabang, gate CI, kebutuhan reviewer, serta proses merge dan rilis. | [Kontribusi](../CONTRIBUTING.md#alur-yang-diusulkan) |

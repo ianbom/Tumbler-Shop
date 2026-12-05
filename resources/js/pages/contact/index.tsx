@@ -13,9 +13,6 @@ import type { FormEvent, ReactNode } from 'react';
 
 import ShopLayout from '@/layouts/shop-layout';
 
-const unsplash = (id: string, width = 1400) =>
-    `https://images.unsplash.com/${id}?auto=format&fit=crop&q=85&w=${width}`;
-
 interface ContactSettings {
     store_name: string | null;
     store_email: string | null;
@@ -40,7 +37,7 @@ function httpUrl(value: string | null): string | null {
 }
 
 const fieldClass =
-    'h-11 w-full rounded-none border border-[#BEBEBE] bg-white px-3 text-[13px] text-[#252525] outline-none focus:border-[#F58220] focus:ring-0';
+    'h-11 w-full rounded-none border border-input bg-white px-3 text-[13px] text-ink outline-none focus:border-primary focus:ring-0';
 
 export default function ContactIndex({
     contactSettings,
@@ -163,31 +160,29 @@ export default function ContactIndex({
     return (
         <ShopLayout>
             <Head title="Contact Us" />
-            <div className="bg-white text-[13px] text-[#171717] [&_a]:text-[12px] [&_button]:text-[12px] [&_input]:text-[13px] [&_label]:text-[12px] [&_p]:text-[13px] [&_select]:text-[13px] [&_textarea]:text-[13px]">
+            <div className="bg-white text-[13px] text-ink [&_a]:text-[12px] [&_button]:text-[12px] [&_input]:text-[13px] [&_label]:text-[12px] [&_p]:text-[13px] [&_select]:text-[13px] [&_textarea]:text-[13px]">
                 <section className="relative h-[320px] overflow-hidden sm:h-[340px]">
                     <img
-                        src={unsplash('photo-1558981806-ec527fa84c39', 1800)}
-                        alt="Enduro rider exploring an outdoor trail"
+                        src="/img/tumbler/hero.webp"
+                        alt="Ilustrasi koleksi Tumbler"
                         className="absolute inset-0 h-full w-full object-cover object-[65%_45%]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-white via-white/88 to-white/0" />
                     <div className="relative mx-auto flex h-full max-w-[1640px] items-center px-7 py-9 sm:px-11 lg:px-[76px]">
                         <div className="max-w-[390px]">
                             <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.04em] uppercase">
-                                <span className="h-px w-6 bg-[#F58220]" />
+                                <span className="h-px w-6 bg-primary" />
                                 Customer Support
                             </p>
-                            <h1 className="mt-3 text-[38px] leading-[0.93] font-black tracking-[-0.035em] uppercase sm:text-[50px]">
+                            <h1 className="shop-page-title mt-3 text-[38px] leading-[0.93] uppercase sm:text-[50px]">
                                 Let’s Talk
                             </h1>
                             <p className="mt-4 max-w-[420px] text-[16px] leading-[1.5]">
-                                Questions about products, orders, shipping, or
-                                warranty? Our team is here to help you find the
-                                answers you need.
+                                Hubungi kami untuk pertanyaan tentang produk, pesanan, atau pengiriman.
                             </p>
                             <a
                                 href="#contact-form"
-                                className="mt-5 inline-flex items-center gap-3 text-[14px] font-bold text-[#F58220]"
+                                className="mt-5 inline-flex items-center gap-3 text-[14px] font-bold text-primary"
                             >
                                 Contact Support{' '}
                                 <ArrowRight className="h-4 w-4" />
@@ -201,15 +196,15 @@ export default function ContactIndex({
                         <form
                             id="contact-form"
                             onSubmit={submitContact}
-                            className="border border-[#D8D8D8] p-5 sm:p-8"
+                            className="border border-hairline p-5 sm:p-8"
                         >
-                            <p className="text-[11px] font-bold tracking-[0.04em] text-[#F58220] uppercase">
+                            <p className="text-[11px] font-bold tracking-[0.04em] text-primary uppercase">
                                 Send Us a Message
                             </p>
                             <h2 className="mt-1 text-[29px] leading-none font-black">
                                 How Can We Help?
                             </h2>
-                            <p className="mt-2 text-[10px] text-[#666]">
+                            <p className="mt-2 text-[10px] text-muted-foreground">
                                 Isi nama dan pesan untuk membuka draft WhatsApp.
                                 Kirim pesan melalui WhatsApp setelah chat
                                 terbuka.
@@ -243,12 +238,12 @@ export default function ContactIndex({
                                             event.target.value.length,
                                         )
                                     }
-                                    className="h-[150px] w-full resize-none rounded-none border border-[#BEBEBE] p-3 text-[13px] outline-none focus:border-[#F58220]"
+                                    className="h-[150px] w-full resize-none rounded-none border border-input p-3 text-[13px] outline-none focus:border-primary"
                                     placeholder={'Tell us how we can help you.'}
                                 />
                                 <span
                                     id="contact-message-count"
-                                    className="block text-right text-[9px] text-[#777]"
+                                    className="block text-right text-[9px] text-muted-foreground"
                                 >
                                     {messageLength} / 1000
                                 </span>
@@ -257,13 +252,13 @@ export default function ContactIndex({
                                 <button
                                     type="submit"
                                     disabled={!whatsappPhone}
-                                    className="min-h-12 w-full rounded-none bg-[#F58220] px-6 py-3 text-[13px] font-bold text-white uppercase hover:bg-[#E67312] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                                    className="min-h-12 w-full rounded-none bg-primary px-6 py-3 text-[13px] font-bold text-white uppercase hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                 >
                                     Lanjutkan ke WhatsApp
                                 </button>
                             </div>
                             {!whatsappPhone && (
-                                <p className="mt-3 text-sm text-[#555]">
+                                <p className="mt-3 text-sm text-muted-foreground">
                                     Nomor WhatsApp toko belum tersedia.
                                 </p>
                             )}
@@ -278,8 +273,8 @@ export default function ContactIndex({
                             )}
                         </form>
 
-                        <aside className="bg-[linear-gradient(145deg,#181818,#080808)] px-7 py-8 text-white sm:px-10">
-                            <h2 className="text-[18px] font-black text-white uppercase">
+                        <aside className="bg-surface-soft px-7 py-8 text-ink sm:px-10">
+                            <h2 className="text-[18px] font-black uppercase">
                                 Support Information
                             </h2>
                             <div className="mt-4">
@@ -287,21 +282,21 @@ export default function ContactIndex({
                                     ({ icon: Icon, title, content, href }) => (
                                         <div
                                             key={title}
-                                            className="flex gap-5 border-b border-white/20 py-5"
+                                            className="flex gap-5 border-b border-hairline py-5"
                                         >
                                             <Icon
-                                                className="h-7 w-7 shrink-0 text-[#F58220]"
+                                                className="h-7 w-7 shrink-0 text-primary"
                                                 strokeWidth={1.7}
                                             />
                                             <div className="min-w-0">
-                                                <h3 className="text-[11px] font-black tracking-[0.03em] text-white uppercase">
+                                                <h3 className="text-[11px] font-black tracking-[0.03em] uppercase">
                                                     {title}
                                                 </h3>
-                                                <div className="mt-1 text-[11px] leading-[1.5] wrap-anywhere whitespace-pre-line text-white/85">
+                                                <div className="mt-1 text-[11px] leading-[1.5] wrap-anywhere whitespace-pre-line text-ink">
                                                     {href ? (
                                                         <a
                                                             href={href}
-                                                            className="underline underline-offset-2"
+                                                            className="text-primary underline underline-offset-2"
                                                         >
                                                             {content}
                                                         </a>
@@ -314,7 +309,7 @@ export default function ContactIndex({
                                     ),
                                 )}
                             </div>
-                            <p className="mt-5 max-w-[350px] text-[11px] leading-[1.5] text-white/75">
+                            <p className="mt-5 max-w-[350px] text-[11px] leading-[1.5] text-muted-foreground">
                                 Jelaskan kebutuhan Anda dengan jelas agar tim
                                 support dapat membantu melalui WhatsApp.
                             </p>
@@ -322,7 +317,7 @@ export default function ContactIndex({
                     </section>
 
                     <section className="mt-5 grid gap-5 lg:grid-cols-2">
-                        <div className="relative min-h-[260px] overflow-hidden border border-[#D8D8D8]">
+                        <div className="relative min-h-[260px] overflow-hidden border border-hairline">
                             {mapEmbedUrl ? (
                                 <iframe
                                     title={
@@ -335,7 +330,7 @@ export default function ContactIndex({
                                     referrerPolicy="no-referrer-when-downgrade"
                                 />
                             ) : (
-                                <p className="p-5 text-sm text-[#555]">
+                                <p className="p-5 text-sm text-muted-foreground">
                                     Lokasi toko belum tersedia.
                                 </p>
                             )}
@@ -350,14 +345,12 @@ export default function ContactIndex({
                                 </a>
                             )}
                         </div>
-                        <div className="border border-[#D8D8D8] p-5">
-                            <p className="text-[10px] font-bold text-[#F58220] uppercase">
+                        <div className="border border-hairline p-5">
+                            <p className="text-[10px] font-bold text-primary uppercase">
                                 Stay Connected
                             </p>
-                            <p className="mt-2 max-w-[520px] text-[10px] leading-[1.45] text-[#555]">
-                                Follow {settings.store_name || 'our store'} for
-                                product launches, athlete stories, riding
-                                inspiration, and event updates.
+                            <p className="mt-2 max-w-[520px] text-[10px] leading-[1.45] text-muted-foreground">
+                                Ikuti {settings.store_name || 'Tumbler'} untuk kabar produk dan panduan perawatan.
                             </p>
                             <div className="mt-10 grid grid-cols-2 gap-4 text-center">
                                 {socialLinks.map(
@@ -398,9 +391,7 @@ function Field({
     children: ReactNode;
 }) {
     return (
-        <label
-            className={`block text-[9px] font-medium text-[#333] ${className}`}
-        >
+        <label className={`block text-[9px] font-medium text-ink ${className}`}>
             <span className="mb-1.5 block">
                 {label}
                 {required && <span className="sr-only"> required</span>}

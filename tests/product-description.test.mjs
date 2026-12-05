@@ -36,37 +36,19 @@ const ProductSpecs = runInNewContext(compiled + '\nProductSpecs;', {
             dangerouslySetInnerHTML: { __html: html },
         }),
 });
-const render = (description, productLine = null, styleName = null) =>
+const render = (description) =>
     renderToStaticMarkup(
-        React.createElement(ProductSpecs, {
-            productDescription: description,
-            product: {
-                product_line: productLine,
-                style_name: styleName,
-                weight: 500,
-                dimensions: { length: 20, width: 10, height: 5 },
-            },
-        }),
+        React.createElement(ProductSpecs, { productDescription: description }),
     );
 
 for (const empty of [null, '', '   ']) {
-    assert.equal(render(empty, empty, empty), '');
+    assert.equal(render(empty), '');
 }
-const complete = render(
-    '<p>Product details</p><ul><li>Feature</li></ul>',
-    'Performance',
-    'Sport',
-);
-assert.match(complete, /Product details/);
-assert.match(complete, /Product Line/);
-assert.match(complete, /Style Name/);
-assert.doesNotMatch(complete, /Weight|Width|Length|Height|gram| cm/);
+const complete = render('<p>Product details</p><ul><li>Feature</li></ul>');
+assert.match(complete, /<p>Product details<\/p>/);
+assert.match(complete, /<ul><li>Feature<\/li><\/ul>/);
 assert.doesNotMatch(
-    render('<p>Description only</p>'),
-    /<dl|Product Line|Style Name/,
+    complete,
+    /Product Line|Style Name|Weight|Width|Length|Height/,
 );
-assert.match(render(null, 'Performance'), /Performance/);
-assert.doesNotMatch(render(null, 'Performance'), /Style Name|—/);
-assert.match(render(null, null, 'Sport'), /Sport/);
-assert.doesNotMatch(render(null, null, 'Sport'), /Product Line|—/);
 console.log('Product description checks passed.');

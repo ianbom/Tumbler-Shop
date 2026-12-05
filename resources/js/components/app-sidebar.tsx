@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     BarChart3,
     Bell,
@@ -26,6 +26,7 @@ import {
     WalletCards,
 } from 'lucide-react';
 import { index as emailNotificationsIndex } from '@/actions/App/Http/Controllers/Admin/EmailNotificationController';
+import AppLogo from '@/components/app-logo';
 import type { NavGroup } from '@/components/nav-main';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -39,6 +40,31 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as adminAdminUsers } from '@/routes/admin/admin-users';
+import { index as adminAuditLogs } from '@/routes/admin/audit-logs';
+import { index as adminBanners } from '@/routes/admin/banners';
+import { index as adminBiteshipWebhookLogs } from '@/routes/admin/biteship-webhook-logs';
+import { index as adminBlogs } from '@/routes/admin/blogs';
+import { index as adminCategories } from '@/routes/admin/categories';
+import { index as adminCollections } from '@/routes/admin/collections';
+import { index as adminCustomerAddresses } from '@/routes/admin/customer-addresses';
+import { index as adminCustomers } from '@/routes/admin/customers';
+import { index as adminGallery } from '@/routes/admin/gallery';
+import { edit as adminNewProduct } from '@/routes/admin/new-product';
+import { index as adminNotifications } from '@/routes/admin/notifications';
+import { index as adminOrders } from '@/routes/admin/orders';
+import { index as adminPaymentLogs } from '@/routes/admin/payment-logs';
+import { index as adminPayments } from '@/routes/admin/payments';
+import { index as adminProductVariants } from '@/routes/admin/product-variants';
+import { index as adminProducts } from '@/routes/admin/products';
+import { index as adminReports } from '@/routes/admin/reports';
+import { index as adminSettings } from '@/routes/admin/settings';
+import { index as adminShipments } from '@/routes/admin/shipments';
+import { index as adminStock } from '@/routes/admin/stock';
+import { logs as adminStockLogs } from '@/routes/admin/stock';
+import { index as adminVouchers } from '@/routes/admin/vouchers';
+import { index as adminWishlists } from '@/routes/admin/wishlists';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -54,8 +80,8 @@ const adminNavGroups: NavGroup[] = [
         title: 'Ringkasan',
         items: [
             {
-                title: 'Dashboard',
-                href: '/admin/dashboard',
+                title: 'Dasbor',
+                href: adminDashboard(),
                 icon: LayoutGrid,
             },
         ],
@@ -65,32 +91,32 @@ const adminNavGroups: NavGroup[] = [
         items: [
             {
                 title: 'Produk',
-                href: '/admin/products',
+                href: adminProducts(),
                 icon: Package,
             },
             {
                 title: 'Varian',
-                href: '/admin/product-variants',
+                href: adminProductVariants(),
                 icon: Boxes,
             },
             {
                 title: 'Kategori',
-                href: '/admin/categories',
+                href: adminCategories(),
                 icon: Tags,
             },
             {
                 title: 'Koleksi',
-                href: '/admin/collections',
+                href: adminCollections(),
                 icon: Layers3,
             },
             {
                 title: 'Stok',
-                href: '/admin/stock',
+                href: adminStock(),
                 icon: BarChart3,
             },
             {
                 title: 'Log Stok',
-                href: '/admin/stock/logs',
+                href: adminStockLogs(),
                 icon: ReceiptText,
             },
         ],
@@ -100,27 +126,27 @@ const adminNavGroups: NavGroup[] = [
         items: [
             {
                 title: 'Pesanan',
-                href: '/admin/orders',
+                href: adminOrders(),
                 icon: ShoppingBag,
             },
             {
                 title: 'Pembayaran',
-                href: '/admin/payments',
+                href: adminPayments(),
                 icon: WalletCards,
             },
             {
                 title: 'Log Pembayaran',
-                href: '/admin/payment-logs',
+                href: adminPaymentLogs(),
                 icon: FileText,
             },
             {
                 title: 'Pengiriman',
-                href: '/admin/shipments',
+                href: adminShipments(),
                 icon: Truck,
             },
             {
                 title: 'Log Biteship',
-                href: '/admin/biteship-webhook-logs',
+                href: adminBiteshipWebhookLogs(),
                 icon: ClipboardList,
             },
         ],
@@ -130,22 +156,22 @@ const adminNavGroups: NavGroup[] = [
         items: [
             {
                 title: 'Pelanggan',
-                href: '/admin/customers',
+                href: adminCustomers(),
                 icon: Users,
             },
             {
                 title: 'Alamat',
-                href: '/admin/customer-addresses',
+                href: adminCustomerAddresses(),
                 icon: Home,
             },
             {
                 title: 'Notifikasi',
-                href: '/admin/notifications',
+                href: adminNotifications(),
                 icon: Bell,
             },
             {
                 title: 'Insight Wishlist',
-                href: '/admin/wishlists',
+                href: adminWishlists(),
                 icon: Heart,
             },
         ],
@@ -155,27 +181,27 @@ const adminNavGroups: NavGroup[] = [
         items: [
             {
                 title: 'Voucher',
-                href: '/admin/vouchers',
+                href: adminVouchers(),
                 icon: CircleDollarSign,
             },
             {
                 title: 'Banner',
-                href: '/admin/banners',
+                href: adminBanners(),
                 icon: Image,
             },
             {
                 title: 'Blog',
-                href: '/admin/blogs',
+                href: adminBlogs(),
                 icon: Newspaper,
             },
             {
-                title: 'Gallery',
-                href: '/admin/gallery',
+                title: 'Galeri',
+                href: adminGallery(),
                 icon: Images,
             },
             {
-                title: 'New Product',
-                href: '/admin/new-product',
+                title: 'Produk Baru',
+                href: adminNewProduct(),
                 icon: Package,
             },
         ],
@@ -185,37 +211,37 @@ const adminNavGroups: NavGroup[] = [
         items: [
             {
                 title: 'Laporan Penjualan',
-                href: '/admin/reports/sales',
+                href: adminReports('sales'),
                 icon: BarChart3,
             },
             {
                 title: 'Laporan Produk',
-                href: '/admin/reports/products',
+                href: adminReports('products'),
                 icon: ClipboardList,
             },
             {
                 title: 'Laporan Pelanggan',
-                href: '/admin/reports/customers',
+                href: adminReports('customers'),
                 icon: Users,
             },
             {
                 title: 'Laporan Pengiriman',
-                href: '/admin/reports/shipments',
+                href: adminReports('shipments'),
                 icon: Truck,
             },
             {
                 title: 'Laporan Voucher',
-                href: '/admin/reports/vouchers',
+                href: adminReports('vouchers'),
                 icon: CircleDollarSign,
             },
             {
                 title: 'Log Audit',
-                href: '/admin/audit-logs',
+                href: adminAuditLogs(),
                 icon: ShieldCheck,
             },
             {
                 title: 'Pengaturan',
-                href: '/admin/settings',
+                href: adminSettings(),
                 icon: Settings,
             },
             {
@@ -225,35 +251,38 @@ const adminNavGroups: NavGroup[] = [
             },
             {
                 title: 'Pengguna Admin',
-                href: '/admin/admin-users',
+                href: adminAdminUsers(),
                 icon: UserCog,
             },
         ],
     },
 ];
 
-export function AppSidebar() {
-    const { url } = usePage();
-    const isAdmin = url.startsWith('/admin');
-    const homeHref = isAdmin ? '/admin/dashboard' : dashboard();
+export function AppSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
+    const homeHref = isAdmin ? adminDashboard() : dashboard();
 
     return (
         <Sidebar
             collapsible="icon"
             variant="sidebar"
-            className="border-r border-ink/15"
+            className="border-r border-sidebar-border"
         >
-            <SidebarHeader className="h-16 border-b border-ink/15 px-3">
+            <SidebarHeader className="h-16 border-b border-sidebar-border px-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            className="h-10 rounded-[6px] text-white hover:bg-ink hover:text-white data-[active=true]:bg-ink"
+                            className="h-10 px-2 text-sidebar-foreground"
                         >
-                            <Link href={homeHref} prefetch>
-                                <span className="text-[15px] font-semibold tracking-[-0.03em] text-white uppercase group-data-[collapsible=icon]:hidden">
-                                    Dashboard AxeGear
+                            <Link
+                                href={homeHref}
+                                aria-label="Dasbor Tumbler"
+                                prefetch
+                            >
+                                <AppLogo className="size-7 shrink-0" />
+                                <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">
+                                    Tumbler
                                 </span>
                             </Link>
                         </SidebarMenuButton>
@@ -269,7 +298,7 @@ export function AppSidebar() {
                 )}
             </SidebarContent>
 
-            <SidebarFooter className="border-t border-ink/15 p-3">
+            <SidebarFooter className="border-t border-sidebar-border p-3">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -121,7 +121,7 @@ it('requires a reason to mark confirmed delivery failures', function () {
 
 it('audits and notifies confirmed failures without financial or inventory changes', function (string $status) {
     $order = shippingIssueOrder();
-    $product = Product::query()->create(['name' => 'Issue product', 'slug' => 'issue-'.Str::uuid(), 'regular_price' => 100000]);
+    $product = Product::query()->create(['name' => 'Issue product', 'slug' => 'issue-'.Str::uuid()]);
     $variant = $product->variants()->create(['sku' => 'ISSUE-'.Str::uuid(), 'stock' => 8, 'reserved_stock' => 2]);
     $order->items()->create(['product_id' => $product->id, 'product_variant_id' => $variant->id, 'product_name' => 'Issue product', 'quantity' => 1, 'price' => 100000, 'subtotal' => 100000]);
     $voucher = Voucher::query()->create(['code' => 'ISSUE-'.Str::uuid(), 'name' => 'Issue voucher', 'discount_type' => 'fixed', 'discount_value' => 10000, 'used_count' => 1, 'is_active' => true]);

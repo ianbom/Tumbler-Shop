@@ -3,17 +3,21 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        $this->call([
-            AxeGearSqlSeeder::class,
+        DB::transaction(fn () => $this->call([
+            ProductSeeder::class,
+            BannerSeeder::class,
+            GallerySeeder::class,
+            NewProductPageSeeder::class,
+            BlogArticleSeeder::class,
+            PageSeeder::class,
+            SiteSettingSeeder::class,
             UserSeeder::class,
-        ]);
+        ]));
     }
 }

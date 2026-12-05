@@ -43,12 +43,10 @@ export function PageHeader({
     action?: ReactNode;
 }) {
     return (
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <header className="flex flex-col justify-between gap-4 rounded-xl border border-hairline bg-surface-soft p-4 sm:p-5 md:flex-row md:items-end">
             <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                    {eyebrow}
-                </p>
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <p className="text-sm font-medium text-primary">{eyebrow}</p>
+                <h1 className="text-3xl leading-tight text-ink sm:text-4xl">
                     {title}
                 </h1>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -56,7 +54,7 @@ export function PageHeader({
                 </p>
             </div>
             {action}
-        </div>
+        </header>
     );
 }
 
@@ -96,7 +94,10 @@ export function Pagination<T>({ paginator }: { paginator: Paginated<T> }) {
                             size="sm"
                             variant={link.active ? 'secondary' : 'outline'}
                         >
-                            <Link href={link.url}>
+                            <Link
+                                href={link.url}
+                                aria-current={link.active ? 'page' : undefined}
+                            >
                                 <PaginationLabel label={link.label} />
                             </Link>
                         </Button>
@@ -176,7 +177,7 @@ export function Thumbnail({ src, alt }: { src?: string | null; alt: string }) {
 
 export function EmptyState({ children }: { children: ReactNode }) {
     return (
-        <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-input bg-surface-soft px-4 py-10 text-center text-sm text-muted-foreground">
             {children}
         </div>
     );

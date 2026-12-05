@@ -6,7 +6,6 @@ import {
     Box,
     CalendarDays,
     PackageCheck,
-    Shirt,
     ShoppingBag,
     Truck,
 } from 'lucide-react';
@@ -21,6 +20,15 @@ import {
     YAxis,
 } from 'recharts';
 import { Button } from '@/components/ui/button';
+import { dashboard } from '@/routes/admin';
+import { show as customerShow } from '@/routes/admin/customers';
+import { index as ordersIndex, show as orderShow } from '@/routes/admin/orders';
+import { index as paymentsIndex } from '@/routes/admin/payments';
+import { stockAdjustment } from '@/routes/admin/product-variants';
+import { show as productShow } from '@/routes/admin/products';
+import { index as reportsIndex } from '@/routes/admin/reports';
+import { index as shipmentsIndex } from '@/routes/admin/shipments';
+import { index as stockIndex } from '@/routes/admin/stock';
 
 const currencyFormatter = new Intl.NumberFormat('id-ID', {
     currency: 'IDR',
@@ -80,14 +88,14 @@ function summaryHref(label: string) {
     const normalized = label.toLowerCase();
 
     if (normalized.includes('payment')) {
-        return '/admin/payments';
+        return paymentsIndex.url();
     }
 
     if (normalized.includes('shipment') || normalized.includes('delivery')) {
-        return '/admin/shipments';
+        return shipmentsIndex.url();
     }
 
-    return '/admin/orders';
+    return ordersIndex.url();
 }
 
 type Props = {
@@ -117,20 +125,13 @@ function dashboardStats(summary: SummaryItem[]) {
     return summary.slice(0, 4).map((item, index) => ({
         href:
             [
-                '/admin/reports/sales',
-                '/admin/orders',
-                '/admin/orders',
-                '/admin/stock',
-            ][index] ?? '/admin/dashboard',
+                reportsIndex.url('sales'),
+                ordersIndex.url(),
+                ordersIndex.url(),
+                stockIndex.url(),
+            ][index] ?? dashboard.url(),
         icon: [Banknote, ShoppingBag, Truck, Box][index] ?? PackageCheck,
         label: item.label,
-        note:
-            [
-                '+12% from yesterday',
-                '5 waiting to be processed',
-                'Paid orders need shipment',
-                'Need restock soon',
-            ][index] ?? 'Needs review today',
         value: formatSummaryValue(item),
     }));
 }
@@ -183,7 +184,7 @@ export default function AdminDashboard({
         <>
             <Head title="Dasbor Admin" />
 
-            <main className="flex min-h-[100dvh] flex-1 flex-col bg-canvas p-4 text-ink md:p-6">
+            <div className="flex min-w-0 flex-1 flex-col p-4 text-ink sm:p-6 lg:p-8">
                 <div className="flex w-full min-w-0 flex-col gap-6 lg:gap-8">
                     <DashboardHeader filters={filters} />
                     <StatCards stats={dashboardStats(summary)} />
@@ -192,15 +193,15 @@ export default function AdminDashboard({
                         shippingSummary={shippingSummary}
                     />
 
-                    <div className="grid grid-cols-1 gap-6 border-t border-hairline-strong pt-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.8fr)] lg:gap-10 lg:pt-8">
-                        <div className="flex min-w-0 flex-col gap-6 lg:gap-10">
+                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)]">
+                        <div className="flex min-w-0 flex-col gap-6">
                             <SalesTrendCard data={salesChart} />
                             <RecentOrdersTable
                                 orders={recentOrders.slice(0, 5)}
                             />
                         </div>
 
-                        <aside className="flex min-w-0 flex-col gap-6 border-t border-hairline-strong pt-6 lg:gap-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+                        <aside className="flex min-w-0 flex-col gap-6">
                             <OrdersNeedAttention orders={attentionOrders} />
                             <LowStockProductsCard
                                 products={lowStockVariants.slice(0, 4)}
@@ -208,7 +209,7 @@ export default function AdminDashboard({
                         </aside>
                     </div>
                 </div>
-            </main>
+            </div>
         </>
     );
 }
@@ -223,7 +224,7 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
 
         if (nextRange !== 'custom') {
             router.get(
-                '/admin/dashboard',
+                dashboard.url(),
                 { range: nextRange },
                 { preserveState: true, replace: true },
             );
@@ -233,7 +234,7 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
     const applyCustomRange = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         router.get(
-            '/admin/dashboard',
+            dashboard.url(),
             {
                 range: 'custom',
                 date_from: dateFrom,
@@ -244,21 +245,20 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
     };
 
     const ranges = [
-        { label: 'Today', value: 'today' },
-        { label: '7D', value: '7d' },
-        { label: '30D', value: '30d' },
-        { label: 'Month', value: 'month' },
-        { label: 'Custom', value: 'custom' },
+        { label: 'Hari ini', value: 'today' },
+        { label: '7 hari', value: '7d' },
+        { label: '30 hari', value: '30d' },
+        { label: 'Bulan ini', value: 'month' },
+        { label: 'Rentang', value: 'custom' },
     ];
 
     return (
-        <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <header className="flex flex-col gap-5 rounded-xl border border-hairline bg-surface-soft p-5 xl:flex-row xl:items-end xl:justify-between">
             <div className="min-w-0">
                 <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-                    <Shirt className="size-4" strokeWidth={1.7} />
-                    AxeGear Admin
+                    Tumbler Admin
                 </p>
-                <h1 className="text-[34px] leading-none font-semibold tracking-[-0.02em] text-ink uppercase sm:text-[42px]">
+                <h1 className="text-4xl leading-tight text-ink sm:text-5xl">
                     Dasbor
                 </h1>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
@@ -271,16 +271,17 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
                     onSubmit={applyCustomRange}
                     className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
                 >
-                    <div className="grid grid-cols-5 rounded-[6px] border border-hairline-strong bg-white p-1 sm:flex">
+                    <div className="flex flex-wrap gap-1 rounded-lg border border-input bg-white p-1">
                         {ranges.map((item) => (
                             <button
                                 key={item.value}
                                 type="button"
                                 onClick={() => applyRange(item.value)}
+                                aria-pressed={range === item.value}
                                 className={[
                                     'h-8 rounded-[4px] px-2 text-xs font-semibold transition-colors sm:px-3',
                                     range === item.value
-                                        ? 'bg-[#1A1A1A] text-white'
+                                        ? 'bg-surface-soft text-primary ring-1 ring-primary ring-inset'
                                         : 'text-muted-foreground hover:bg-surface-soft hover:text-ink',
                                 ].join(' ')}
                             >
@@ -293,19 +294,21 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
                         <div className="grid grid-cols-1 gap-2 sm:flex sm:items-end">
                             <input
                                 type="date"
+                                aria-label="Tanggal awal"
                                 value={dateFrom}
                                 onChange={(event) =>
                                     setDateFrom(event.target.value)
                                 }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-[#F58220] focus:ring-2 focus:ring-[#F58220]/20 sm:min-w-[150px]"
+                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
                             />
                             <input
                                 type="date"
+                                aria-label="Tanggal akhir"
                                 value={dateTo}
                                 onChange={(event) =>
                                     setDateTo(event.target.value)
                                 }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-[#F58220] focus:ring-2 focus:ring-[#F58220]/20 sm:min-w-[150px]"
+                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
                             />
                             <Button
                                 type="submit"
@@ -316,17 +319,17 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
                                     className="size-4"
                                     strokeWidth={1.7}
                                 />
-                                Apply
+                                Terapkan
                             </Button>
                         </div>
                     )}
                 </form>
                 <Button
                     asChild
-                    className="h-10 w-full rounded-[6px] bg-primary px-5 text-[12px] font-semibold tracking-[0.08em] text-white uppercase shadow-none hover:bg-[#E67312] active:scale-[0.98] sm:w-auto"
+                    className="h-10 w-full rounded-[6px] bg-primary px-5 text-[12px] font-semibold tracking-[0.08em] text-white uppercase shadow-none hover:bg-primary-hover active:scale-[0.98] sm:w-auto"
                 >
-                    <Link href="/admin/orders">
-                        View Orders
+                    <Link href={ordersIndex()}>
+                        Lihat pesanan
                         <ArrowRight className="size-4" strokeWidth={1.7} />
                     </Link>
                 </Button>
@@ -337,7 +340,7 @@ function DashboardHeader({ filters }: { filters: DashboardFilters }) {
 
 function StatCards({ stats }: { stats: ReturnType<typeof dashboardStats> }) {
     return (
-        <section className="grid grid-cols-1 divide-y divide-hairline-strong overflow-hidden rounded-[8px] border border-hairline-strong bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {stats.map((stat) => {
                 const Icon = stat.icon;
 
@@ -345,24 +348,20 @@ function StatCards({ stats }: { stats: ReturnType<typeof dashboardStats> }) {
                     <Link
                         key={stat.label}
                         href={stat.href}
-                        className="block px-4 py-4 transition-colors hover:bg-primary-soft sm:px-5 sm:py-5"
+                        className="block rounded-xl border border-hairline bg-white p-4 transition-colors hover:border-primary hover:bg-primary-soft sm:p-5"
                     >
-                        <div className="flex items-start justify-between gap-4">
-                            <div className="flex size-9 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
-                                <Icon className="size-5" strokeWidth={1.7} />
-                            </div>
-                            <span className="rounded-full border border-hairline-strong bg-surface-soft px-3 py-1 text-[11px] font-medium text-muted-foreground">
-                                Today
-                            </span>
+                        <div className="flex size-9 items-center justify-center rounded-md bg-surface-soft text-primary">
+                            <Icon
+                                className="size-5"
+                                strokeWidth={1.7}
+                                aria-hidden="true"
+                            />
                         </div>
                         <p className="mt-4 text-sm font-semibold text-body sm:mt-5">
                             {stat.label}
                         </p>
                         <p className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                             {stat.value}
-                        </p>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {stat.note}
                         </p>
                     </Link>
                 );
@@ -379,7 +378,7 @@ function StatusSummary({
     shippingSummary: SummaryMetric[];
 }) {
     return (
-        <section className="grid grid-cols-1 gap-4 border-b border-hairline-strong pb-6 lg:grid-cols-2 lg:gap-8">
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <MiniSummaryCard
                 icon={Banknote}
                 items={paymentSummary}
@@ -404,7 +403,7 @@ function MiniSummaryCard({
     title: string;
 }) {
     return (
-        <article className="rounded-[8px] border border-hairline-strong p-4 sm:p-5">
+        <article className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-3">
                 <div className="flex size-8 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
                     <Icon className="size-4" strokeWidth={1.7} />
@@ -418,7 +417,9 @@ function MiniSummaryCard({
                         href={summaryHref(item.label)}
                         className="block px-2 transition-colors first:pl-0 hover:bg-primary-soft sm:px-4 sm:last:pr-0"
                     >
-                        <p className="text-xs text-muted-foreground">{item.label}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {item.label}
+                        </p>
                         <p className="mt-1 text-xl font-bold tracking-tight text-ink">
                             {item.value}
                         </p>
@@ -431,10 +432,10 @@ function MiniSummaryCard({
 
 function SalesTrendCard({ data }: { data: ChartPoint[] }) {
     return (
-        <section className="rounded-[8px] border border-hairline-strong p-4 sm:p-5">
+        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
             <SectionHeader
-                subtitle="Revenue and orders from the last 7 days"
-                title="Sales Trend"
+                subtitle="Pendapatan pesanan dibayar pada periode terpilih."
+                title="Tren penjualan"
             />
 
             <div className="mt-5 h-[240px] border-y border-hairline-strong bg-surface-soft py-4 sm:h-[310px] sm:py-5">
@@ -444,19 +445,25 @@ function SalesTrendCard({ data }: { data: ChartPoint[] }) {
                         margin={{ left: 6, right: 8, top: 12 }}
                     >
                         <CartesianGrid
-                            stroke="#e5e5e5"
+                            stroke="var(--hairline)"
                             strokeDasharray="3 3"
                             vertical={false}
                         />
                         <XAxis
                             axisLine={false}
                             dataKey="date"
-                            tick={{ fill: '#707070', fontSize: 11 }}
+                            tick={{
+                                fill: 'var(--muted-foreground)',
+                                fontSize: 11,
+                            }}
                             tickLine={false}
                         />
                         <YAxis
                             axisLine={false}
-                            tick={{ fill: '#707070', fontSize: 11 }}
+                            tick={{
+                                fill: 'var(--muted-foreground)',
+                                fontSize: 11,
+                            }}
                             tickFormatter={(value) =>
                                 `Rp ${Number(value) / 1000000}m`
                             }
@@ -465,21 +472,21 @@ function SalesTrendCard({ data }: { data: ChartPoint[] }) {
                         />
                         <Tooltip
                             contentStyle={{
-                                background: '#ffffff',
-                                border: '1px solid #cfcfcf',
+                                background: 'var(--popover)',
+                                border: '1px solid var(--input)',
                                 borderRadius: 8,
                                 boxShadow: '0 10px 20px -16px rgba(0,0,0,0.3)',
-                                color: '#1A1A1A',
+                                color: 'var(--ink)',
                             }}
                             formatter={(value) => [
                                 formatCurrency(Number(value)),
                                 'Revenue',
                             ]}
-                            labelStyle={{ color: '#707070' }}
+                            labelStyle={{ color: 'var(--muted-foreground)' }}
                         />
                         <Bar
                             dataKey="revenue"
-                            fill="#F58220"
+                            fill="var(--chart-1)"
                             radius={[12, 12, 4, 4]}
                         />
                     </BarChart>
@@ -491,7 +498,7 @@ function SalesTrendCard({ data }: { data: ChartPoint[] }) {
 
 function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
     return (
-        <section className="rounded-[8px] border border-hairline-strong p-4 sm:p-5">
+        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
             <SectionHeader
                 icon={AlertTriangle}
                 subtitle="Admin actions with highest priority"
@@ -507,8 +514,8 @@ function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <Link
-                                    href={`/admin/orders/${order.id}`}
-                                    className="text-sm font-semibold text-ink transition-colors hover:text-[#1A1A1A]"
+                                    href={orderShow(order.id)}
+                                    className="text-sm font-semibold text-ink transition-colors hover:text-primary"
                                 >
                                     {order.order_number}
                                 </Link>
@@ -516,8 +523,8 @@ function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
                                     Customer:{' '}
                                     {order.user_id ? (
                                         <Link
-                                            href={`/admin/customers/${order.user_id}`}
-                                            className="transition-colors hover:text-[#1A1A1A]"
+                                            href={customerShow(order.user_id)}
+                                            className="transition-colors hover:text-primary"
                                         >
                                             {order.customer_name}
                                         </Link>
@@ -535,7 +542,7 @@ function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
                                 variant="outline"
                                 className="h-8 rounded-[6px] border-hairline-strong bg-white px-3 text-xs text-body shadow-none hover:bg-surface-soft active:scale-[0.98]"
                             >
-                                <Link href={`/admin/orders/${order.id}`}>
+                                <Link href={orderShow(order.id)}>
                                     {order.action}
                                 </Link>
                             </Button>
@@ -554,7 +561,7 @@ function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
 
 function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
     return (
-        <section className="rounded-[8px] border border-hairline-strong p-4 sm:p-5">
+        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <SectionHeader
                     subtitle="Latest activity from checkout"
@@ -565,11 +572,16 @@ function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
                     variant="outline"
                     className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
                 >
-                    <Link href="/admin/orders">Open Orders</Link>
+                    <Link href={ordersIndex()}>Lihat pesanan</Link>
                 </Button>
             </div>
 
-            <div className="mt-5 overflow-x-auto rounded-[8px] border-y border-hairline-strong">
+            <div
+                role="region"
+                aria-label="Tabel pesanan terbaru"
+                tabIndex={0}
+                className="mt-5 overflow-x-auto rounded-lg border border-hairline"
+            >
                 <table className="w-full min-w-[760px] text-left text-sm">
                     <thead className="border-b border-hairline-strong bg-surface-soft text-xs tracking-wider text-muted-foreground uppercase">
                         <tr>
@@ -600,8 +612,8 @@ function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
                                 <td className="py-4 pr-5 pl-4 font-semibold text-ink">
                                     {order.id ? (
                                         <Link
-                                            href={`/admin/orders/${order.id}`}
-                                            className="transition-colors hover:text-[#1A1A1A]"
+                                            href={orderShow(order.id)}
+                                            className="transition-colors hover:text-primary"
                                         >
                                             {order.order_number}
                                         </Link>
@@ -612,8 +624,8 @@ function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
                                 <td className="py-4 pr-5 text-body">
                                     {order.user_id ? (
                                         <Link
-                                            href={`/admin/customers/${order.user_id}`}
-                                            className="transition-colors hover:text-[#1A1A1A]"
+                                            href={customerShow(order.user_id)}
+                                            className="transition-colors hover:text-primary"
                                         >
                                             {order.customer_name}
                                         </Link>
@@ -659,7 +671,7 @@ function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
 
 function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
     return (
-        <section className="rounded-[8px] border border-hairline-strong p-4 sm:p-5">
+        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <SectionHeader
                     icon={Box}
@@ -671,7 +683,7 @@ function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
                     variant="outline"
                     className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
                 >
-                    <Link href="/admin/stock">Manage Stock</Link>
+                    <Link href={stockIndex()}>Kelola stok</Link>
                 </Button>
             </div>
 
@@ -693,8 +705,8 @@ function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
                             <div className="min-w-0 flex-1">
                                 {product.product_id ? (
                                     <Link
-                                        href={`/admin/products/${product.product_id}`}
-                                        className="block truncate text-sm font-semibold text-ink transition-colors hover:text-[#1A1A1A]"
+                                        href={productShow(product.product_id)}
+                                        className="block truncate text-sm font-semibold text-ink transition-colors hover:text-primary"
                                     >
                                         {product.product_name ??
                                             'Unnamed Product'}
@@ -717,8 +729,8 @@ function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
                             <div className="w-full text-left sm:w-auto sm:text-right">
                                 {product.id ? (
                                     <Link
-                                        href={`/admin/product-variants/${product.id}/stock-adjustment`}
-                                        className="text-sm font-semibold text-ink transition-colors hover:text-[#1A1A1A]"
+                                        href={stockAdjustment(product.id)}
+                                        className="text-sm font-semibold text-ink transition-colors hover:text-primary"
                                     >
                                         Stock: {product.available_stock}
                                     </Link>
@@ -757,7 +769,7 @@ function SectionHeader({
         <div>
             <div className="flex items-center gap-2">
                 {Icon && (
-                    <Icon className="size-4 text-[#1A1A1A]" strokeWidth={1.7} />
+                    <Icon className="size-4 text-primary" strokeWidth={1.7} />
                 )}
                 <h2 className="text-lg font-semibold tracking-tight text-ink">
                     {title}

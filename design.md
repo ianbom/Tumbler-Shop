@@ -10,7 +10,7 @@ status: draft
 
 Tumbler adalah nama kerja toko. Tata letak storefront yang ada menjadi acuan untuk katalog tumbler dan botol minum. [PRD](prd.md) · [Arsitektur](docs/architecture.md)
 
-Rancangan ini menjadi acuan adaptasi Tumbler. Storefront yang berjalan masih memakai identitas dan konten AxeGear. Lihat [spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) untuk rute, layar, dan keadaan yang tersedia, serta [sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) untuk token sumber dan selisih implementasi. Aturan SKU, stok, dan transaksi dirinci di [aturan bisnis](docs/product/BUSINESS-RULES.md).
+Rancangan ini menjadi acuan adaptasi Tumbler. Storefront memakai identitas Tumbler dan ilustrasi demo lokal. Lihat [spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) untuk rute, layar, dan keadaan yang tersedia, serta [sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) untuk pemakaian palet target dan acuan CSS saat ini. Aturan SKU, stok, dan transaksi dirinci di [aturan bisnis](docs/product/BUSINESS-RULES.md).
 
 ## Daftar isi
 
@@ -47,7 +47,7 @@ Tujuan utama adalah pembelian. Pengunjung perlu menemukan model yang cocok, mema
 | Halaman dan rute acuan | Titik masuk | Urutan isi dan tindakan |
 | --- | --- | --- |
 | Beranda `/` | Tautan langsung, identitas toko | Foto pembuka dan **Lihat katalog**, kategori, produk terlaris dan produk baru jika datanya tersedia, lalu bantuan dan informasi toko. |
-| Katalog `/list` | Beranda, navigasi, pencarian | Breadcrumb, judul dan jumlah hasil, urutan, kategori, filter, daftar produk, lalu paginasi. Kartu membawa pengunjung ke detail lewat **Pilih varian**. |
+| Katalog `/list` | Beranda, navigasi, pencarian | Breadcrumb, judul dan jumlah hasil, panel filter dengan kategori dan urutan, daftar produk, lalu paginasi. Kartu membawa pengunjung ke detail lewat **Pilih varian**. |
 | Detail `/detail?product={slug}` | Kartu katalog, tautan produk | Galeri, nama produk, harga, pilihan varian, stok, jumlah, dan **Tambah ke keranjang**. Spesifikasi, perawatan, pengiriman, dan produk terkait menyusul. |
 | Keranjang `/my-cart` | Panel keranjang, navigasi | Foto, nama, kapasitas, warna, jumlah, harga, dan subtotal. Pilih **Lanjut ke checkout** setelah meninjau pesanan. |
 | Checkout `/checkout` | Keranjang | Alamat, opsi pengiriman, voucher bila tersedia, rincian biaya, lalu tindakan untuk melanjutkan ke pembayaran. |
@@ -56,11 +56,11 @@ Tujuan utama adalah pembelian. Pengunjung perlu menemukan model yang cocok, mema
 
 ### Rancangan pilihan varian
 
-Satu model tampil sebagai satu kartu dan satu halaman detail. Setiap kombinasi kapasitas dalam ml dan warna yang ditawarkan memiliki SKU, harga, dan stok tersedia sendiri. Detail saat ini menampilkan pilihan warna dan menerima data `size`, dengan pemilih ukuran dinonaktifkan. Pemilih kapasitas dan aturan di bawah ini menjadi target adaptasi.
+Satu model tampil sebagai satu kartu dan satu halaman detail. Setiap kombinasi kapasitas dalam ml dan warna yang ditawarkan memiliki SKU, harga, dan stok tersedia sendiri. Detail menampilkan pemilih warna diikuti kapasitas dari `size` untuk warna yang dipilih.
 
-- Tampilkan pilihan kapasitas dan warna dalam dua kelompok berlabel. Swatch menyertakan nama warna. Sediakan foto sesuai varian jika tersedia dan pakai foto model sebagai cadangan.
+- Tampilkan pilihan warna lalu kapasitas dalam dua kelompok berlabel. Swatch menyertakan nama warna. Sediakan foto sesuai varian jika tersedia dan pakai foto model sebagai cadangan.
 - Saat kedua pilihan menentukan SKU, tampilkan harga dan stok SKU tersebut. Tampilkan harga awal tercoret hanya ketika ada diskon pada harga yang ditampilkan.
-- Bedakan **Stok habis** untuk SKU yang terdaftar dengan stok nol dan **Kombinasi tidak tersedia** untuk pasangan yang tidak ditawarkan. Beri keterangan di dekat pilihan dan nonaktifkan tindakan beli. Pertahankan pilihan lain agar pembeli dapat mengganti salah satu opsi dengan sengaja.
+- Tandai kapasitas yang habis dan nonaktifkan tombol opsinya. Daftar kapasitas hanya menampilkan kombinasi yang dijual untuk warna terpilih. Pertahankan pilihan lain agar pembeli dapat mengganti salah satu opsi dengan sengaja.
 - Batasi jumlah berdasarkan stok yang masih bisa ditambahkan. Bila stok berubah saat menambah barang, beri pesan di dekat tombol, perbarui ketersediaan, dan pertahankan pilihan pembeli. Tampilkan kapasitas dan warna SKU yang sama pada keranjang, checkout, dan rincian pesanan.
 
 ## Bahasa antarmuka dan tindakan pembelian
@@ -89,29 +89,29 @@ Pratinjau sosial untuk halaman publik memakai judul dan deskripsi halaman. Gunak
 
 ### Warna dan tipografi
 
+Putih mendominasi storefront dan memberi latar netral untuk foto tumbler. Pink muda menandai pengumuman, pilihan aktif, dan ringkasan belanja. Merah mengarahkan pembeli ke tindakan utama. Palet ini berlaku di seluruh halaman dalam bingkai toko, termasuk halaman akun dan checkout.
+
 | Peran | Nilai | Pemakaian |
 | --- | --- | --- |
-| Putih | `#FFFFFF` | Kanvas, chip, dan panel |
-| Hangat | `#F9F8F6` | Pengumuman, input filter, latar foto, dan panel keranjang |
-| Hitam | `#0A0A0A` | Judul, tombol utama, chip aktif, dan footer |
-| Teks | `#2C2C2C` | Navigasi dan isi |
-| Redup | `#6E6558` | Breadcrumb, jumlah produk, dan harga awal |
-| Garis | `#E8E3DC` | Pemisah dan garis tepi |
-| Anggur | `#8A2020` | Fokus di permukaan terang, harga promo, dan tautan unggulan |
-| Merah gelap | `#75060F` | Pita promo dan aksen chip Promo |
-| Emas gelap | `#8A6D1F` | Label produk pada permukaan terang |
-| Emas terang | `#D8AE30` | Garis dan aksen footer |
-| Hijau | `#1DCA61` | Aksen layanan pelanggan. Padukan dengan ikon gelap agar kontras. |
+| Putih | `#FFFFFF` | Halaman, header, kartu, galeri, dan teks di atas merah |
+| Pink muda | `#FFF1F4` | Bar pengumuman, chip terpilih, serta ringkasan keranjang dan checkout |
+| Merah | `#B91C3C` | Tombol utama, harga promo, tautan, dan fokus pada latar terang |
+| Merah tua | `#8F1730` | Footer dan hover tombol utama |
+| Teks gelap | `#261B20` | Judul dan isi |
+| Teks sekunder | `#71565D` | Keterangan, breadcrumb, jumlah hasil, dan harga awal |
+| Garis kontrol | `#9D6C78` | Batas input dan kontrol pada latar putih atau pink muda |
 
-- **Cormorant Garamond 500** untuk nama toko dan judul katalog. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan ukuran 26–34 px di ponsel. Mulai 768 px gunakan `clamp(34px, 5vw, 52px)`.
-- **Jost** untuk navigasi, pencarian, filter, chip, harga, kartu, dan footer. Gunakan bobot 400 untuk teks biasa, 500 untuk nama produk dan chip, serta 600–700 untuk label dan tindakan.
+Gunakan tombol merah berteks putih untuk **Lihat katalog**, **Tambah ke keranjang**, **Lanjut ke checkout**, dan tindakan pembayaran. Tampilkan harga promo dengan teks merah pada latar terang. Ikuti [aturan warna per komponen](docs/ui-ux/DESIGN-SYSTEM.md#palet-target-storefront-tumbler) untuk fokus, pilihan aktif, dan umpan balik.
+
+- **Cormorant Garamond 500** untuk nama toko dan judul utama halaman. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan ukuran 26–34 px di ponsel. Mulai 768 px gunakan `clamp(34px, 5vw, 52px)`.
+- **Jost** untuk navigasi, kontrol form, filter, chip, harga, kartu katalog, dan footer. Gunakan bobot 400 untuk teks biasa, 500 untuk nama produk dan chip, serta 600–700 untuk label dan tindakan.
 - **Inter** menjadi font dasar bingkai toko. Halaman dengan gaya isi tersendiri mengikuti tipografi halamannya.
 
 ### Bingkai toko dan katalog
 
-- Kontainer maksimum 1280 px dengan gutter 24 px, naik ke 32 px mulai 1024 px. Bar pengumuman hangat setinggi 47 px berada di atas header. Header melekat saat digulir dengan baris utama minimum 92 px. Identitas toko di kiri, akun, wishlist, dan keranjang di kanan. Navigasi teks tampil mulai 1024 px. Pencarian menjadi baris tersendiri di bawah 768 px.
-- Menu ponsel muncul dari kiri hingga 320 px. Keranjang muncul dari kanan hingga 420 px, dengan daftar barang atau keadaan kosong di tengah, subtotal dan tindakan di bawah. Footer hitam bertumpuk di ponsel dan memakai empat kolom mulai 768 px. Tombol bantuan di kanan bawah mengarah ke WhatsApp bila nomor resmi valid, atau ke kontak toko.
-- Chip urutan mendahului chip kategori. Chip urutan aktif memakai garis hitam ganda, sedangkan kategori aktif berisi hitam. Kedua baris dapat digulir mendatar di bawah 768 px. Pada lebar di bawah 1024 px, tombol **Filter** membuka panel kiri hingga 340 px. Mulai 1024 px, sidebar melekat selebar 240 px dengan jarak 48 px ke hasil. Urutkan kontrol Cari, Ketersediaan, lalu dua batas Harga dalam rupiah dengan tombol **Terapkan**.
+- Kontainer maksimum 1280 px dengan gutter 24 px, naik ke 32 px mulai 1024 px. Bar pengumuman pink muda setinggi 47 px berada di atas header putih. Header melekat saat digulir dengan baris utama minimum 92 px. Home, Shop, Kategori, dan Unggulan berjarak 16–24 px pada desktop. Kategori membuka daftar kategori aktif melalui hover, klik, atau keyboard. Di layar yang lebih kecil, daftar kategori dibuka dari panel menu. Pencarian mengisi sisa ruang di desktop, melebar di tablet, dan memakai baris tersendiri di bawah 768 px.
+- Menu ponsel muncul dari kiri hingga 320 px. Keranjang muncul dari kanan hingga 420 px, dengan daftar barang atau keadaan kosong di tengah, subtotal dan tindakan di bawah. Footer merah tua berteks putih bertumpuk di ponsel dan memakai empat kolom mulai 768 px. Tombol bantuan merah di kanan bawah mengarah ke WhatsApp bila nomor resmi valid, atau ke kontak toko.
+- Pada lebar di bawah 1024 px, tombol **Filter** membuka panel kiri hingga 340 px. Mulai 1024 px, sidebar melekat selebar 240 px dengan jarak 48 px ke hasil. Kedua tampilan menyusun **Cari**, **Ketersediaan**, **Urutkan**, **Kategori**, lalu batas **Harga** dan tombol **Terapkan**. Dropdown urutan dan tautan kategori langsung memperbarui hasil. Kategori aktif memakai latar pink muda, garis merah, dan tanda centang.
 - Katalog memakai dua kolom di bawah 640 px dan tiga kolom mulai 640 px. Jarak kolom 12 px, naik ke 16 px mulai 768 px dan 24 px mulai 1024 px. Jarak baris desktop 48 px. Foto kartu berasio 1:1,22 dengan potongan `cover` dan radius 10 px, naik ke 12 px mulai 768 px.
 - Letakkan label produk di kiri atas foto, pita promo di kiri, dan persentase diskon di kanan bawah. Tombol wishlist berpindah dari kiri bawah ke kanan atas mulai 768 px. Kartu menampilkan kategori, nama, harga, dan tindakan selebar kartu di ponsel. Model yang seluruh variannya habis memakai foto redup dengan penanda **Stok habis**.
 - Letakkan posisi halaman di kanan toolbar. Paginasi memakai tombol bulat dengan maksimal dua nomor di setiap sisi halaman aktif. Di bawah 480 px, gunakan ikon dengan nama aksesibel untuk tindakan sebelumnya dan berikutnya.
@@ -133,8 +133,8 @@ Gunakan beranda, katalog, detail produk, dan bingkai toko di repo sebagai acuan 
 
 | Ukuran layar | Pemeriksaan browser untuk penerapan |
 | --- | --- |
-| 390 × 844 | Pencarian satu baris tersendiri, kategori dapat digulir, dua kolom kartu, foto utuh pada detail, dan panel tetap dalam layar. Dengan keyboard, buka menu, filter, dan keranjang, lalu periksa fokus saat panel ditutup. |
-| 768 × 1024 | Tiga kolom dengan jarak 16 px, chip membungkus, panel filter tetap tersedia, serta footer empat kolom. Periksa judul dan kategori panjang serta kontrol yang dapat dicapai lewat Tab. |
+| 390 × 844 | Pencarian satu baris tersendiri, kategori di panel filter, dua kolom kartu, foto utuh pada detail, dan panel tetap dalam layar. Dengan keyboard, buka menu, filter, dan keranjang, lalu periksa fokus saat panel ditutup. |
+| 768 × 1024 | Tiga kolom dengan jarak 16 px, panel filter tetap tersedia, serta footer empat kolom. Periksa judul dan kategori panjang serta kontrol yang dapat dicapai lewat Tab. |
 | 1440 × 900 | Kontainer maksimum 1280 px, sidebar 240 px, tiga kolom kartu, dan nav desktop. Dengan keyboard, lewati ke konten, jalankan pencarian dan filter, ubah varian serta jumlah, dan teruskan ke keranjang. |
 
 Ulangi alur dengan varian tersedia, stok habis, kombinasi tanpa SKU, dan perubahan stok saat menambah barang. Periksa harga, ketersediaan, fokus, nama kontrol saat dibaca pembaca layar, dan posisi tindakan utama dengan mode gerak berkurang. Pemeriksaan browser ini menjadi kriteria penerimaan saat desain diterapkan.

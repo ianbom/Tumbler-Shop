@@ -18,18 +18,17 @@ class ProductVariantRequest extends FormRequest
     public function rules(): array
     {
         $variant = $this->route('productVariant');
-        $dimensionRules = [Rule::requiredIf($this->boolean('is_active')), 'nullable', 'integer', 'min:'.($this->boolean('is_active') ? 1 : 0)];
+        $active = $this->boolean('is_active', $variant?->is_active ?? true);
+        $dimensionRules = [Rule::requiredIf($active), 'nullable', 'integer', 'min:'.($active ? 1 : 0)];
 
         return [
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'sku' => ['required', 'string', 'max:100', Rule::unique('product_variants', 'sku')->ignore($variant)],
-            'variant_name' => ['nullable', 'string', 'max:180'],
             'color_name' => ['nullable', 'string', 'max:100'],
             'color_hex' => ['nullable', 'regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
             'size' => ['nullable', 'string', 'max:100'],
-            'package_type' => ['nullable', 'string', 'max:150'],
-            'regular_price' => ['nullable', 'numeric', 'min:0'],
-            'sale_price' => ['nullable', 'numeric', 'min:0'],
+            'regular_price' => [Rule::requiredIf($active), 'required_with:sale_price', 'nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
+            'sale_price' => ['nullable', 'numeric', 'min:0', 'lte:regular_price'],
             'stock' => ['required', 'integer', 'min:0'],
             'reserved_stock' => ['required', 'integer', 'min:0', 'lte:stock'],
             'weight' => $dimensionRules,

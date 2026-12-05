@@ -40,7 +40,7 @@ export default function BlogForm({ mode, article }: Props) {
         title: article?.title ?? '',
         slug: article?.slug ?? '',
         category: article?.category ?? '',
-        author_name: article?.author_name ?? 'AxeGear Editorial',
+        author_name: article?.author_name ?? 'Tumbler Editorial',
         excerpt: article?.excerpt ?? '',
         intro: article?.intro ?? '',
         sections: article?.sections.length ? article.sections : [emptySection()],
@@ -65,7 +65,7 @@ export default function BlogForm({ mode, article }: Props) {
         <>
             <Head title={isEdit ? 'Edit Blog Article' : 'Create Blog Article'} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader eyebrow="Content Management" title={isEdit ? 'Edit Blog Article' : 'Create Blog Article'} description="Artikel published tampil di AxeGear Journal. Draft tetap tersimpan di admin." />
+                <PageHeader eyebrow="Content Management" title={isEdit ? 'Edit Blog Article' : 'Create Blog Article'} description="Artikel published tampil di Tumbler Journal. Draft tetap tersimpan di admin." />
                 <form onSubmit={submit} className="grid max-w-5xl gap-6">
                     <Card><CardHeader><CardTitle>Article Information</CardTitle><CardDescription>Data yang tampil pada card dan header artikel.</CardDescription></CardHeader><CardContent className="grid gap-5 md:grid-cols-2">
                         <Field label="Title" value={data.title} onChange={(value) => setData('title', value)} error={errors.title} />

@@ -12,6 +12,27 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
+it('adds the selected SKU at its own price and rejects a SKU without a regular price', function () {
+    $user = User::factory()->create();
+    [$product, $variant] = createCartStockProduct(stock: 5, reservedStock: 0);
+    $variant->update(['regular_price' => 140000, 'sale_price' => 125000]);
+    $product->variants()->create(['sku' => 'CHEAPEST', 'regular_price' => 100000, 'stock' => 5]);
+    $unpriced = $product->variants()->create(['sku' => 'NO-PRICE', 'stock' => 5]);
+
+    $this->actingAs($user)
+        ->post(route('cart.add-product-variant', $variant), ['quantity' => 2])
+        ->assertSessionHasNoErrors();
+    expect(CartItem::query()->sole())
+        ->product_variant_id->toBe($variant->id)
+        ->quantity->toBe(2)
+        ->price_snapshot->toBe('125000.00');
+
+    $this->postJson(route('cart.add-product-variant', $unpriced), ['quantity' => 1])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('product_variant_id');
+    expect(CartItem::query()->count())->toBe(1);
+});
+
 it('marks cart item unavailable when quantity exceeds available stock', function () {
     $user = User::factory()->create();
     [$product, $variant] = createCartStockProduct(stock: 2, reservedStock: 1);
@@ -68,7 +89,7 @@ it('loads only the current customer cart preview on request', function () {
             ->reloadOnly('shopCart', fn (Assert $reload) => $reload
                 ->has('shopCart.cartItems', 1)
                 ->where('shopCart.cartItems.0.quantity', 2)
-                ->where('shopCart.summary.subtotal', fn ($subtotal) => (float) $subtotal === 2 * (float) $product->regular_price)
+                ->where('shopCart.summary.subtotal', fn ($subtotal) => (float) $subtotal === 2 * $variant->effectivePrice())
                 ->missing('products')));
 });
 
@@ -115,13 +136,16 @@ function createCartStockProduct(int $stock, int $reservedStock): array
     $product = Product::query()->create([
         'name' => $name,
         'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
-        'regular_price' => 100000,
-        'weight' => 500,
         'status' => 'published',
     ]);
     $variant = ProductVariant::query()->create([
         'product_id' => $product->id,
         'sku' => 'CART-STOCK-'.Str::upper(Str::random(8)),
+        'regular_price' => 100000,
+        'weight' => 500,
+        'length' => 10,
+        'width' => 10,
+        'height' => 20,
         'color_name' => 'Black',
         'size' => 'M',
         'stock' => $stock,

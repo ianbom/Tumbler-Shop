@@ -4,16 +4,23 @@ import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
     breadcrumbs = [],
+    isAdmin = false,
 }: {
     breadcrumbs?: BreadcrumbItemType[];
+    isAdmin?: boolean;
 }) {
     return (
-        <header className="relative flex h-16 shrink-0 items-center justify-center border-b border-ink/15 bg-canvas px-6 text-center text-ink transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4">
-            <div className="absolute left-6 md:left-4">
-                <SidebarTrigger className="-ml-1 border border-ink/15 text-ink hover:bg-ink hover:text-white" />
-            </div>
-            <div className="flex min-w-0 items-center justify-center text-[15px] font-semibold tracking-[0.08em] uppercase md:text-[17px]">
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
+        <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-hairline bg-background px-4 py-2 text-ink sm:px-6">
+            <SidebarTrigger
+                aria-label="Buka atau tutup navigasi"
+                className="size-11 shrink-0 border border-input text-primary hover:bg-surface-soft hover:text-primary"
+            />
+            <div className="min-w-0 text-sm font-medium">
+                {isAdmin && breadcrumbs.length === 0 ? (
+                    'Panel admin'
+                ) : (
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                )}
             </div>
         </header>
     );

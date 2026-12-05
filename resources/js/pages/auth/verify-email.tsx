@@ -12,7 +12,10 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Verifikasi email" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm leading-6 font-medium text-green-700">
+                <div
+                    role="status"
+                    className="mb-5 rounded-lg border border-hairline bg-surface-soft px-4 py-3 text-sm leading-6 font-medium text-ink"
+                >
                     Email verifikasi terkirim. Periksa kotak masuk dan klik
                     tautan untuk mengaktifkan akunmu.
                 </div>
@@ -24,7 +27,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     saat registrasi. Akunmu siap digunakan setelah tautan
                     tersebut dibuka.
                 </p>
-                <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-left">
+                <div className="rounded-lg border border-hairline bg-surface-soft px-4 py-3 text-left">
                     <p className="font-medium text-foreground">
                         Tidak menerima email?
                     </p>
@@ -46,8 +49,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     <>
                         <Button
                             disabled={processing}
-                            variant="secondary"
-                            className="w-full"
+                            className="h-12 w-full hover:bg-primary-hover"
                         >
                             {processing && <Spinner />}
                             {processing

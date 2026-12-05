@@ -385,9 +385,9 @@ function SectionCard({
     noPad?: boolean;
 }) {
     return (
-        <div className="overflow-hidden rounded-[8px] border border-hairline-strong bg-white">
+        <div className="overflow-hidden rounded-xl border border-hairline bg-white">
             <div className="border-b border-hairline-strong px-5 py-4 sm:px-6">
-                <h2 className="text-lg text-ink sm:text-xl">{title}</h2>
+                <h2 className="shop-page-title text-xl text-ink sm:text-2xl">{title}</h2>
             </div>
             <div className={noPad ? '' : 'p-5 sm:p-6'}>{children}</div>
         </div>
@@ -598,7 +598,7 @@ export default function DetailOrder({ order, supportPhone }: Props) {
                 {/* Left column */}
                 <div className="space-y-5">
                     {/* Order Header */}
-                    <div className="overflow-hidden rounded-[8px] border border-hairline-strong bg-white">
+                    <div className="overflow-hidden rounded-xl border border-hairline bg-white">
                         <div className="p-5 sm:p-6">
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
@@ -690,7 +690,7 @@ export default function DetailOrder({ order, supportPhone }: Props) {
                     <SectionCard title="Progres Pesanan">
                         <div className="hide-scrollbar overflow-x-auto pb-1">
                             <div className="relative grid min-w-[520px] grid-cols-6">
-                                <div className="absolute top-[21px] right-[8%] left-[8%] h-px bg-gradient-to-r from-[#d8ae8f] to-[#e5ddd6]" />
+                                <div className="absolute top-[21px] right-[8%] left-[8%] h-px bg-gradient-to-r from-surface-soft to-white" />
                                 {progressSteps.map((step) => {
                                     const Icon = step.icon;
 
@@ -700,7 +700,7 @@ export default function DetailOrder({ order, supportPhone }: Props) {
                                             className="relative flex flex-col items-center px-1 text-center"
                                         >
                                             <div
-                                                className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all ${step.active ? 'border-ink bg-ink text-white' : step.complete ? 'bg-primary-soft border-primary text-primary' : 'border-hairline-strong bg-white text-muted-foreground'}`}
+                                                className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all ${step.active ? 'border-primary bg-primary text-primary-foreground' : step.complete ? 'bg-primary-soft border-primary text-primary' : 'border-hairline-strong bg-white text-muted-foreground'}`}
                                             >
                                                 <Icon
                                                     size={16}

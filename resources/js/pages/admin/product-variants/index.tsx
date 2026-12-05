@@ -36,11 +36,9 @@ interface Variant {
     product_id: number;
     product: string | null;
     sku: string;
-    variant_name: string | null;
     color_name: string | null;
     color_hex: string | null;
     size: string | null;
-    package_type: string | null;
     regular_price: string | null;
     sale_price: string | null;
     stock: number;
@@ -126,10 +124,10 @@ export default function ProductVariantsIndex({
             icon: Package,
             iconBg: 'bg-white/20',
             iconColor: 'text-white',
-            cardBg: 'bg-gradient-to-br from-[#151515] to-[#2a1c17] text-white',
+            cardBg: 'bg-primary-hover text-white',
             valColor: 'text-white',
             titleColor: 'text-white/90',
-            subColor: 'text-white/60',
+            subColor: 'text-white/85',
             featured: true,
         },
         {
@@ -185,7 +183,7 @@ export default function ProductVariantsIndex({
                 {/* Header */}
                 <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                     <div>
-                        <p className="mb-1 text-[11px] font-bold tracking-widest text-[#151515]/50 uppercase">
+                        <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                             Catalog Management
                         </p>
                         <h1 className="font-serif text-3xl leading-tight text-zinc-900">
@@ -220,7 +218,7 @@ export default function ProductVariantsIndex({
                             className={[
                                 'relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5',
                                 m.featured
-                                    ? 'border-transparent shadow-lg shadow-[#151515]/20'
+                                    ? 'border-transparent shadow-sm'
                                     : 'border-zinc-100 shadow-sm hover:shadow-md',
                                 m.cardBg,
                             ].join(' ')}

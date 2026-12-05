@@ -50,7 +50,7 @@ export default function BlogIndex({ articles, categories, filters }: Props) {
                 <PageHeader
                     eyebrow="Content Management"
                     title="Blog Articles"
-                    description="Kelola artikel, kategori, gambar, dan status publikasi AxeGear Journal."
+                    description="Kelola artikel, kategori, gambar, dan status publikasi Tumbler Journal."
                     action={
                         <Button asChild>
                             <Link href="/admin/blogs/create">

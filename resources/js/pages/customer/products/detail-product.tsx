@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowUpRight,
+    Check,
     ChevronDown,
     ChevronUp,
     Headphones,
@@ -10,10 +11,8 @@ import {
     Package,
     PackageCheck,
     Plus,
-    Search,
     ShieldCheck,
     Truck,
-    X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -39,10 +38,8 @@ type Variant = {
     color_name: string | null;
     color_hex: string | null;
     size: string | null;
-    additional_price?: number | null;
     regular_price?: number | null;
     sale_price?: number | null;
-    package_type?: string | null;
     stock: number;
     reserved_stock: number;
     available_stock: number;
@@ -55,7 +52,7 @@ type ProductCard = {
     slug: string;
     title: string;
     sku: string | null;
-    price: number;
+    price: number | null;
     sale_price: number | null;
     image: string | null;
     badge: string | null;
@@ -72,9 +69,6 @@ type ProductCard = {
 };
 
 type ProductDetail = ProductCard & {
-    product_line: string | null;
-    style_name: string | null;
-    short_description: string | null;
     description: string | null;
     images: Array<{
         url: string;
@@ -90,15 +84,17 @@ type Props = {
     recentProducts: ProductCard[];
 };
 
-const formatPrice = (value: number) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0,
-    }).format(value);
+const formatPrice = (value: number | null) =>
+    value === null
+        ? 'Belum tersedia'
+        : new Intl.NumberFormat('id-ID', {
+              style: 'currency',
+              currency: 'IDR',
+              maximumFractionDigits: 0,
+          }).format(value);
 
-const uniqueValues = (values: Array<string | null>) =>
-    Array.from(new Set(values.filter(Boolean))) as string[];
+const variantColor = (variant: Variant) =>
+    variant.color_name || variant.color_hex || '';
 
 export default function DetailProduct({
     product,
@@ -146,13 +142,13 @@ function DetailProductContent({
     const colorVariants = useMemo(
         () =>
             variants
-                .filter((variant) => variant.color_name || variant.color_hex)
+                .filter((variant) => variantColor(variant))
                 .filter(
                     (variant, index, variants) =>
                         variants.findIndex(
                             (candidate) =>
-                                candidate.color_name === variant.color_name &&
-                                candidate.color_hex === variant.color_hex,
+                                variantColor(candidate) ===
+                                variantColor(variant),
                         ) === index,
                 ),
         [variants],
@@ -170,7 +166,6 @@ function DetailProductContent({
         initialVariant?.id ?? null,
     );
     const [quantity, setQuantity] = useState(1);
-    const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(product.is_wishlisted);
     const [isWishlistProcessing, setIsWishlistProcessing] = useState(false);
     const cartForm = useForm<{
@@ -186,30 +181,25 @@ function DetailProductContent({
             initialVariant,
         [initialVariant, selectedVariantId, variants],
     );
-    const selectedColor = selectedVariant?.color_name ?? '';
-    const selectedSize = selectedVariant?.size ?? '';
-    const sizes = useMemo(
-        () =>
-            uniqueValues(
-                variants
-                    .filter(
-                        (variant) =>
-                            selectedColor === '' ||
-                            variant.color_name === selectedColor,
-                    )
-                    .map((variant) => variant.size),
-            ),
-        [selectedColor, variants],
-    );
+    const selectedColor = selectedVariant ? variantColor(selectedVariant) : '';
+    const sizeVariants = variants
+        .filter(
+            (variant) =>
+                variant.size && variantColor(variant) === selectedColor,
+        )
+        .filter(
+            (variant, index, matching) =>
+                matching.findIndex(
+                    (candidate) => candidate.size === variant.size,
+                ) === index,
+        );
 
-    const variantPrice =
-        selectedVariant?.sale_price ??
-        selectedVariant?.regular_price ??
-        (product.sale_price ?? product.price) +
-            (selectedVariant?.additional_price ?? 0);
-    const basePrice =
-        selectedVariant?.regular_price ??
-        product.price + (selectedVariant?.additional_price ?? 0);
+    const variantPrice = selectedVariant
+        ? (selectedVariant.sale_price ?? selectedVariant.regular_price ?? null)
+        : (product.sale_price ?? product.price);
+    const basePrice = selectedVariant
+        ? (selectedVariant.regular_price ?? null)
+        : product.price;
     const selectedAvailableStock =
         selectedVariant?.available_stock ?? product.available_stock;
     const selectedCartQuantity = selectedVariant?.cart_quantity ?? 0;
@@ -223,8 +213,10 @@ function DetailProductContent({
         selectedVariant !== undefined &&
         selectedCartQuantity + effectiveQuantity > selectedAvailableStock;
     const isAvailable =
-        product.available_stock > 0 && selectedAvailableStock > 0;
-    const productDescription = product.description || product.short_description;
+        product.available_stock > 0 &&
+        selectedAvailableStock > 0 &&
+        basePrice !== null;
+    const productDescription = product.description;
     const railProducts =
         relatedProducts.length > 0 ? relatedProducts : recentProducts;
 
@@ -249,9 +241,7 @@ function DetailProductContent({
             (variant) => variant.id === variantId,
         );
 
-        if (nextVariant?.image_url) {
-            setMainImage(nextVariant.image_url);
-        }
+        setMainImage(nextVariant?.image_url ?? gallery[0]?.url ?? null);
     };
 
     const addProductVariantToCart = (event: FormEvent<HTMLFormElement>) => {
@@ -321,9 +311,9 @@ function DetailProductContent({
 
     return (
         <ShopLayout>
-            <Head title={`${product.title} - AxeGear`} />
+            <Head title={`${product.title} - Tumbler`} />
 
-            <main className="bg-white text-[#1A1A1A]">
+            <main className="bg-white text-ink">
                 <div className="mx-auto max-w-[1760px] px-4 py-5 md:px-8 md:py-6">
                     <Breadcrumb product={product} />
 
@@ -360,22 +350,17 @@ function DetailProductContent({
                                     />
                                 )}
 
-                                {/* {sizes.length > 0 && (
+                                {sizeVariants.length > 0 && (
                                     <SizePicker
-                                        sizes={sizes}
-                                        variants={variants}
-                                        selectedColor={selectedColor}
-                                        selectedSize={selectedSize}
+                                        variants={sizeVariants}
+                                        selectedVariantId={selectedVariant?.id}
                                         onSelectVariant={selectVariant}
-                                        onOpenSizeGuide={() =>
-                                            setIsSizeGuideOpen(true)
-                                        }
                                     />
-                                )} */}
+                                )}
 
                                 <form
                                     onSubmit={addProductVariantToCart}
-                                    className="mt-5 border-y border-[#CFCFCF] py-4"
+                                    className="mt-5 border-y border-input py-4"
                                 >
                                     <div className="grid gap-3 sm:grid-cols-[92px_160px_1fr] sm:items-center">
                                         <label className="text-sm font-black">
@@ -398,7 +383,7 @@ function DetailProductContent({
                                                 !selectedVariant ||
                                                 cartForm.processing
                                             }
-                                            className="h-12 bg-[#F58220] px-8 text-sm font-black tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#E67312] disabled:bg-[#CFCFCF] disabled:text-[#707070]"
+                                            className="h-12 bg-primary px-8 text-sm font-black tracking-[0.06em] text-white uppercase transition-colors hover:bg-primary-hover disabled:bg-surface-soft disabled:text-muted-foreground"
                                         >
                                             {cartForm.processing
                                                 ? 'Adding...'
@@ -406,7 +391,7 @@ function DetailProductContent({
                                         </button>
                                     </div>
                                     {cartForm.errors.product_variant_id && (
-                                        <p className="mt-3 text-sm font-bold text-[#C81E1E]">
+                                        <p className="mt-3 text-sm font-bold text-destructive">
                                             {cartForm.errors.product_variant_id}
                                         </p>
                                     )}
@@ -414,8 +399,8 @@ function DetailProductContent({
                                         <p
                                             className={`mt-3 text-sm font-bold ${
                                                 cartStockExceeded
-                                                    ? 'text-[#C81E1E]'
-                                                    : 'text-[#707070]'
+                                                    ? 'text-destructive'
+                                                    : 'text-muted-foreground'
                                             }`}
                                         >
                                             {cartStockExceeded
@@ -444,10 +429,7 @@ function DetailProductContent({
                             </section>
                         </FadeInOnScroll>
 
-                        <ProductSpecs
-                            product={product}
-                            productDescription={productDescription}
-                        />
+                        <ProductSpecs productDescription={productDescription} />
                         <div className="lg:hidden">
                             <ProductShoppingInformation />
                         </div>
@@ -456,32 +438,28 @@ function DetailProductContent({
                     <OtherStyles products={railProducts} />
                 </div>
             </main>
-
-            {isSizeGuideOpen && (
-                <SizeGuideModal onClose={() => setIsSizeGuideOpen(false)} />
-            )}
         </ShopLayout>
     );
 }
 
 function Breadcrumb({ product }: { product: ProductDetail }) {
     return (
-        <nav className="mb-6 flex flex-wrap items-center gap-3 text-sm font-medium text-[#1A1A1A]">
-            <Link href={list.url()} className="hover:text-[#F58220]">
+        <nav className="mb-6 flex flex-wrap items-center gap-3 text-sm font-medium text-ink">
+            <Link href={list.url()} className="hover:text-primary">
                 Shop
             </Link>
-            <span className="text-[#707070]">/</span>
+            <span className="text-muted-foreground">/</span>
             {product.category && (
                 <>
                     <Link
                         href={list.url({
                             query: { category: product.category_slug },
                         })}
-                        className="hover:text-[#F58220]"
+                        className="hover:text-primary"
                     >
                         {product.category}
                     </Link>
-                    <span className="text-[#707070]">/</span>
+                    <span className="text-muted-foreground">/</span>
                 </>
             )}
             <span>{product.collection ?? product.title}</span>
@@ -534,7 +512,7 @@ function ProductGallery({
                             onSelectImage(gallery[activeIndex - 1].url)
                         }
                         disabled={activeIndex <= 0}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:text-[#F58220] disabled:cursor-not-allowed disabled:text-[#CFCFCF]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:text-primary disabled:cursor-not-allowed disabled:text-muted-foreground"
                         aria-label="Previous product image"
                     >
                         <ChevronUp
@@ -557,8 +535,8 @@ function ProductGallery({
                             aria-pressed={mainImage === image.url}
                             className={`h-[84px] w-[100px] shrink-0 border bg-white p-2 transition-colors md:h-[90px] md:w-full md:max-w-[104px] ${
                                 mainImage === image.url
-                                    ? 'border-[#F58220]'
-                                    : 'border-[#D8D8D8] hover:border-[#1A1A1A]'
+                                    ? 'border-primary'
+                                    : 'border-hairline hover:border-primary'
                             }`}
                         >
                             <img
@@ -580,7 +558,7 @@ function ProductGallery({
                         disabled={
                             activeIndex < 0 || activeIndex >= gallery.length - 1
                         }
-                        className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:text-[#F58220] disabled:cursor-not-allowed disabled:text-[#CFCFCF]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:text-primary disabled:cursor-not-allowed disabled:text-muted-foreground"
                         aria-label="Next product image"
                     >
                         <ChevronDown
@@ -592,7 +570,7 @@ function ProductGallery({
                 )}
             </div>
 
-            <div className="group relative order-1 flex min-h-[420px] items-center justify-center border border-[#D8D8D8] bg-white p-5 md:order-2 lg:min-h-[560px] xl:min-h-[640px]">
+            <div className="group relative order-1 flex min-h-[420px] items-center justify-center border border-hairline bg-white p-5 md:order-2 lg:min-h-[560px] xl:min-h-[640px]">
                 {mainImage ? (
                     <img
                         src={mainImage}
@@ -601,14 +579,11 @@ function ProductGallery({
                         decoding="async"
                     />
                 ) : (
-                    <p className="text-sm font-bold text-[#707070]">
+                    <p className="text-sm font-bold text-muted-foreground">
                         No product image available.
                     </p>
                 )}
-                {mainImage && (
-             <>
-             </>
-                )}
+                {mainImage && <></>}
             </div>
         </section>
     );
@@ -623,34 +598,29 @@ function ProductHeader({
     onToggleWishlist,
 }: {
     product: ProductDetail;
-    price: number;
-    basePrice: number;
+    price: number | null;
+    basePrice: number | null;
     isWishlisted: boolean;
     isWishlistProcessing: boolean;
     onToggleWishlist: () => void;
 }) {
-    const hasSale = product.sale_price !== null || price < basePrice;
+    const hasSale = price !== null && basePrice !== null && price < basePrice;
 
     return (
         <header className="relative pr-14">
             {(product.collection ?? product.category) && (
-                <p className="mb-3 text-xs font-black tracking-[0.08em] text-[#F58220] uppercase">
+                <p className="mb-3 text-xs font-black tracking-[0.08em] text-primary uppercase">
                     {product.collection ?? product.category}
                 </p>
             )}
-            <h1 className="max-w-[720px] text-[30px] leading-[0.98] font-black tracking-normal text-[#1A1A1A] uppercase md:text-[38px]">
+            <h1 className="shop-page-title max-w-[720px] text-[30px] leading-[0.98] tracking-normal text-ink uppercase md:text-[38px]">
                 {product.title}
             </h1>
-            {product.short_description && (
-                <p className="mt-3 max-w-[620px] text-sm leading-6 font-medium text-[#707070]">
-                    {product.short_description}
-                </p>
-            )}
             <button
                 type="button"
                 onClick={onToggleWishlist}
                 disabled={isWishlistProcessing}
-                className="absolute top-8 right-0 flex h-11 w-11 items-center justify-center text-[#1A1A1A] transition-colors hover:text-[#F58220] disabled:opacity-45"
+                className="absolute top-8 right-0 flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-primary disabled:opacity-45"
                 aria-label={
                     isWishlisted
                         ? 'Remove product from wishlist'
@@ -665,11 +635,13 @@ function ProductHeader({
             </button>
 
             <div className="mt-5 flex flex-wrap items-end gap-3">
-                <span className="text-[28px] leading-none font-black tabular-nums">
+                <span
+                    className={`text-[28px] leading-none font-black tabular-nums ${hasSale ? 'text-sale' : ''}`}
+                >
                     {formatPrice(price)}
                 </span>
                 {hasSale && (
-                    <span className="text-base font-bold text-[#9A9A9A] tabular-nums line-through">
+                    <span className="text-base font-bold text-muted-foreground tabular-nums line-through">
                         {formatPrice(basePrice)}
                     </span>
                 )}
@@ -691,42 +663,41 @@ function StylePicker({
 }) {
     return (
         <section className="mt-6">
-            <h2 className="mb-3 text-sm font-black uppercase">Other styles</h2>
+            <h2 className="mb-3 text-sm font-black uppercase">Warna</h2>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {colorVariants.slice(0, 8).map((variant) => {
                     const colorAvailable = variants.some(
                         (candidate) =>
-                            candidate.color_name ===
-                                (variant.color_name ?? '') &&
+                            variantColor(candidate) === variantColor(variant) &&
                             candidate.available_stock > 0,
                     );
-                    const isSelected =
-                        selectedColor === (variant.color_name ?? '');
+                    const isSelected = selectedColor === variantColor(variant);
                     const variantImage = variant.image_url;
 
                     return (
                         <button
-                            key={`${variant.color_name}-${variant.color_hex}`}
+                            key={variantColor(variant)}
                             type="button"
                             disabled={!colorAvailable}
+                            aria-pressed={isSelected}
                             onClick={() => {
                                 const nextVariant = variants.find(
                                     (candidate) =>
-                                        candidate.color_name ===
-                                            variant.color_name &&
+                                        variantColor(candidate) ===
+                                            variantColor(variant) &&
                                         candidate.available_stock > 0,
                                 );
 
                                 onSelectVariant(nextVariant?.id ?? variant.id);
                             }}
-                            className={`border bg-white p-2 text-left transition-colors ${
+                            className={`border p-2 text-left transition-colors ${
                                 isSelected
-                                    ? 'border-[#F58220]'
-                                    : 'border-[#D8D8D8] hover:border-[#1A1A1A]'
+                                    ? 'border-primary bg-surface-soft text-primary'
+                                    : 'border-input bg-white hover:border-primary'
                             } ${!colorAvailable ? 'cursor-not-allowed opacity-45' : ''}`}
                         >
-                            <span className="block aspect-[1.7] bg-[#F8F8F8] p-1">
-                                {variantImage && (
+                            <span className="block aspect-[1.7] bg-surface-soft p-1">
+                                {variantImage ? (
                                     <img
                                         src={variantImage}
                                         alt={variant.color_name ?? ''}
@@ -734,11 +705,30 @@ function StylePicker({
                                         loading="lazy"
                                         decoding="async"
                                     />
+                                ) : (
+                                    <span
+                                        aria-hidden="true"
+                                        className="block h-full w-full border border-input"
+                                        style={{
+                                            backgroundColor:
+                                                variant.color_hex ?? undefined,
+                                        }}
+                                    />
                                 )}
                             </span>
                             {(variant.color_name ?? variant.color_hex) && (
-                                <span className="mt-2 block truncate text-[11px] font-black uppercase">
-                                    {variant.color_name ?? variant.color_hex}
+                                <span className="mt-2 flex items-center gap-1.5 text-[11px] font-black uppercase">
+                                    {isSelected && (
+                                        <Check
+                                            size={14}
+                                            aria-hidden="true"
+                                            className="shrink-0"
+                                        />
+                                    )}
+                                    <span className="truncate">
+                                        {variant.color_name ??
+                                            variant.color_hex}
+                                    </span>
                                 </span>
                             )}
                         </button>
@@ -750,64 +740,39 @@ function StylePicker({
 }
 
 function SizePicker({
-    sizes,
     variants,
-    selectedColor,
-    selectedSize,
+    selectedVariantId,
     onSelectVariant,
-    onOpenSizeGuide,
 }: {
-    sizes: string[];
     variants: Variant[];
-    selectedColor: string;
-    selectedSize: string;
-    onSelectVariant: (variantId: number | null) => void;
-    onOpenSizeGuide: () => void;
+    selectedVariantId: number | undefined;
+    onSelectVariant: (variantId: number) => void;
 }) {
     return (
         <section className="mt-5">
-            <div className="mb-3 flex items-center justify-between gap-4">
-                <h2 className="text-sm font-black uppercase">Size</h2>
-                <button
-                    type="button"
-                    onClick={onOpenSizeGuide}
-                    className="text-xs font-black text-[#F58220] uppercase hover:underline"
-                >
-                    Size Guide
-                </button>
-            </div>
+            <h2 className="mb-3 text-sm font-black uppercase">Kapasitas</h2>
             <div className="flex flex-wrap gap-2">
-                {sizes.map((size) => {
-                    const sizeVariant =
-                        variants.find(
-                            (variant) =>
-                                variant.size === size &&
-                                variant.color_name === selectedColor,
-                        ) ?? variants.find((variant) => variant.size === size);
-                    const sizeAvailable =
-                        (sizeVariant?.available_stock ?? 0) > 0;
+                {variants.map((variant) => {
+                    const isAvailable = variant.available_stock > 0;
+                    const isSelected = selectedVariantId === variant.id;
 
                     return (
                         <button
-                            key={size}
+                            key={variant.id}
                             type="button"
-                            disabled={!sizeAvailable}
-                            onClick={() => {
-                                if (!sizeAvailable) {
-                                    return;
-                                }
-
-                                onSelectVariant(sizeVariant?.id ?? null);
-                            }}
+                            disabled={!isAvailable}
+                            aria-pressed={isSelected}
+                            onClick={() => onSelectVariant(variant.id)}
                             className={`min-h-10 min-w-14 border px-4 text-sm font-black transition-colors ${
-                                !sizeAvailable
-                                    ? 'cursor-not-allowed border-[#D8D8D8] text-[#9A9A9A] line-through'
-                                    : selectedSize === size
-                                      ? 'border-[#F58220] text-[#F58220]'
-                                      : 'border-[#CFCFCF] hover:border-[#1A1A1A]'
+                                !isAvailable
+                                    ? 'cursor-not-allowed border-hairline text-muted-foreground'
+                                    : isSelected
+                                      ? 'border-primary text-primary'
+                                      : 'border-input hover:border-primary'
                             }`}
                         >
-                            {size}
+                            {variant.size}
+                            {!isAvailable && ' · Habis'}
                         </button>
                     );
                 })}
@@ -830,12 +795,12 @@ function QuantityControl({
     disableIncrease: boolean;
 }) {
     return (
-        <div className="inline-grid h-12 w-[150px] grid-cols-3 border border-[#CFCFCF] bg-white text-base font-black">
+        <div className="inline-grid h-12 w-[150px] grid-cols-3 border border-input bg-white text-base font-black">
             <button
                 type="button"
                 onClick={onDecrease}
                 disabled={disableDecrease}
-                className="flex items-center justify-center text-[#9A9A9A] transition-colors hover:bg-[#F8F8F8] hover:text-[#1A1A1A] disabled:opacity-35"
+                className="flex items-center justify-center text-muted-foreground transition-colors hover:bg-surface-soft hover:text-ink disabled:opacity-35"
                 aria-label="Decrease quantity"
             >
                 <Minus size={18} strokeWidth={2} />
@@ -847,7 +812,7 @@ function QuantityControl({
                 type="button"
                 onClick={onIncrease}
                 disabled={disableIncrease}
-                className="flex items-center justify-center transition-colors hover:bg-[#FFF3E8] hover:text-[#F58220] disabled:opacity-35"
+                className="flex items-center justify-center transition-colors hover:bg-surface-soft hover:text-primary disabled:opacity-35"
                 aria-label="Increase quantity"
             >
                 <Plus size={20} strokeWidth={2.4} />
@@ -901,7 +866,7 @@ function ProductShoppingInformation() {
 
     return (
         <section aria-label="Shopping information" className="mt-5 space-y-4">
-            <ul className="grid grid-cols-3 divide-x divide-[#E5E5E5] py-3">
+            <ul className="grid grid-cols-3 divide-x divide-hairline py-3">
                 {benefits.map(({ title, icon: Icon }) => (
                     <li
                         key={title}
@@ -909,7 +874,7 @@ function ProductShoppingInformation() {
                     >
                         <Icon
                             aria-hidden="true"
-                            className="h-5 w-5 text-[#F58220]"
+                            className="h-5 w-5 text-primary"
                             strokeWidth={1.7}
                         />
                         <span className="text-xs leading-4 font-semibold">
@@ -921,18 +886,18 @@ function ProductShoppingInformation() {
 
             <section
                 aria-label="Shipping and order information"
-                className="divide-y divide-[#E5E5E5] rounded-lg border border-[#E5E5E5] bg-white"
+                className="divide-y divide-hairline rounded-lg border border-hairline bg-white"
             >
                 {shippingInformation.map(({ title, body, icon: Icon }) => (
                     <div key={title} className="flex items-start gap-3 p-4">
                         <Icon
                             aria-hidden="true"
-                            className="mt-0.5 h-5 w-5 shrink-0 text-[#F58220]"
+                            className="mt-0.5 h-5 w-5 shrink-0 text-primary"
                             strokeWidth={1.7}
                         />
                         <div className="min-w-0">
                             <h3 className="text-sm font-semibold">{title}</h3>
-                            <p className="mt-1 text-xs leading-5 text-[#707070]">
+                            <p className="mt-1 text-xs leading-5 text-muted-foreground">
                                 {body}
                             </p>
                         </div>
@@ -942,7 +907,7 @@ function ProductShoppingInformation() {
 
             <section
                 aria-label="Product information"
-                className="border-t border-[#E5E5E5]"
+                className="border-t border-hairline"
             >
                 {sections.map((item) => {
                     const isOpen = openSection === item.title;
@@ -954,10 +919,10 @@ function ProductShoppingInformation() {
                             onOpenChange={(nextOpen) =>
                                 setOpenSection(nextOpen ? item.title : null)
                             }
-                            className="border-b border-[#E5E5E5]"
+                            className="border-b border-hairline"
                         >
                             <h3>
-                                <CollapsibleTrigger className="flex min-h-12 w-full items-center justify-between gap-3 py-4 text-left text-sm font-semibold transition-colors hover:text-[#707070] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]">
+                                <CollapsibleTrigger className="flex min-h-12 w-full items-center justify-between gap-3 py-4 text-left text-sm font-semibold transition-colors hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                                     {item.title}
                                     {isOpen ? (
                                         <Minus
@@ -973,7 +938,7 @@ function ProductShoppingInformation() {
                                 </CollapsibleTrigger>
                             </h3>
                             <CollapsibleContent className="overflow-hidden duration-200 motion-safe:data-[state=closed]:animate-collapsible-up motion-safe:data-[state=open]:animate-collapsible-down">
-                                <div className="pb-4 text-xs leading-5 text-[#707070]">
+                                <div className="pb-4 text-xs leading-5 text-muted-foreground">
                                     {Array.isArray(item.content) ? (
                                         <ul className="list-disc space-y-2 pl-4">
                                             {item.content.map((text) => (
@@ -992,23 +957,23 @@ function ProductShoppingInformation() {
 
             <section
                 aria-label="Customer support"
-                className="rounded-lg border border-[#E5E5E5] bg-white p-4"
+                className="rounded-lg border border-hairline bg-white p-4"
             >
                 <div className="flex items-start gap-3">
                     <MessageCircle
                         aria-hidden="true"
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#F58220]"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
                         strokeWidth={1.7}
                     />
                     <div className="min-w-0">
                         <h3 className="text-sm font-semibold">Need Help?</h3>
-                        <p className="mt-1 text-xs leading-5 text-[#707070]">
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
                             Have questions about this product? Our team is here
                             to help.
                         </p>
                         <Link
                             href={contact.url()}
-                            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] px-3 text-xs font-semibold transition-colors hover:border-[#F58220] hover:bg-[#FFF7F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]"
+                            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-hairline bg-surface-soft px-3 text-xs font-semibold transition-colors hover:border-primary hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                             Chat With Us
                             <ArrowUpRight
@@ -1024,47 +989,27 @@ function ProductShoppingInformation() {
 }
 
 function ProductSpecs({
-    product,
     productDescription,
 }: {
-    product: ProductDetail;
     productDescription: string | null;
 }) {
     const description = productDescription?.trim();
-    const metadata = [
-        ['Product Line', product.product_line],
-        ['Style Name', product.style_name],
-    ].filter(([, value]) => value?.trim());
 
-    if (!description && metadata.length === 0) {
+    if (!description) {
         return null;
     }
 
     return (
         <FadeInOnScroll className="lg:col-start-1 lg:row-start-2" delay={40}>
-            <section className="border-t border-[#E5E5E5] py-6 sm:py-8">
+            <section className="border-t border-hairline py-6 sm:py-8">
                 <h2 className="text-lg font-black uppercase sm:text-xl">
                     Product Description
                 </h2>
                 {description && (
                     <HTMLRender
                         html={description}
-                        className="mt-4 text-sm leading-7 font-medium break-words text-[#2E2E2E] sm:text-base [&_a]:text-[#F58220] [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-[#1A1A1A] [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
+                        className="mt-4 text-sm leading-7 font-medium break-words text-ink sm:text-base [&_a]:text-primary [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
                     />
-                )}
-                {metadata.length > 0 && (
-                    <dl className="mt-6 grid gap-4 border-t border-[#E5E5E5] pt-5 sm:grid-cols-2 sm:gap-6">
-                        {metadata.map(([label, value]) => (
-                            <div key={label}>
-                                <dt className="text-xs font-bold tracking-wide text-[#707070] uppercase">
-                                    {label}
-                                </dt>
-                                <dd className="mt-1 text-sm font-bold break-words text-[#1A1A1A] sm:text-base">
-                                    {value}
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
                 )}
             </section>
         </FadeInOnScroll>
@@ -1086,9 +1031,9 @@ function OtherStyles({ products }: { products: ProductCard[] }) {
                     <Link
                         key={product.id}
                         href={detail.url({ query: { product: product.slug } })}
-                        className="group border border-[#D8D8D8] bg-white p-4 transition-colors hover:border-[#1A1A1A]"
+                        className="group border border-hairline bg-white p-4 transition-colors hover:border-primary"
                     >
-                        <div className="aspect-[1.7] bg-[#F8F8F8] p-2">
+                        <div className="aspect-[1.7] bg-surface-soft p-2">
                             {product.image && (
                                 <img
                                     src={product.image}
@@ -1103,7 +1048,9 @@ function OtherStyles({ products }: { products: ProductCard[] }) {
                             <h3 className="line-clamp-2 text-sm leading-tight font-black uppercase">
                                 {product.title}
                             </h3>
-                            <span className="shrink-0 text-sm font-black tabular-nums">
+                            <span
+                                className={`shrink-0 text-sm font-black tabular-nums ${product.sale_price != null ? 'text-sale' : ''}`}
+                            >
                                 {formatPrice(
                                     product.sale_price ?? product.price,
                                 )}
@@ -1113,49 +1060,6 @@ function OtherStyles({ products }: { products: ProductCard[] }) {
                 ))}
             </div>
         </FadeInOnScroll>
-    );
-}
-
-function SizeGuideModal({ onClose }: { onClose: () => void }) {
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Size guide"
-            onClick={onClose}
-        >
-            <div
-                className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden bg-white shadow-[0_24px_60px_rgba(26,26,26,0.22)]"
-                onClick={(event) => event.stopPropagation()}
-            >
-                <div className="flex items-center justify-between border-b border-[#CFCFCF] px-5 py-4">
-                    <div>
-                        <p className="text-sm font-black tracking-[0.08em] uppercase">
-                            Size Guide
-                        </p>
-                        <p className="mt-1 text-sm font-medium text-[#707070]">
-                            Use this guide before selecting a size.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="flex h-10 w-10 items-center justify-center border border-[#CFCFCF] hover:border-[#F58220] hover:text-[#F58220]"
-                        aria-label="Close size guide"
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
-                <div className="max-h-[calc(90vh-80px)] overflow-auto bg-[#F8F8F8] p-4">
-                    <img
-                        src="/size-guide.webp"
-                        alt="Size guide"
-                        className="mx-auto h-auto w-full max-w-full object-contain"
-                    />
-                </div>
-            </div>
-        </div>
     );
 }
 

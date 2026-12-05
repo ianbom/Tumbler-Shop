@@ -1,6 +1,6 @@
 # ERD
 
-Model relasional setelah migrasi pada basis data kosong. Ada 45 tabel termasuk ledger Laravel, dan 39 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+Model relasional setelah migrasi pada basis data kosong. Ada 44 tabel termasuk ledger Laravel, dan 36 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
 
 ## Ikhtisar modul
 
@@ -14,10 +14,9 @@ flowchart LR
     FWK[Infrastruktur Laravel]
 
     AKUN -->|"kepemilikan keranjang dan pesanan, alamat"| BLJ
-    AKUN -->|"wishlist, ulasan, pelaku perubahan stok"| KAT
+    AKUN -->|"wishlist, pelaku perubahan stok"| KAT
     KAT -->|"SKU, snapshot item, cakupan voucher"| BLJ
     BLJ -->|"pesanan untuk pembayaran dan pengiriman"| INT
-    BLJ -->|"item pembelian yang dirujuk ulasan"| KAT
 ```
 
 Setiap panah ikhtisar merangkum hubungan antarmodul. Diagram berikut menempatkan setiap FK satu kali menurut kelompok tabel anak. Induk lintas kelompok ditampilkan kembali untuk memberi konteks. Sisi induk bernilai tepat satu saat FK wajib, atau nol atau satu saat nullable. Sisi anak bernilai nol sampai banyak, atau nol atau satu saat FK unik. Garis solid menandai FK yang menjadi bagian dari PK anak.
@@ -91,19 +90,10 @@ erDiagram
         bigint user_id FK
         bigint product_id FK
     }
-    product_reviews {
-        bigint id PK
-        bigint user_id FK
-        bigint order_item_id FK
-        bigint product_id FK
-    }
     users {
         bigint id PK
         varchar email UK
         varchar google_id UK
-    }
-    order_items {
-        bigint id PK
     }
     categories |o..o{ categories : "parent_id"
     categories |o..o{ products : "category_id"
@@ -115,9 +105,6 @@ erDiagram
     products ||..o{ wishlists : "product_id"
     products ||..o{ product_collections : "product_id"
     collections ||..o{ product_collections : "collection_id"
-    users ||..o{ product_reviews : "user_id"
-    order_items |o..o{ product_reviews : "order_item_id"
-    products ||..o{ product_reviews : "product_id"
 ```
 
 ## Keranjang, voucher, dan pesanan
@@ -343,9 +330,6 @@ Kolom induk seluruh FK adalah `id`. `UNIQUE` pada kolom anak dihitung dari const
 | `wishlists` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
 | `product_collections` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
 | `product_collections` | `collection_id` | `collections.id` | Tidak | Tidak | `CASCADE` |
-| `product_reviews` | `user_id` | `users.id` | Tidak | Tidak | `CASCADE` |
-| `product_reviews` | `order_item_id` | `order_items.id` | Ya | Tidak | `SET NULL` |
-| `product_reviews` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
 | `carts` | `user_id` | `users.id` | Tidak | Ya | `CASCADE` |
 | `cart_items` | `cart_id` | `carts.id` | Tidak | Tidak | `CASCADE` |
 | `cart_items` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |

@@ -6,8 +6,10 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 export type NavGroup = {
@@ -22,31 +24,59 @@ export function NavMain({
     items?: NavItem[];
     groups?: NavGroup[];
 }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { currentUrl } = useCurrentUrl();
+    const { isMobile, setOpenMobile } = useSidebar();
     const navGroups = groups ?? [{ title: 'Platform', items }];
+    const activeHref = navGroups
+        .flatMap((group) => group.items.map((item) => toUrl(item.href)))
+        .filter(
+            (href) => currentUrl === href || currentUrl.startsWith(`${href}/`),
+        )
+        .sort((left, right) => right.length - left.length)[0];
 
     return (
         <>
             {navGroups.map((group) => (
                 <SidebarGroup key={group.title} className="px-1 py-2">
-                    <SidebarGroupLabel className="px-2 text-[11px] font-semibold tracking-[0.16em] text-white/75 uppercase">{group.title}</SidebarGroupLabel>
+                    <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {group.items.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={isCurrentUrl(item.href)}
-                                        tooltip={{ children: item.title }}
-                                        className="h-9 rounded-[6px] text-[13px] font-medium text-white hover:bg-ink hover:text-white data-[active=true]:bg-ink data-[active=true]:text-white"
-                                    >
-                                        <Link href={item.href} prefetch>
-                                            {item.icon && <item.icon />}
-                                            <span>{item.title}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
+                            {group.items.map((item) => {
+                                const href = toUrl(item.href);
+                                const active = href === activeHref;
+
+                                return (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={active}
+                                            tooltip={{ children: item.title }}
+                                            className="min-h-9 border-l-2 border-transparent text-sidebar-foreground data-[active=true]:border-sidebar-primary data-[active=true]:font-semibold"
+                                        >
+                                            <Link
+                                                href={item.href}
+                                                aria-current={
+                                                    active
+                                                        ? href === currentUrl
+                                                            ? 'page'
+                                                            : 'location'
+                                                        : undefined
+                                                }
+                                                aria-label={item.title}
+                                                prefetch
+                                                onSuccess={() => {
+                                                    if (isMobile) {
+                                                        setOpenMobile(false);
+                                                    }
+                                                }}
+                                            >
+                                                {item.icon && <item.icon />}
+                                                <span>{item.title}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                );
+                            })}
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>

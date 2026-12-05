@@ -61,7 +61,6 @@ class HandleInertiaRequests extends Middleware
                 ...($request->routeIs('admin.*') ? [] : [
                     'categories' => fn (): array => Category::query()
                         ->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])->all(),
-                    'wishlist_count' => fn (): int => $request->user()?->wishlists()->count() ?? 0,
                     'contact_phone' => fn (): ?string => app(SiteSettingService::class)->get('store_phone'),
                 ]),
             ],

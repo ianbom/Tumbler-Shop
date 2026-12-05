@@ -18,9 +18,9 @@ it('loads products relation when editing a collection', function () {
         'is_active' => true,
     ]);
 
-    $product1 = Product::query()->create(['name' => 'P1', 'slug' => 'p1', 'sku' => 'P1', 'regular_price' => 100, 'weight' => 10, 'status' => 'draft']);
-    $product2 = Product::query()->create(['name' => 'P2', 'slug' => 'p2', 'sku' => 'P2', 'regular_price' => 100, 'weight' => 10, 'status' => 'draft']);
-    $product3 = Product::query()->create(['name' => 'P3', 'slug' => 'p3', 'sku' => 'P3', 'regular_price' => 100, 'weight' => 10, 'status' => 'draft']);
+    $product1 = Product::query()->create(['name' => 'P1', 'slug' => 'p1', 'sku' => 'P1', 'status' => 'draft']);
+    $product2 = Product::query()->create(['name' => 'P2', 'slug' => 'p2', 'sku' => 'P2', 'status' => 'draft']);
+    $product3 = Product::query()->create(['name' => 'P3', 'slug' => 'p3', 'sku' => 'P3', 'status' => 'draft']);
 
     $collection->products()->sync([$product1->id, $product2->id]);
 

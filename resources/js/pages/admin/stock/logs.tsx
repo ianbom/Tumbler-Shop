@@ -120,7 +120,7 @@ export default function StockLogs({ logs, filters }: Props) {
                 {/* Header */}
                 <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                     <div>
-                        <p className="mb-1 text-[11px] font-bold tracking-widest text-[#151515]/50 uppercase">
+                        <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                             Catalog Management
                         </p>
                         <h1 className="font-serif text-3xl leading-tight text-zinc-900">
@@ -264,7 +264,7 @@ export default function StockLogs({ logs, filters }: Props) {
                                                             ? `/admin/products/${log.product_id}`
                                                             : '#'
                                                     }
-                                                    className="flex flex-col rounded-md transition-colors hover:text-[#151515] focus-visible:ring-2 focus-visible:ring-[#151515]/30 focus-visible:outline-none"
+                                                    className="flex flex-col rounded-md transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
                                                     aria-disabled={
                                                         !log.product_id
                                                     }

@@ -125,7 +125,7 @@ it('exposes server validated next order actions', function () {
 it('shows historical stock movements only for the order and matching variants', function () {
     $order = createFulfillmentOrder();
     $otherOrder = createFulfillmentOrder();
-    $product = Product::query()->create(['name' => 'Stock history product', 'slug' => 'stock-history-'.Str::uuid(), 'regular_price' => 50000]);
+    $product = Product::query()->create(['name' => 'Stock history product', 'slug' => 'stock-history-'.Str::uuid()]);
     $variants = collect();
 
     foreach (range(0, 2) as $index) {

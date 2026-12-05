@@ -46,7 +46,7 @@ interface Product {
     category: string | null;
     collection: string | null;
     thumbnail: string | null;
-    regular_price: number;
+    regular_price: number | null;
     sale_price: number | null;
     total_stock: number;
     total_reserved_stock: number;
@@ -215,8 +215,8 @@ export default function ProductsIndex({
             icon: Package,
             iconBg: 'bg-white/20',
             iconColor: 'text-white',
-            cardBg: 'bg-gradient-to-br from-[#151515] to-[#9A6B45]',
-            subColor: 'text-white/60',
+            cardBg: 'bg-primary-hover',
+            subColor: 'text-white/85',
             valColor: 'text-white',
             titleColor: 'text-white/80',
             accent: '',
@@ -301,7 +301,7 @@ export default function ProductsIndex({
                 {/* Header */}
                 <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                     <div className="min-w-0">
-                        <p className="mb-1 text-[11px] font-bold tracking-widest text-[#151515]/50 uppercase">
+                        <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                             Catalog Management
                         </p>
                         <h1 className="font-serif text-3xl leading-tight text-zinc-900">
@@ -335,7 +335,7 @@ export default function ProductsIndex({
                             className={[
                                 'relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5',
                                 m.featured
-                                    ? 'border-transparent shadow-lg shadow-[#151515]/20'
+                                    ? 'border-transparent shadow-sm'
                                     : 'border-zinc-100 shadow-sm hover:shadow-md',
                                 m.cardBg,
                             ].join(' ')}
@@ -665,7 +665,9 @@ export default function ProductsIndex({
                                         p.total_stock > 0 && p.total_stock <= 5;
                                     const isOutOfStock = p.total_stock === 0;
                                     const discount =
-                                        p.sale_price && p.regular_price > 0
+                                        p.sale_price !== null &&
+                                        p.regular_price !== null &&
+                                        p.regular_price > 0
                                             ? Math.round(
                                                   (1 -
                                                       p.sale_price /
@@ -710,7 +712,7 @@ export default function ProductsIndex({
                                                                 p.id
                                                             }
                                                             title={p.name}
-                                                            className="line-clamp-1 font-semibold text-zinc-900 transition-colors hover:text-[#151515] lg:text-[11px]"
+                                                            className="line-clamp-1 font-semibold text-zinc-900 transition-colors hover:text-ink lg:text-[11px]"
                                                         >
                                                             {p.name}
                                                         </Link>
@@ -758,7 +760,8 @@ export default function ProductsIndex({
                                             </td>
 
                                             <td className="px-4 py-3.5 lg:px-1 lg:py-2.5">
-                                                {p.sale_price ? (
+                                                {p.sale_price !== null &&
+                                                p.regular_price !== null ? (
                                                     <div className="flex flex-col gap-0">
                                                         <span className="text-sm font-semibold text-zinc-900 lg:text-[10px] lg:[overflow-wrap:anywhere]">
                                                             {fmt(p.sale_price)}
@@ -776,7 +779,12 @@ export default function ProductsIndex({
                                                     </div>
                                                 ) : (
                                                     <span className="text-sm font-semibold text-zinc-900 lg:text-[10px] lg:[overflow-wrap:anywhere]">
-                                                        {fmt(p.regular_price)}
+                                                        {p.regular_price ===
+                                                        null
+                                                            ? '—'
+                                                            : fmt(
+                                                                  p.regular_price,
+                                                              )}
                                                     </span>
                                                 )}
                                             </td>

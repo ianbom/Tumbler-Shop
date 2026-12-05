@@ -15,7 +15,7 @@ beforeEach(function () {
 
 function validationProductPayload(): array
 {
-    return ['name' => 'Validation product', 'slug' => 'validation-product', 'regular_price' => 100000, 'weight' => 500, 'length' => 10, 'width' => 10, 'height' => 10, 'status' => 'draft'];
+    return ['name' => 'Validation product', 'slug' => 'validation-product', 'status' => 'draft'];
 }
 
 function validationVariantPayload(array $attributes): array
@@ -24,12 +24,12 @@ function validationVariantPayload(array $attributes): array
 }
 
 it('explains invalid product and variant fields in Indonesian for create and edit', function (bool $edit) {
-    $payload = [...validationProductPayload(), 'name' => '', 'sale_price' => 200000, 'variants' => array_map('validationVariantPayload', [['sku' => 'VALIDATION-A', 'stock' => -1], ['sku' => 'VALIDATION-B', 'stock' => 'wrong']])];
+    $payload = [...validationProductPayload(), 'name' => '', 'variants' => array_map('validationVariantPayload', [['sku' => 'VALIDATION-A', 'stock' => -1, 'regular_price' => 100000, 'sale_price' => 200000], ['sku' => 'VALIDATION-B', 'stock' => 'wrong']])];
     $product = $edit ? Product::query()->create(validationProductPayload()) : null;
     $response = $edit ? $this->put(route('admin.products.update', $product), $payload) : $this->post(route('admin.products.store'), $payload);
     $response->assertSessionHasErrors([
         'name' => 'Nama produk wajib diisi.',
-        'sale_price' => 'Harga diskon tidak boleh melebihi harga normal.',
+        'variants.0.sale_price' => 'Harga diskon varian 1 tidak boleh melebihi harga normal varian tersebut.',
         'variants.0.stock' => 'Stok varian 1 minimal 0.',
         'variants.1.stock' => 'Stok varian 2 harus berupa bilangan bulat.',
     ]);
@@ -45,19 +45,19 @@ it('identifies every duplicate SKU without losing the original variant index', f
     expect(Product::query()->count())->toBe($edit ? 1 : 0);
 })->with([false, true]);
 
-it('requires product and variant shipping fields for create and edit', function (bool $edit) {
+it('requires price and shipping fields for active variants for create and edit', function (bool $edit) {
     $product = $edit ? Product::query()->create(validationProductPayload()) : null;
-    $payload = [...validationProductPayload(), 'weight' => '', 'length' => null, 'width' => null, 'height' => null, 'variants' => [['sku' => 'REQUIRED-DIMENSIONS', 'is_active' => true]]];
+    $payload = [...validationProductPayload(), 'variants' => [['sku' => 'REQUIRED-DIMENSIONS', 'is_active' => true]]];
     $response = $edit ? $this->put(route('admin.products.update', $product), $payload) : $this->post(route('admin.products.store'), $payload);
 
-    $response->assertSessionHasErrors(['weight', 'length', 'width', 'height', 'variants.0.weight', 'variants.0.length', 'variants.0.width', 'variants.0.height']);
+    $response->assertSessionHasErrors(['variants.0.regular_price', 'variants.0.weight', 'variants.0.length', 'variants.0.width', 'variants.0.height']);
     expect(Product::query()->count())->toBe($edit ? 1 : 0);
 })->with([false, true]);
 
 it('compares each variant sale price with its own regular price', function (bool $edit) {
     $product = $edit ? Product::query()->create(validationProductPayload()) : null;
     $dimensions = ['weight' => 500, 'length' => 10, 'width' => 10, 'height' => 10];
-    $payload = [...validationProductPayload(), ...$dimensions, 'variants' => [
+    $payload = [...validationProductPayload(), 'variants' => [
         [...$dimensions, 'sku' => 'LOWER-SALE', 'regular_price' => 100000, 'sale_price' => 90000],
         [...$dimensions, 'sku' => 'HIGHER-SALE', 'regular_price' => 50000, 'sale_price' => 60000],
         [...$dimensions, 'sku' => 'EQUAL-SALE', 'regular_price' => 100000, 'sale_price' => 100000],
@@ -85,9 +85,8 @@ it('explains image upload errors and publication requirements', function () {
     $this->post(route('admin.products.store'), [...validationProductPayload(), 'images' => [['image' => UploadedFile::fake()->create('document.pdf', 10, 'application/pdf')]], 'variants' => [['sku' => 'IMAGE-SKU', 'image' => UploadedFile::fake()->image('large.jpg')->size(4097)]]])
         ->assertSessionHasErrors(['images.0.image', 'variants.0.image' => 'Gambar varian maksimal 4 MB. Pilih file yang lebih kecil.']);
 
-    $this->post(route('admin.products.store'), [...validationProductPayload(), 'status' => 'published', 'weight' => 0, 'variants' => [['sku' => ''], ['sku' => 'RESERVED', 'stock' => 1, 'reserved_stock' => 2]]])
+    $this->post(route('admin.products.store'), [...validationProductPayload(), 'status' => 'published', 'variants' => [['sku' => ''], ['sku' => 'RESERVED', 'stock' => 1, 'reserved_stock' => 2]]])
         ->assertSessionHasErrors([
-            'weight' => 'Produk yang dipublikasikan harus memiliki berat minimal 1 gram.',
             'images' => 'Tambahkan minimal satu gambar produk sebelum dipublikasikan.',
             'variants.1.reserved_stock' => 'Stok yang dicadangkan tidak boleh melebihi stok total.',
         ]);
@@ -108,6 +107,7 @@ it('saves valid variant prices and shipping fields without changing their values
     $response->assertSessionHasNoErrors();
     $variant = Product::query()->firstOrFail()->variants()->firstOrFail();
     expect($variant->weight)->toBe(500)
+        ->and((float) $variant->regular_price)->toBe(100000.0)
         ->and($variant->length)->toBe(10)
         ->and($variant->width)->toBe(10)
         ->and($variant->height)->toBe(10)

@@ -19,17 +19,27 @@ export default function ConfirmPassword() {
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
                                 placeholder="Kata sandi"
                                 autoComplete="current-password"
                                 autoFocus
+                                className="h-12"
                             />
 
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                message={errors.password}
+                            />
                         </div>
 
                         <div className="flex items-center">
                             <Button
-                                className="w-full"
+                                className="h-12 w-full hover:bg-primary-hover"
                                 disabled={processing}
                                 data-test="confirm-password-button"
                             >

@@ -37,7 +37,7 @@ function createDokuPayment(array $reservedStocks = [2, 2]): Payment
         'customer_phone' => '0800000000', 'subtotal' => 102000, 'grand_total' => 102000,
         'payment_status' => 'pending', 'order_status' => 'pending_payment', 'stock_reserved_at' => now(),
     ]);
-    $product = Product::query()->create(['name' => 'QRIS fixture', 'slug' => 'qris-'.Str::uuid(), 'regular_price' => 25500]);
+    $product = Product::query()->create(['name' => 'QRIS fixture', 'slug' => 'qris-'.Str::uuid()]);
     foreach ($reservedStocks as $index => $reserved) {
         $variant = $product->variants()->create(['sku' => $order->order_number.'-'.$index, 'stock' => 10, 'reserved_stock' => $reserved]);
         $order->items()->create(['product_id' => $product->id, 'product_variant_id' => $variant->id, 'product_name' => $product->name, 'price' => 25500, 'quantity' => 2, 'subtotal' => 51000]);

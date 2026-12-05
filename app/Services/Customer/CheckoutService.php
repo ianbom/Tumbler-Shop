@@ -216,7 +216,10 @@ class CheckoutService
                     throw ValidationException::withMessages(['cart' => "Stok {$product?->name} tidak mencukupi."]);
                 }
 
-                $currentPrice = $this->currentUnitPrice($variant);
+                $currentPrice = $variant->effectivePrice();
+                if ($currentPrice === null) {
+                    throw ValidationException::withMessages(['cart' => "Harga {$product->name} belum tersedia."]);
+                }
 
                 if ($this->minorUnits($item->price_snapshot) !== $this->minorUnits($currentPrice)) {
                     $item->forceFill(['price_snapshot' => $currentPrice])->save();
@@ -484,7 +487,7 @@ class CheckoutService
                 'width' => $variant?->width,
                 'height' => $variant?->height,
                 'available_stock' => $availableStock,
-                'is_available' => $product?->status === 'published' && (bool) $variant?->is_active && $availableStock >= $item->quantity,
+                'is_available' => $product?->status === 'published' && (bool) $variant?->is_active && $variant?->effectivePrice() !== null && $availableStock >= $item->quantity,
                 'subtotal' => (float) $item->price_snapshot * $item->quantity,
             ];
         });
@@ -644,11 +647,6 @@ class CheckoutService
     private function minorUnits(string|float|int $amount): int
     {
         return (int) round(((float) $amount) * 100);
-    }
-
-    private function currentUnitPrice(ProductVariant $variant): float
-    {
-        return (float) ($variant->sale_price ?? $variant->regular_price ?? $variant->product?->sale_price ?? $variant->product?->regular_price ?? 0);
     }
 
     private function forgetExpiredCheckoutSession(): void

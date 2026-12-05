@@ -15,7 +15,13 @@ const css = readFileSync(
 
 assert.match(page, /<Dialog\.Trigger className="shop-filter-trigger"/);
 assert.match(page, /<Dialog\.Title>Filter<\/Dialog\.Title>/);
-assert.match(page, /className="shop-chip-row shop-categories"/);
+assert.deepEqual(
+    [...page.matchAll(/<legend>([^<]+)<\/legend>/g)].map(([, label]) => label),
+    ['Cari', 'Ketersediaan', 'Urutkan', 'Kategori', 'Harga'],
+);
+assert.match(page, /<legend>Urutkan<\/legend>\s*<select\b/);
+assert.match(page, /<legend>Kategori<\/legend>\s*<nav\b/);
+assert.doesNotMatch(page, /className="shop-sort"/);
 assert.match(page, /<Pagination\b/);
 assert.doesNotMatch(page, /InfiniteScroll/);
 assert.match(

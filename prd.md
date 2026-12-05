@@ -48,14 +48,14 @@ Struktur PRD mengikuti BMad. Skenario penerimaan menghubungkan tindakan pembeli,
 
 ### Batas saat ini
 
-Pembatalan pesanan oleh pembeli tersedia sebagai rute yang memberi pesan bahwa pembatalan DOKU sementara dinonaktifkan. Ada tabel ulasan dan relasi model, tetapi baseline rute tidak memberi pembeli alur mengirim ulasan. Hasil visual dan operasional produksi memerlukan verifikasi terpisah. [Layanan pesanan](app/Services/Customer/OrderService.php) · [Model ulasan](app/Models/ProductReview.php) · [Rute](routes/web.php)
+Pembatalan pesanan oleh pembeli tersedia sebagai rute yang memberi pesan bahwa pembatalan DOKU sementara dinonaktifkan. Migrasi penyederhanaan katalog menghapus tabel ulasan. Hasil visual dan operasional produksi memerlukan verifikasi terpisah. [Layanan pesanan](app/Services/Customer/OrderService.php) · [Rute](routes/web.php)
 
 PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan produk. Checkout baseline memakai DOKU QRIS, dan persyaratan konversi saat ini menempatkan alur ulasan di luar cakupan. Riwayat Git yang tersedia belum membuktikan persetujuan bisnis historis untuk kedua butir tersebut. [Pembayaran](app/Services/Integrations/DokuService.php)
 
 ## Aturan produk
 
 - **Produk** adalah model botol minum dengan satu halaman detail. Kapasitas seperti `500 ml` dan `750 ml` adalah contoh opsi di halaman tersebut. Material, jenis tutup, dimensi, isi paket, serta petunjuk perawatan ditampilkan jika datanya tersedia.
-- **Varian** adalah kombinasi kapasitas dan warna yang benar-benar dijual. Setiap varian punya SKU unik dan dapat memiliki harga, stok, foto, berat, serta dimensi pengiriman sendiri. Gunakan SKU terpilih pada penambahan ke keranjang dan pencatatan pesanan.
+- **Varian** adalah kombinasi kapasitas dan warna yang benar-benar dijual. Setiap varian punya SKU unik, stok, dan foto opsional. Harga normal, berat, serta dimensi pengiriman wajib untuk SKU aktif. Kartu memakai harga efektif SKU aktif termurah yang cocok dengan filter. Gunakan SKU terpilih pada penambahan ke keranjang dan pencatatan pesanan.
 - **Ketersediaan** bergantung pada status aktif SKU dan stok setelah reservasi. Pilihan yang tidak valid atau habis dinyatakan di detail produk. Alur keranjang dan checkout memeriksa ulang stok dan harga melalui backend.
 - **Pembayaran dan pengiriman** mengikuti alur yang tersedia. DOKU memproses pembayaran QRIS. Biteship menghitung ongkir serta melacak pengiriman. Permintaan checkout atau webhook yang dikirim ulang harus menjaga konsistensi status, stok, dan pesanan.
 - **Data toko**. Gunakan informasi produk, foto, merek, kontak, dan kebijakan yang disetujui pemilik. Pertahankan SKU dan snapshot pada riwayat pesanan yang sudah ada. Jalankan penggantian katalog hanya di lingkungan yang sudah ditetapkan untuk pekerjaan tersebut.
@@ -65,7 +65,7 @@ PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan pro
 | Pengguna | Alur |
 | --- | --- |
 | Pengunjung | Temukan tumbler melalui katalog, kategori, koleksi, pencarian, atau filter. Buka detail, lihat spesifikasi dan opsi, lalu masuk untuk melanjutkan transaksi. |
-| Pembeli | Pilih kapasitas dan warna, verifikasi harga dan stok, tambahkan SKU ke keranjang, pilih alamat dan ongkir, gunakan voucher bila tersedia, lalu bayar. Lanjutkan dari detail pesanan bila tautan pembayaran masih dapat digunakan. |
+| Pembeli | Pilih warna lalu kapasitas, verifikasi harga dan stok, tambahkan SKU ke keranjang, pilih alamat dan ongkir, gunakan voucher bila tersedia, lalu bayar. Lanjutkan dari detail pesanan bila tautan pembayaran masih dapat digunakan. |
 | Admin katalog | Buat produk dan tambahkan foto, kategori, koleksi, spesifikasi, serta SKU untuk kombinasi yang dijual. Publikasikan produk dan kelola stok per varian. |
 | Admin operasional | Pantau pembayaran, tinjau pesanan yang siap dipenuhi, buat pengiriman, dan periksa tracking atau log bila status tertunda. |
 
@@ -90,5 +90,5 @@ PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan pro
 ## Keputusan tertunda dan risiko
 
 - Pemilik perlu menetapkan nama dan aset final, inventori awal, foto, manfaat yang bisa diklaim, kontak, serta kebijakan. Nilai kapasitas dan warna di dokumen ini hanya contoh skenario.
-- Sebelum penggantian katalog, tentukan sumber data tumbler dan lingkungan target. Seeder default saat ini memuat data AxeGear. Lihat batas data di [arsitektur](docs/architecture.md).
+- Sebelum penggantian katalog, tentukan sumber data tumbler dan lingkungan target. Seeder default memuat data demo Tumbler. Lihat batas data di [arsitektur](docs/architecture.md).
 - Lihat [desain](design.md) untuk pola UI dan [arsitektur](docs/architecture.md) untuk rute, integrasi, dan verifikasi teknis.

@@ -155,7 +155,7 @@ function printPackingDocument(shipment: Shipment) {
                 <main class="page">
                     <section class="header">
                         <div>
-                            <div class="brand">AxeGear Packing Document</div>
+                            <div class="brand">Tumbler Packing Document</div>
                             <div class="muted">Dokumen lokal, bukan label resmi kurir</div>
                             <div class="line"><strong>Order:</strong> ${text(shipment.order_number ?? shipment.order?.order_number)}</div>
                         </div>

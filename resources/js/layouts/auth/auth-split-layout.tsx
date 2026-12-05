@@ -18,8 +18,8 @@ export default function AuthSplitLayout({
                     className="relative z-20 flex items-center text-lg font-medium"
                 >
                     <img
-                        src="/logo-shay/shayda-logo-text-hitam.png"
-                        alt="Shayda"
+                        src="/img/tumbler/mark.png"
+                        alt="Tumbler"
                         className="mr-3 h-8 w-auto object-contain brightness-0 invert"
                     />
                     {name}
@@ -32,8 +32,8 @@ export default function AuthSplitLayout({
                         className="relative z-20 flex items-center justify-center lg:hidden"
                     >
                         <img
-                            src="/logo-shay/shayda-logo-text-hitam.png"
-                            alt="Shayda"
+                            src="/img/tumbler/mark.png"
+                            alt="Tumbler"
                             className="h-10 w-auto object-contain brightness-0 invert sm:h-12"
                         />
                     </Link>

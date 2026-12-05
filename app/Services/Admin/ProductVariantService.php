@@ -63,7 +63,7 @@ class ProductVariantService
 
     public function update(ProductVariant $variant, Request $request): void
     {
-        $validated = $this->payload($request, false, $variant);
+        $validated = $this->payload($request, $variant->is_active, $variant);
 
         DB::transaction(function () use ($request, $variant, $validated): void {
             $stockBefore = $variant->stock;
@@ -91,14 +91,12 @@ class ProductVariantService
         return Product::query()
             ->with('primaryImage:id,product_id,image_url')
             ->orderBy('name')
-            ->get(['id', 'name', 'slug', 'sku', 'regular_price', 'sale_price'])
+            ->get(['id', 'name', 'slug', 'sku'])
             ->map(fn (Product $product): array => [
                 'id' => $product->id,
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'sku' => $product->sku,
-                'regular_price' => $product->regular_price,
-                'sale_price' => $product->sale_price,
                 'image_url' => $product->primaryImage?->image_url,
             ]);
     }
@@ -108,7 +106,7 @@ class ProductVariantService
         $variant->load('product:id,name');
 
         return [
-            ...$variant->only(['id', 'product_id', 'sku', 'variant_name', 'color_name', 'color_hex', 'size', 'package_type', 'regular_price', 'sale_price', 'stock', 'reserved_stock', 'weight', 'length', 'width', 'height', 'image_url', 'is_active']),
+            ...$variant->only(['id', 'product_id', 'sku', 'color_name', 'color_hex', 'size', 'regular_price', 'sale_price', 'stock', 'reserved_stock', 'weight', 'length', 'width', 'height', 'image_url', 'is_active']),
             'product' => $variant->product?->name,
         ];
     }
@@ -120,11 +118,9 @@ class ProductVariantService
             'product_id' => $variant->product_id,
             'product' => $variant->product?->name,
             'sku' => $variant->sku,
-            'variant_name' => $variant->variant_name,
             'color_name' => $variant->color_name,
             'color_hex' => $variant->color_hex,
             'size' => $variant->size,
-            'package_type' => $variant->package_type,
             'regular_price' => $variant->regular_price,
             'sale_price' => $variant->sale_price,
             'stock' => $variant->stock,

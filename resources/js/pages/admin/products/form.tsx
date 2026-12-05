@@ -56,10 +56,6 @@ const productFieldLabels: Record<string, string> = {
     sku: 'SKU',
     category_id: 'Kategori',
     collection_ids: 'Koleksi',
-    brand_name: 'Merek',
-    product_line: 'Lini produk',
-    style_name: 'Nama model',
-    short_description: 'Deskripsi singkat',
     description: 'Deskripsi',
     regular_price: 'Harga normal',
     sale_price: 'Harga diskon',
@@ -77,11 +73,9 @@ const productFieldLabels: Record<string, string> = {
     sort_order: 'Urutan gambar',
     is_primary: 'Gambar utama',
     variants: 'Varian produk',
-    variant_name: 'Nama varian',
     color_name: 'Nama warna',
     color_hex: 'Kode warna',
     size: 'Ukuran',
-    package_type: 'Jenis kemasan',
     is_active: 'Status aktif',
     is_featured: 'Produk unggulan',
     is_new_arrival: 'Produk baru',
@@ -94,7 +88,7 @@ function productErrorLabel(key: string, variants: ProductVariantRow[]): string {
 
     if (group === 'variants' && /^\d+$/.test(position ?? '')) {
         const index = Number(position);
-        const identity = variants[index]?.sku || variants[index]?.variant_name;
+        const identity = variants[index]?.sku;
 
         return (
             'Varian ' +
@@ -176,11 +170,9 @@ type ProductImageRow = ProductImagePayload & {
 type ProductVariantPayload = {
     id?: number;
     sku: string;
-    variant_name: string;
     color_name: string;
     color_hex: string;
     size: string;
-    package_type: string;
     regular_price: string | number;
     sale_price: string | number;
     stock: string | number;
@@ -201,17 +193,7 @@ type ProductFormData = {
     name: string;
     slug: string;
     sku: string;
-    brand_name: string;
-    product_line: string;
-    style_name: string;
-    short_description: string;
     description: string;
-    regular_price: string | number;
-    sale_price: string | number;
-    weight: string | number;
-    length: string | number;
-    width: string | number;
-    height: string | number;
     status: string;
     is_featured: boolean;
     is_new_arrival: boolean;
@@ -253,11 +235,9 @@ const blankImage = (): ProductImageRow => ({
 
 const blankVariant = (): ProductVariantRow => ({
     sku: '',
-    variant_name: 'Default Title',
     color_name: '',
     color_hex: '',
     size: '',
-    package_type: '',
     regular_price: '',
     sale_price: '',
     stock: 0,
@@ -273,16 +253,21 @@ const blankVariant = (): ProductVariantRow => ({
 
 function variantValidationErrors(variant: ProductVariantRow) {
     const errors: Partial<Record<keyof ProductVariantRow, string>> = {};
+    const minimumDimension = variant.is_active ? 1 : 0;
 
     for (const field of ['weight', 'length', 'width', 'height'] as const) {
         const value = String(variant[field] ?? '').trim();
 
-        if (!value) {
+        if (!value && variant.is_active) {
             errors[field] = productFieldLabels[field] + ' varian wajib diisi.';
-        } else if (!Number.isInteger(Number(value)) || Number(value) < 0) {
+        } else if (
+            value &&
+            (!Number.isInteger(Number(value)) ||
+                Number(value) < minimumDimension)
+        ) {
             errors[field] =
                 productFieldLabels[field] +
-                ' varian harus berupa bilangan bulat minimal 0.';
+                ` varian harus berupa bilangan bulat minimal ${minimumDimension}.`;
         }
     }
 
@@ -293,6 +278,10 @@ function variantValidationErrors(variant: ProductVariantRow) {
             errors[field] =
                 productFieldLabels[field] + ' harus berupa angka minimal 0.';
         }
+    }
+
+    if (variant.is_active && !String(variant.regular_price ?? '').trim()) {
+        errors.regular_price = 'Harga normal wajib diisi untuk varian aktif.';
     }
 
     if (String(variant.sale_price ?? '').trim()) {
@@ -481,7 +470,7 @@ function editorButtonClass(active = false, disabled = false) {
     return [
         'inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors',
         active
-            ? 'border-[#B98B63] bg-[#F8F0E5] text-[#9A6B45]'
+            ? 'border-primary bg-surface-soft text-primary'
             : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900',
         disabled ? 'cursor-not-allowed opacity-50' : '',
     ].join(' ');
@@ -680,7 +669,7 @@ function RichTextEditor({
 
     return (
         <div
-            className={`overflow-hidden rounded-lg border bg-white shadow-sm transition-colors ${error ? 'border-red-300' : 'border-zinc-200 focus-within:border-[#151515]'}`}
+            className={`overflow-hidden rounded-lg border bg-white shadow-sm transition-colors ${error ? 'border-red-300' : 'border-zinc-200 focus-within:border-primary'}`}
         >
             <div className="flex flex-wrap gap-1 border-b border-zinc-100 bg-zinc-50 p-2">
                 {buttonGroups.map((group, groupIndex) => (
@@ -716,17 +705,7 @@ export default function ProductForm({ mode, product, options }: Props) {
             name: product?.name ?? '',
             slug: product?.slug ?? '',
             sku: product?.sku ?? '',
-            brand_name: product?.brand_name ?? 'Axegear',
-            product_line: product?.product_line ?? '',
-            style_name: product?.style_name ?? '',
-            short_description: product?.short_description ?? '',
             description: product?.description ?? '',
-            regular_price: product?.regular_price ?? '',
-            sale_price: product?.sale_price ?? '',
-            weight: product?.weight ?? '',
-            length: product?.length ?? '',
-            width: product?.width ?? '',
-            height: product?.height ?? '',
             status: product?.status ?? 'draft',
             is_featured: product?.is_featured ?? false,
             is_new_arrival: product?.is_new_arrival ?? false,
@@ -1001,6 +980,23 @@ export default function ProductForm({ mode, product, options }: Props) {
     };
 
     const variantsCount = data.variants.filter((v) => v.sku).length;
+    const activePrices = data.variants
+        .filter(
+            (variant) =>
+                variant.sku &&
+                variant.is_active &&
+                String(variant.regular_price ?? '').trim() !== '',
+        )
+        .map((variant) =>
+            Number(
+                String(variant.sale_price ?? '').trim() === ''
+                    ? variant.regular_price
+                    : variant.sale_price,
+            ),
+        );
+    const previewPrice = activePrices.length
+        ? 'Rp ' + Math.min(...activePrices).toLocaleString('id-ID')
+        : 'Harga SKU belum tersedia';
     // Preview: use blob URL if new file selected, else fall back to stored image_url
     const getPreview = (index: number): string | null =>
         previews[index] ?? data.images[index]?.image_url ?? null;
@@ -1140,8 +1136,8 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                             );
                                                         }
                                                     }}
-                                                    placeholder="e.g. Axegear Hydropack Enduro 2L"
-                                                    className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                                    placeholder="Contoh Tumbler Harian"
+                                                    className="h-9 border-zinc-200 text-sm focus:border-primary focus:ring-ring"
                                                 />
                                             </FieldGroup>
                                             <FieldGroup
@@ -1160,7 +1156,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                         )
                                                     }
                                                     placeholder="e.g. AXG-HYD-END-001"
-                                                    className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                                    className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                                 />
                                             </FieldGroup>
                                         </FieldRow>
@@ -1183,8 +1179,8 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                             ),
                                                         )
                                                     }
-                                                    placeholder="e.g. axegear-hydropack-enduro-2l"
-                                                    className="h-9 flex-1 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                                    placeholder="tumbler-harian"
+                                                    className="h-9 flex-1 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                                 />
                                                 <Button
                                                     type="button"
@@ -1217,7 +1213,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                             e.target.value,
                                                         )
                                                     }
-                                                    className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-[#151515] focus:ring-1 focus:ring-[#151515] focus:outline-none"
+                                                    className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-primary focus:ring-1 focus:ring-ring focus:outline-none"
                                                 >
                                                     <option value="">
                                                         No category
@@ -1307,7 +1303,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                                                     );
                                                                                 }
                                                                             }}
-                                                                            className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-[#151515]"
+                                                                            className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-ring"
                                                                         />
                                                                         <span className="text-sm text-zinc-700">
                                                                             {
@@ -1322,83 +1318,6 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 </div>
                                             </FieldGroup>
                                         </FieldRow>
-
-                                        <FieldRow cols={3}>
-                                            <FieldGroup
-                                                field="brand_name"
-                                                label="Brand"
-                                                error={errors.brand_name}
-                                            >
-                                                <Input
-                                                    value={data.brand_name}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'brand_name',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="Axegear"
-                                                    className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                                />
-                                            </FieldGroup>
-                                            <FieldGroup
-                                                field="product_line"
-                                                label="Product Line"
-                                                error={errors.product_line}
-                                            >
-                                                <Input
-                                                    value={data.product_line}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'product_line',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="Hydropack"
-                                                    className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                                />
-                                            </FieldGroup>
-                                            <FieldGroup
-                                                field="style_name"
-                                                label="Style Name"
-                                                error={errors.style_name}
-                                            >
-                                                <Input
-                                                    value={data.style_name}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'style_name',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="Trail Enduro"
-                                                    className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                                />
-                                            </FieldGroup>
-                                        </FieldRow>
-
-                                        <FieldGroup
-                                            field="short_description"
-                                            label="Short Description"
-                                            required
-                                            error={errors.short_description}
-                                            charCount={
-                                                data.short_description?.length
-                                            }
-                                            maxChar={160}
-                                        >
-                                            <Input
-                                                value={data.short_description}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'short_description',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="Lightweight hydropack for trail rides and daily adventures"
-                                                className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                            />
-                                        </FieldGroup>
 
                                         <FieldGroup
                                             field="description"
@@ -1421,235 +1340,8 @@ export default function ProductForm({ mode, product, options }: Props) {
                                 </SectionCard>
 
                                 {/* 2. Pricing */}
-                                <SectionCard
-                                    title="Pricing"
-                                    description="Set regular and sale prices (IDR)"
-                                    icon={
-                                        <DollarSign className="h-4 w-4 text-zinc-500" />
-                                    }
-                                >
-                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                                        <div className="space-y-4">
-                                            <FieldGroup
-                                                field="regular_price"
-                                                label="Regular Price (IDR)"
-                                                required
-                                                error={errors.regular_price}
-                                            >
-                                                <Input
-                                                    type="number"
-                                                    min="0"
-                                                    value={data.regular_price}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'regular_price',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="0"
-                                                    className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                                />
-                                            </FieldGroup>
-                                            <FieldGroup
-                                                field="sale_price"
-                                                label="Sale Price (IDR)"
-                                                error={errors.sale_price}
-                                                hint="Must be lower than or equal to regular price"
-                                            >
-                                                <Input
-                                                    type="number"
-                                                    min="0"
-                                                    value={data.sale_price}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'sale_price',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="Leave empty for no discount"
-                                                    className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                                />
-                                            </FieldGroup>
-                                        </div>
-
-                                        {/* Pricing Summary */}
-                                        <div className="flex flex-col justify-between rounded-lg border border-zinc-100 bg-zinc-50 p-4">
-                                            <p className="mb-3 text-[11px] font-medium tracking-wider text-zinc-500 uppercase">
-                                                Price Summary
-                                            </p>
-                                            <div className="space-y-2">
-                                                <div className="flex items-center justify-between text-sm">
-                                                    <span className="text-zinc-500">
-                                                        Regular
-                                                    </span>
-                                                    <span className="font-mono text-zinc-900">
-                                                        IDR{' '}
-                                                        {Number(
-                                                            data.regular_price ||
-                                                                0,
-                                                        ).toLocaleString(
-                                                            'id-ID',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between text-sm">
-                                                    <span className="text-zinc-500">
-                                                        Sale
-                                                    </span>
-                                                    <span className="font-mono text-zinc-900">
-                                                        IDR{' '}
-                                                        {Number(
-                                                            data.sale_price ||
-                                                                0,
-                                                        ).toLocaleString(
-                                                            'id-ID',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                                <div className="mt-2 border-t border-dashed border-zinc-200 pt-2">
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-sm font-semibold text-zinc-900">
-                                                            Final
-                                                        </span>
-                                                        <span className="font-mono text-base font-bold text-[#151515]">
-                                                            IDR{' '}
-                                                            {Number(
-                                                                data.sale_price ||
-                                                                    data.regular_price ||
-                                                                    0,
-                                                            ).toLocaleString(
-                                                                'id-ID',
-                                                            )}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                {data.sale_price &&
-                                                    Number(data.sale_price) <
-                                                        Number(
-                                                            data.regular_price,
-                                                        ) && (
-                                                        <div className="mt-1 flex items-center gap-1.5">
-                                                            <Badge className="border-0 bg-emerald-100 text-[10px] font-medium text-emerald-700">
-                                                                {Math.round(
-                                                                    (1 -
-                                                                        Number(
-                                                                            data.sale_price,
-                                                                        ) /
-                                                                            Number(
-                                                                                data.regular_price,
-                                                                            )) *
-                                                                        100,
-                                                                )}
-                                                                % OFF
-                                                            </Badge>
-                                                        </div>
-                                                    )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </SectionCard>
 
                                 {/* 4. Shipping & Dimensions */}
-                                <SectionCard
-                                    title="Shipping & Dimensions"
-                                    description="Used for shipping cost calculations"
-                                    icon={
-                                        <Package className="h-4 w-4 text-zinc-500" />
-                                    }
-                                >
-                                    <FieldRow cols={4}>
-                                        <FieldGroup
-                                            field="weight"
-                                            label="Weight (g)"
-                                            required
-                                            error={errors.weight}
-                                        >
-                                            <Input
-                                                type="number"
-                                                min="0"
-                                                value={data.weight}
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'weight',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="0"
-                                                className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                            />
-                                        </FieldGroup>
-                                        <FieldGroup
-                                            field="length"
-                                            label="Length (cm)"
-                                            required
-                                            error={errors.length}
-                                        >
-                                            <Input
-                                                type="number"
-                                                min="0"
-                                                value={data.length}
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'length',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="0"
-                                                className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                            />
-                                        </FieldGroup>
-                                        <FieldGroup
-                                            field="width"
-                                            label="Width (cm)"
-                                            required
-                                            error={errors.width}
-                                        >
-                                            <Input
-                                                type="number"
-                                                min="0"
-                                                value={data.width}
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'width',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="0"
-                                                className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                            />
-                                        </FieldGroup>
-                                        <FieldGroup
-                                            field="height"
-                                            label="Height (cm)"
-                                            required
-                                            error={errors.height}
-                                        >
-                                            <Input
-                                                type="number"
-                                                min="0"
-                                                value={data.height}
-                                                required
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'height',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="0"
-                                                className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                            />
-                                        </FieldGroup>
-                                    </FieldRow>
-                                    <ProductShippingEstimate
-                                        weight={data.weight}
-                                        length={data.length}
-                                        width={data.width}
-                                        height={data.height}
-                                    />
-                                </SectionCard>
 
                                 {/* 5. Product Images */}
                                 <SectionCard
@@ -1678,7 +1370,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 key={index}
                                                 className={`group relative overflow-hidden rounded-lg border-2 transition-all data-[invalid=true]:border-red-500 ${
                                                     image.is_primary
-                                                        ? 'border-[#151515] ring-2 ring-[#151515]/20'
+                                                        ? 'border-primary ring-2 ring-ring/20'
                                                         : 'border-zinc-200 hover:border-zinc-300'
                                                 }`}
                                             >
@@ -1900,7 +1592,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                                         index,
                                                                     )
                                                                 }
-                                                                className="h-3 w-3 accent-[#151515]"
+                                                                className="h-3 w-3 accent-primary"
                                                             />
                                                             <span className="text-[10px] text-zinc-500">
                                                                 Primary
@@ -2123,9 +1815,13 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                                 </td>
                                                                 <td className="px-3 py-2 text-right font-mono text-zinc-700">
                                                                     {Number(
-                                                                        variant.sale_price ||
-                                                                            variant.regular_price ||
-                                                                            0,
+                                                                        String(
+                                                                            variant.sale_price ??
+                                                                                '',
+                                                                        ).trim() ===
+                                                                            ''
+                                                                            ? variant.regular_price
+                                                                            : variant.sale_price,
                                                                     ).toLocaleString(
                                                                         'id-ID',
                                                                     )}
@@ -2371,7 +2067,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-[#151515] focus:ring-1 focus:ring-[#151515] focus:outline-none"
+                                                className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-primary focus:ring-1 focus:ring-ring focus:outline-none"
                                             >
                                                 {options.statuses.map((s) => (
                                                     <option key={s} value={s}>
@@ -2590,39 +2286,9 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                             data.category_id.toString(),
                                                     )?.name || 'No Category'}
                                                 </p>
-                                                <div>
-                                                    {data.sale_price ? (
-                                                        <div className="flex items-center gap-1.5">
-                                                            <span className="text-xs text-zinc-400 line-through">
-                                                                IDR{' '}
-                                                                {Number(
-                                                                    data.regular_price ||
-                                                                        0,
-                                                                ).toLocaleString(
-                                                                    'id-ID',
-                                                                )}
-                                                            </span>
-                                                            <span className="text-sm font-bold text-[#151515]">
-                                                                IDR{' '}
-                                                                {Number(
-                                                                    data.sale_price,
-                                                                ).toLocaleString(
-                                                                    'id-ID',
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-sm font-bold text-zinc-900">
-                                                            IDR{' '}
-                                                            {Number(
-                                                                data.regular_price ||
-                                                                    0,
-                                                            ).toLocaleString(
-                                                                'id-ID',
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                <p className="text-sm font-semibold text-ink">
+                                                    {previewPrice}
+                                                </p>
                                                 <div className="mt-1.5 flex flex-wrap gap-1">
                                                     {data.is_featured && (
                                                         <Badge className="border-0 bg-amber-100 px-1.5 py-0 text-[9px] text-amber-700">
@@ -2697,10 +2363,8 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 icon: (
                                                     <DollarSign className="h-3.5 w-3.5" />
                                                 ),
-                                                label: 'Regular Price',
-                                                value: data.regular_price
-                                                    ? `IDR ${Number(data.regular_price).toLocaleString('id-ID')}`
-                                                    : '—',
+                                                label: 'Harga mulai dari',
+                                                value: previewPrice,
                                             },
                                             {
                                                 icon: (
@@ -2904,29 +2568,12 @@ export default function ProductForm({ mode, product, options }: Props) {
                                             })
                                         }
                                         placeholder="e.g. AXG-HYD-END-BLK-2L"
-                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                             </FieldRow>
 
                             <FieldRow cols={3} className="lg:col-start-2">
-                                <FieldGroup
-                                    field={variantField('variant_name')}
-                                    error={variantError('variant_name')}
-                                    label="Variant Name"
-                                >
-                                    <Input
-                                        value={variantDraft.variant_name}
-                                        onChange={(e) =>
-                                            setVariantDraft({
-                                                ...variantDraft,
-                                                variant_name: e.target.value,
-                                            })
-                                        }
-                                        placeholder="Black / 2L"
-                                        className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                    />
-                                </FieldGroup>
                                 <FieldGroup
                                     field={variantField('size')}
                                     error={variantError('size')}
@@ -2941,24 +2588,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                             })
                                         }
                                         placeholder="e.g. 2L, 5L, 10L"
-                                        className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
-                                    />
-                                </FieldGroup>
-                                <FieldGroup
-                                    field={variantField('package_type')}
-                                    error={variantError('package_type')}
-                                    label="Package Type"
-                                >
-                                    <Input
-                                        value={variantDraft.package_type}
-                                        onChange={(e) =>
-                                            setVariantDraft({
-                                                ...variantDraft,
-                                                package_type: e.target.value,
-                                            })
-                                        }
-                                        placeholder="Hydropack, Sling Bag, Waist Bag"
-                                        className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                             </FieldRow>
@@ -2978,7 +2608,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                             })
                                         }
                                         placeholder="e.g. Black, Olive, Sand"
-                                        className="h-9 border-zinc-200 text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                                 <FieldGroup
@@ -2986,7 +2616,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                     error={variantError('color_hex')}
                                     label="Color Hex"
                                 >
-                                    <div className="flex h-9 items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 shadow-sm focus-within:border-[#151515] focus-within:ring-1 focus-within:ring-[#151515]">
+                                    <div className="flex h-9 items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-ring">
                                         <input
                                             type="color"
                                             value={
@@ -3025,6 +2655,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                     error={variantError('regular_price')}
                                     label="Regular Price"
                                     required={
+                                        variantDraft.is_active ||
                                         String(
                                             variantDraft.sale_price ?? '',
                                         ).trim() !== ''
@@ -3040,7 +2671,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 regular_price: e.target.value,
                                             })
                                         }
-                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                                 <FieldGroup
@@ -3058,7 +2689,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 sale_price: e.target.value,
                                             })
                                         }
-                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                                 <FieldGroup
@@ -3076,7 +2707,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 stock: e.target.value,
                                             })
                                         }
-                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                                 <FieldGroup
@@ -3094,7 +2725,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                 reserved_stock: e.target.value,
                                             })
                                         }
-                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                        className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                     />
                                 </FieldGroup>
                             </FieldRow>
@@ -3111,7 +2742,7 @@ export default function ProductForm({ mode, product, options }: Props) {
                                     <FieldGroup
                                         field={variantField(field)}
                                         error={variantError(field)}
-                                        required
+                                        required={variantDraft.is_active}
                                         key={field}
                                         label={
                                             field === 'weight'
@@ -3121,20 +2752,28 @@ export default function ProductForm({ mode, product, options }: Props) {
                                     >
                                         <Input
                                             type="number"
-                                            min="0"
+                                            min={variantDraft.is_active ? 1 : 0}
                                             value={variantDraft[field]}
-                                            required
+                                            required={variantDraft.is_active}
                                             onChange={(e) =>
                                                 setVariantDraft({
                                                     ...variantDraft,
                                                     [field]: e.target.value,
                                                 })
                                             }
-                                            className="h-9 border-zinc-200 font-mono text-sm focus:border-[#151515] focus:ring-[#151515]"
+                                            className="h-9 border-zinc-200 font-mono text-sm focus:border-primary focus:ring-ring"
                                         />
                                     </FieldGroup>
                                 ))}
                             </FieldRow>
+                            <div className="lg:col-start-2">
+                                <ProductShippingEstimate
+                                    weight={variantDraft.weight}
+                                    length={variantDraft.length}
+                                    width={variantDraft.width}
+                                    height={variantDraft.height}
+                                />
+                            </div>
 
                             <div className="order-first rounded-xl border border-zinc-200 bg-zinc-50/70 p-5 lg:col-start-1 lg:row-span-6 lg:row-start-1 lg:self-start">
                                 <FieldGroup

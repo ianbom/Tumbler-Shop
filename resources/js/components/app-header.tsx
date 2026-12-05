@@ -93,8 +93,8 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 </SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
                                     <img
-                                        src="/logo-shay/shayda-logo-text-hitam.png"
-                                        alt="Shayda"
+                                        src="/img/tumbler/mark.png"
+                                        alt="Tumbler"
                                         className="h-6 w-auto object-contain brightness-0 invert"
                                     />
                                 </SheetHeader>

@@ -1,6 +1,6 @@
 # Tumbler
 
-Tumbler adalah nama kerja toko botol minum yang dikembangkan dari storefront AxeGear. Repo menyediakan katalog publik, akun pelanggan, keranjang, checkout DOKU QRIS, tarif dan pengiriman Biteship, serta admin untuk katalog, stok, pesanan, konten, pengguna, dan laporan. Pemilihan satu SKU untuk kombinasi kapasitas dan warna merupakan target konversi. [PRD](prd.md) · [Arsitektur](docs/architecture.md)
+Tumbler adalah toko botol minum. Repo menyediakan katalog publik, akun pelanggan, keranjang, checkout DOKU QRIS, tarif dan pengiriman Biteship, serta admin untuk katalog, stok, pesanan, konten, pengguna, dan laporan. Pemilihan satu SKU untuk kombinasi kapasitas dan warna merupakan target konversi. [PRD](prd.md) · [Arsitektur](docs/architecture.md)
 
 ## Prasyarat
 
@@ -24,7 +24,9 @@ Tumbler adalah nama kerja toko botol minum yang dikembangkan dari storefront Axe
 3. Atur `APP_URL`, database, sesi, cache, antrean, dan filesystem melalui `.env`. Gunakan `php artisan storage:link` bila unggahan di disk `public` perlu disajikan dari web. [Contoh env](.env.example) · [Filesystem](config/filesystems.php)
 4. Jalankan `composer run dev`. Skrip menjalankan Laravel, Vite, queue listener, dan scheduler. Buka URL yang dicetak server PHP. `GET /up` adalah health route aplikasi. [Composer](composer.json) · [Bootstrap](bootstrap/app.php)
 
-Seeder default mengimpor katalog dan konten AxeGear, lalu menjalankan `UserSeeder`. Jalankan `php artisan db:seed` hanya pada database lokal sekali pakai yang sesuai dengan kontrak importer. Migrasi skema dan seed katalog punya tujuan terpisah. [Seeder](database/seeders/DatabaseSeeder.php) · [Aturan database](docs/database/DATABASE-RULES.md)
+Seeder mengisi katalog dan konten demo Tumbler. Untuk mengisi basis data yang sudah dimigrasi, jalankan `php artisan db:seed`. Gunakan `php artisan db:seed --class=ProductSeeder` untuk memperbarui katalog saja. Seed awal memuat 6 kategori, 18 produk, 70 SKU, dan 21 foto ilustrasi. Untuk memulai ulang pada database lokal sekali pakai, jalankan `php artisan migrate:fresh --seed`. Untuk koneksi MySQL lokal yang sudah diperiksa, pilih koneksi secara eksplisit dengan `php artisan migrate:fresh --seed --database=mysql`. Reset menghapus seluruh tabel dan data pada database koneksi terpilih. [Seeder](database/seeders/DatabaseSeeder.php) · [Aturan database](docs/database/DATABASE-RULES.md) · [Kredit foto](public/img/tumbler/products/credits.txt)
+
+Pada `APP_ENV=local` atau `testing`, seeder membuat akun `admin@tumbler.example.test` dan `customer@tumbler.example.test` dengan sandi `tumbler-demo-local`. Atur `APP_NAME=Tumbler` pada konfigurasi lama, lalu mulai ulang Vite atau bangun kembali aset untuk memakai identitas terbaru. Kontak, titik asal pengiriman, dan kredensial provider perlu diisi sesuai lingkungan.
 
 ### Konfigurasi integrasi
 
@@ -70,7 +72,7 @@ Workflow GitHub Actions menjalankan lint dan tes. Riwayat Git mencatat penghapus
 | --- | --- |
 | Produk | [PRD](prd.md) · [Aturan bisnis](docs/product/BUSINESS-RULES.md) |
 | Arsitektur | [Arsitektur](docs/architecture.md) · [Alur sistem](docs/architecture/SYSTEM-FLOW.md) |
-| Database | [ERD](docs/database/ERD.md) · [Kamus data](docs/database/DATA-DICTIONARY.md) · [Aturan database](docs/database/DATABASE-RULES.md) |
+| Database | [DBML](db.dbml) · [ERD](docs/database/ERD.md) · [Kamus data](docs/database/DATA-DICTIONARY.md) · [Aturan database](docs/database/DATABASE-RULES.md) |
 | UI | [Desain](design.md) · [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) |
 | Engineering | [Standar kode](docs/engineering/CODING-STANDARDS.md) · [Frontend](docs/engineering/FRONTEND-RULES.md) · [Backend](docs/engineering/BACKEND-RULES.md) |
 | Keamanan | [Kebijakan](SECURITY.md) · [Autentikasi](docs/security/AUTHENTICATION.md) · [Otorisasi](docs/security/AUTHORIZATION.md) · [Aturan teknis](docs/security/SECURITY-RULES.md) |

@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import * as Dialog from '@radix-ui/react-dialog';
 import type {
     Icon,
     LatLng,
@@ -16,8 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
     MapContainer,
     Marker,
@@ -183,6 +183,7 @@ type ReactLeafletModules = {
 
 export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const addressDialogTrigger = useRef<HTMLElement | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
         null,
@@ -207,6 +208,10 @@ export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
     const canMutateCard = deletingId === null && defaultingId === null;
 
     const openModal = (id: number | null = null) => {
+        addressDialogTrigger.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
         const selectedAddress =
             id === null
                 ? undefined
@@ -423,7 +428,7 @@ export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
                 <button
                     type="button"
                     onClick={() => openModal()}
-                    className="flex items-center justify-center rounded-[6px] bg-primary px-6 py-2.5 text-[12px] font-bold tracking-wider text-white transition-all hover:bg-[#E67312] active:scale-[0.98]"
+                    className="flex items-center justify-center rounded-[6px] bg-primary px-6 py-2.5 text-[12px] font-bold tracking-wider text-white transition-all hover:bg-primary-hover active:scale-[0.98]"
                 >
                     <Plus size={16} className="mr-2" /> Tambah Alamat Baru
                 </button>
@@ -454,7 +459,7 @@ export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
                         return (
                             <div
                                 key={address.id}
-                                className={`group relative rounded-[8px] border bg-white p-6 transition-all duration-300 hover:shadow-md md:p-8 ${
+                                className={`group relative rounded-xl border bg-white p-6 transition-all duration-300 hover:shadow-md md:p-8 ${
                                     address.is_default
                                         ? 'border-primary'
                                         : 'border-hairline-strong'
@@ -569,7 +574,7 @@ export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
                                                 onClick={() =>
                                                     handleDelete(address.id)
                                                 }
-                                                className="flex-1 rounded-[6px] bg-red-500 py-2 text-[12px] font-bold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                                className="flex-1 rounded-[6px] bg-destructive py-2 text-[12px] font-bold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
                                             >
                                                 {deletingThis
                                                     ? 'Menghapus...'
@@ -584,267 +589,273 @@ export default function ManageAddress({ addresses, redirectTo = '' }: Props) {
                 </div>
             )}
 
-            {isModalOpen &&
-                typeof document !== 'undefined' &&
-                createPortal(
-                    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-                        <div
-                            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-                            onClick={closeModal}
-                        />
-                        <div className="relative z-[10001] flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[8px] border border-hairline-strong bg-white">
-                            <div className="flex items-center justify-between border-b border-hairline-strong bg-white px-6 py-4">
-                                <h3 className="text-lg text-ink">
-                                    {editingAddress
-                                        ? 'Edit Alamat'
-                                        : 'Tambah Alamat Baru'}
-                                </h3>
+            <Dialog.Root
+                open={isModalOpen}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        closeModal();
+                    }
+                }}
+            >
+                <Dialog.Portal>
+                    <Dialog.Overlay className="fixed inset-0 z-[10000] bg-black/40" />
+                    <Dialog.Content
+                        aria-describedby={undefined}
+                        onCloseAutoFocus={(event) => {
+                            event.preventDefault();
+                            addressDialogTrigger.current?.focus();
+                        }}
+                        className="shop-surface fixed top-1/2 left-1/2 z-[10001] flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-input bg-white"
+                    >
+                        <div className="flex items-center justify-between border-b border-hairline bg-surface-soft px-5 py-4 sm:px-6">
+                            <Dialog.Title className="shop-page-title text-2xl text-ink">
+                                {editingAddress
+                                    ? 'Edit Alamat'
+                                    : 'Tambah Alamat Baru'}
+                            </Dialog.Title>
+                            <button
+                                type="button"
+                                onClick={closeModal}
+                                aria-label="Tutup dialog alamat"
+                                className="p-1 text-muted-foreground transition-colors hover:text-ink"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form
+                            onSubmit={submit}
+                            className="flex min-h-0 flex-1 flex-col"
+                        >
+                            <div className="custom-scrollbar space-y-4 overflow-y-auto p-6">
+                                <InputBlock
+                                    label="Label Alamat"
+                                    value={form.data.label}
+                                    onChange={(value) =>
+                                        form.setData('label', value)
+                                    }
+                                    placeholder="mis. Rumah, Kantor"
+                                    error={form.errors.label}
+                                />
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <InputBlock
+                                        label="Nama Penerima"
+                                        value={form.data.recipient_name}
+                                        onChange={(value) =>
+                                            form.setData(
+                                                'recipient_name',
+                                                value,
+                                            )
+                                        }
+                                        error={form.errors.recipient_name}
+                                    />
+                                    <InputBlock
+                                        label="Nomor Telepon"
+                                        value={form.data.recipient_phone}
+                                        onChange={(value) =>
+                                            form.setData(
+                                                'recipient_phone',
+                                                digitsOnly(value),
+                                            )
+                                        }
+                                        error={form.errors.recipient_phone}
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="mb-1.5 block text-[11px] font-semibold text-muted-foreground">
+                                        Kode Pos
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            value={areaQuery}
+                                            onChange={(event) =>
+                                                setAreaQuery(
+                                                    digitsOnly(
+                                                        event.target.value,
+                                                    ),
+                                                )
+                                            }
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
+                                            placeholder="Masukkan kode pos"
+                                            className="w-full rounded-[6px] border border-hairline-strong bg-white px-4 py-2.5 text-[13px] text-ink transition-all focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                searchArea(areaQuery)
+                                            }
+                                            disabled={
+                                                areaLoading ||
+                                                areaQuery.trim().length < 3
+                                            }
+                                            className="flex items-center gap-2 rounded-md bg-surface-soft px-4 py-2.5 text-[12px] font-bold text-muted-foreground disabled:opacity-60"
+                                        >
+                                            <Search size={14} />
+                                            {areaLoading ? '...' : 'Cari'}
+                                        </button>
+                                    </div>
+                                    {form.data.biteship_area_id && (
+                                        <p className="mt-1.5 text-[11px] text-muted-foreground">
+                                            Area ID:{' '}
+                                            {form.data.biteship_area_id}
+                                        </p>
+                                    )}
+                                    {areaResults.length > 0 && (
+                                        <div className="mt-2 max-h-48 overflow-y-auto rounded-[6px] border border-hairline-strong bg-white">
+                                            {areaResults.map((area) => (
+                                                <button
+                                                    key={area.id}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        chooseArea(area)
+                                                    }
+                                                    className="block w-full border-b border-hairline px-4 py-2 text-left text-[12px] hover:bg-white"
+                                                >
+                                                    <span className="font-semibold text-ink">
+                                                        {area.name ?? area.id}
+                                                    </span>
+                                                    <span className="block text-muted-foreground">
+                                                        {[
+                                                            area.administrative_division_level_3_name,
+                                                            area.administrative_division_level_2_name,
+                                                            area.administrative_division_level_1_name,
+                                                            area.postal_code,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(', ')}
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {areaError && (
+                                        <p className="mt-1.5 text-[11px] font-medium text-red-600">
+                                            {areaError}
+                                        </p>
+                                    )}
+                                    {form.errors.biteship_area_id && (
+                                        <p className="mt-1.5 text-[11px] font-medium text-red-600">
+                                            {form.errors.biteship_area_id}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <InputBlock
+                                        label="Provinsi"
+                                        value={form.data.province}
+                                        onChange={() => undefined}
+                                        error={form.errors.province}
+                                        readOnly
+                                    />
+                                    <InputBlock
+                                        label="Kota"
+                                        value={form.data.city}
+                                        onChange={() => undefined}
+                                        error={form.errors.city}
+                                        readOnly
+                                    />
+                                </div>
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <InputBlock
+                                        label="Kecamatan"
+                                        value={form.data.district}
+                                        onChange={() => undefined}
+                                        error={form.errors.district}
+                                        readOnly
+                                    />
+                                    <InputBlock
+                                        label="Kode Pos"
+                                        value={form.data.postal_code}
+                                        onChange={() => undefined}
+                                        error={form.errors.postal_code}
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
+                                        readOnly
+                                    />
+                                </div>
+                                <InputBlock
+                                    label="Kelurahan"
+                                    value={form.data.subdistrict}
+                                    onChange={(value) =>
+                                        form.setData('subdistrict', value)
+                                    }
+                                    error={form.errors.subdistrict}
+                                />
+                                <LocationPicker
+                                    latitude={form.data.latitude}
+                                    longitude={form.data.longitude}
+                                    error={
+                                        mapError ||
+                                        form.errors.latitude ||
+                                        form.errors.longitude
+                                    }
+                                    onChange={updateCoordinates}
+                                    onUseCurrentLocation={useCurrentLocation}
+                                />
+                                <TextareaBlock
+                                    label="Alamat Lengkap"
+                                    value={form.data.full_address}
+                                    onChange={(value) =>
+                                        form.setData('full_address', value)
+                                    }
+                                    placeholder="Nama jalan, gedung, nomor rumah"
+                                    error={form.errors.full_address}
+                                />
+                                <TextareaBlock
+                                    label="Catatan Alamat (opsional)"
+                                    value={form.data.note}
+                                    onChange={(value) =>
+                                        form.setData('note', value)
+                                    }
+                                    placeholder="Patokan, catatan pengiriman, dll."
+                                    error={form.errors.note}
+                                />
+                                <label className="flex items-center pt-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.data.is_default}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'is_default',
+                                                event.target.checked,
+                                            )
+                                        }
+                                        className="h-4 w-4 rounded border-hairline-strong text-ink focus:ring-primary"
+                                    />
+                                    <span className="ml-2 cursor-pointer text-[12px] font-medium text-muted-foreground">
+                                        Jadikan alamat utama
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div className="flex justify-end gap-3 border-t border-hairline-strong bg-white px-6 py-4">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="p-1 text-muted-foreground transition-colors hover:text-ink"
+                                    className="rounded-[6px] border border-hairline-strong px-6 py-2.5 text-[12px] font-bold text-muted-foreground transition-colors hover:bg-white"
                                 >
-                                    <X size={20} />
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={form.processing}
+                                    className="rounded-[6px] bg-primary px-6 py-2.5 text-[12px] font-bold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+                                >
+                                    {form.processing
+                                        ? 'Menyimpan...'
+                                        : editingAddress
+                                          ? 'Perbarui Alamat'
+                                          : 'Simpan Alamat'}
                                 </button>
                             </div>
-
-                            <form
-                                onSubmit={submit}
-                                className="flex min-h-0 flex-1 flex-col"
-                            >
-                                <div className="custom-scrollbar space-y-4 overflow-y-auto p-6">
-                                    <InputBlock
-                                        label="Label Alamat"
-                                        value={form.data.label}
-                                        onChange={(value) =>
-                                            form.setData('label', value)
-                                        }
-                                        placeholder="mis. Rumah, Kantor"
-                                        error={form.errors.label}
-                                    />
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <InputBlock
-                                            label="Nama Penerima"
-                                            value={form.data.recipient_name}
-                                            onChange={(value) =>
-                                                form.setData(
-                                                    'recipient_name',
-                                                    value,
-                                                )
-                                            }
-                                            error={form.errors.recipient_name}
-                                        />
-                                        <InputBlock
-                                            label="Nomor Telepon"
-                                            value={form.data.recipient_phone}
-                                            onChange={(value) =>
-                                                form.setData(
-                                                    'recipient_phone',
-                                                    digitsOnly(value),
-                                                )
-                                            }
-                                            error={form.errors.recipient_phone}
-                                            inputMode="numeric"
-                                            pattern="[0-9]*"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="mb-1.5 block text-[11px] font-semibold text-muted-foreground">
-                                            Kode Pos
-                                        </label>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                value={areaQuery}
-                                                onChange={(event) =>
-                                                    setAreaQuery(
-                                                        digitsOnly(
-                                                            event.target.value,
-                                                        ),
-                                                    )
-                                                }
-                                                inputMode="numeric"
-                                                pattern="[0-9]*"
-                                                placeholder="Masukkan kode pos"
-                                                className="w-full rounded-[6px] border border-hairline-strong bg-white px-4 py-2.5 text-[13px] text-ink transition-all focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    searchArea(areaQuery)
-                                                }
-                                                disabled={
-                                                    areaLoading ||
-                                                    areaQuery.trim().length < 3
-                                                }
-                                                className="flex items-center gap-2 rounded-md bg-surface-soft px-4 py-2.5 text-[12px] font-bold text-muted-foreground disabled:opacity-60"
-                                            >
-                                                <Search size={14} />
-                                                {areaLoading ? '...' : 'Cari'}
-                                            </button>
-                                        </div>
-                                        {form.data.biteship_area_id && (
-                                            <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                                Area ID:{' '}
-                                                {form.data.biteship_area_id}
-                                            </p>
-                                        )}
-                                        {areaResults.length > 0 && (
-                                            <div className="mt-2 max-h-48 overflow-y-auto rounded-[6px] border border-hairline-strong bg-white">
-                                                {areaResults.map((area) => (
-                                                    <button
-                                                        key={area.id}
-                                                        type="button"
-                                                        onClick={() =>
-                                                            chooseArea(area)
-                                                        }
-                                                        className="block w-full border-b border-hairline px-4 py-2 text-left text-[12px] hover:bg-white"
-                                                    >
-                                                        <span className="font-semibold text-ink">
-                                                            {area.name ??
-                                                                area.id}
-                                                        </span>
-                                                        <span className="block text-muted-foreground">
-                                                            {[
-                                                                area.administrative_division_level_3_name,
-                                                                area.administrative_division_level_2_name,
-                                                                area.administrative_division_level_1_name,
-                                                                area.postal_code,
-                                                            ]
-                                                                .filter(Boolean)
-                                                                .join(', ')}
-                                                        </span>
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {areaError && (
-                                            <p className="mt-1.5 text-[11px] font-medium text-red-600">
-                                                {areaError}
-                                            </p>
-                                        )}
-                                        {form.errors.biteship_area_id && (
-                                            <p className="mt-1.5 text-[11px] font-medium text-red-600">
-                                                {form.errors.biteship_area_id}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <InputBlock
-                                            label="Provinsi"
-                                            value={form.data.province}
-                                            onChange={() => undefined}
-                                            error={form.errors.province}
-                                            readOnly
-                                        />
-                                        <InputBlock
-                                            label="Kota"
-                                            value={form.data.city}
-                                            onChange={() => undefined}
-                                            error={form.errors.city}
-                                            readOnly
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <InputBlock
-                                            label="Kecamatan"
-                                            value={form.data.district}
-                                            onChange={() => undefined}
-                                            error={form.errors.district}
-                                            readOnly
-                                        />
-                                        <InputBlock
-                                            label="Kode Pos"
-                                            value={form.data.postal_code}
-                                            onChange={() => undefined}
-                                            error={form.errors.postal_code}
-                                            inputMode="numeric"
-                                            pattern="[0-9]*"
-                                            readOnly
-                                        />
-                                    </div>
-                                    <InputBlock
-                                        label="Kelurahan"
-                                        value={form.data.subdistrict}
-                                        onChange={(value) =>
-                                            form.setData('subdistrict', value)
-                                        }
-                                        error={form.errors.subdistrict}
-                                    />
-                                    <LocationPicker
-                                        latitude={form.data.latitude}
-                                        longitude={form.data.longitude}
-                                        error={
-                                            mapError ||
-                                            form.errors.latitude ||
-                                            form.errors.longitude
-                                        }
-                                        onChange={updateCoordinates}
-                                        onUseCurrentLocation={
-                                            useCurrentLocation
-                                        }
-                                    />
-                                    <TextareaBlock
-                                        label="Alamat Lengkap"
-                                        value={form.data.full_address}
-                                        onChange={(value) =>
-                                            form.setData('full_address', value)
-                                        }
-                                        placeholder="Nama jalan, gedung, nomor rumah"
-                                        error={form.errors.full_address}
-                                    />
-                                    <TextareaBlock
-                                        label="Catatan Alamat (opsional)"
-                                        value={form.data.note}
-                                        onChange={(value) =>
-                                            form.setData('note', value)
-                                        }
-                                        placeholder="Patokan, catatan pengiriman, dll."
-                                        error={form.errors.note}
-                                    />
-                                    <label className="flex items-center pt-2">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.data.is_default}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'is_default',
-                                                    event.target.checked,
-                                                )
-                                            }
-                                            className="h-4 w-4 rounded border-hairline-strong text-ink focus:ring-primary"
-                                        />
-                                        <span className="ml-2 cursor-pointer text-[12px] font-medium text-muted-foreground">
-                                            Jadikan alamat utama
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <div className="flex justify-end gap-3 border-t border-hairline-strong bg-white px-6 py-4">
-                                    <button
-                                        type="button"
-                                        onClick={closeModal}
-                                        className="rounded-[6px] border border-hairline-strong px-6 py-2.5 text-[12px] font-bold text-muted-foreground transition-colors hover:bg-white"
-                                    >
-                                        Batal
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={form.processing}
-                                        className="rounded-[6px] bg-primary px-6 py-2.5 text-[12px] font-bold text-white transition-colors hover:bg-[#E67312] disabled:cursor-not-allowed disabled:opacity-70"
-                                    >
-                                        {form.processing
-                                            ? 'Menyimpan...'
-                                            : editingAddress
-                                              ? 'Perbarui Alamat'
-                                              : 'Simpan Alamat'}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>,
-                    document.body,
-                )}
+                        </form>
+                    </Dialog.Content>
+                </Dialog.Portal>
+            </Dialog.Root>
         </ProfileLayout>
     );
 }

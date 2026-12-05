@@ -29,8 +29,6 @@ type Collection = {
         id: number;
         name: string;
         status: string;
-        regular_price: string | number;
-        sale_price: string | number | null;
         primary_image: { image_url: string } | null;
     }>;
 };

@@ -40,11 +40,9 @@ type ProductImage = {
 type ProductVariant = {
     id: number;
     sku: string;
-    variant_name: string | null;
     color_name: string | null;
     color_hex: string | null;
     size: string | null;
-    package_type: string | null;
     regular_price: number | string | null;
     sale_price: number | string | null;
     stock: number;
@@ -79,17 +77,9 @@ type Product = {
     name: string;
     slug: string;
     sku: string;
-    brand_name: string;
-    product_line: string | null;
-    style_name: string | null;
-    short_description: string;
     description: string;
     regular_price: number | string;
     sale_price: number | string;
-    weight: number | string;
-    length: number | string;
-    width: number | string;
-    height: number | string;
     status: string;
     is_featured: boolean;
     is_new_arrival: boolean;
@@ -249,9 +239,13 @@ export default function ProductShow({ product }: Props) {
                         icon={<Tag className="size-5 text-violet-600" />}
                         iconBg="bg-violet-50"
                         label="Regular Price"
-                        value={formatPrice(product.regular_price)}
+                        value={
+                            product.regular_price == null
+                                ? '—'
+                                : formatPrice(product.regular_price)
+                        }
                         sub={
-                            product.sale_price
+                            product.sale_price !== null
                                 ? `Sale: ${formatPrice(product.sale_price)}`
                                 : 'No sale price'
                         }
@@ -409,24 +403,7 @@ export default function ProductShow({ product }: Props) {
                                         </Badge>
                                     }
                                 />
-                                <InfoRow
-                                    label="Weight"
-                                    value={
-                                        product.weight
-                                            ? `${product.weight} g`
-                                            : '-'
-                                    }
-                                />
-                                <InfoRow
-                                    label="Dimensions"
-                                    value={
-                                        product.length &&
-                                        product.width &&
-                                        product.height
-                                            ? `${product.length} × ${product.width} × ${product.height} cm`
-                                            : '-'
-                                    }
-                                />
+
                                 <div className="flex flex-wrap gap-2 pt-4">
                                     <FlagPill
                                         active={product.is_featured}
@@ -444,7 +421,7 @@ export default function ProductShow({ product }: Props) {
                             </CardContent>
                         </Card>
 
-                        {(product.short_description || product.description) && (
+                        {product.description && (
                             <Card>
                                 <CardHeader className="pb-3">
                                     <CardTitle className="text-base">
@@ -452,9 +429,6 @@ export default function ProductShow({ product }: Props) {
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent className="min-w-0 space-y-4 text-sm leading-6 break-words text-muted-foreground">
-                                    {product.short_description && (
-                                        <p>{product.short_description}</p>
-                                    )}
                                     {product.description && (
                                         <HTMLRender
                                             html={product.description}
@@ -548,13 +522,11 @@ export default function ProductShow({ product }: Props) {
                                                                     )}
                                                                     <div className="min-w-0">
                                                                         <div className="font-medium break-words">
-                                                                            {variant.variant_name ??
-                                                                                variant.color_name ??
+                                                                            {variant.color_name ??
                                                                                 '-'}
                                                                         </div>
                                                                         <div className="text-xs text-muted-foreground">
                                                                             {[
-                                                                                variant.package_type,
                                                                                 variant.size,
                                                                             ]
                                                                                 .filter(

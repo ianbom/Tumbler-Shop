@@ -57,19 +57,11 @@ it('creates a product with images, variants, and stock logs from the admin form 
         ->category_id->toBe($category->id)
         ->name->toBe('Gamis Syar\'i Pita')
         ->sku->toBe('GMS-001')
-        ->short_description->toBe('Gamis premium untuk daily wear.')
         ->description->toBe('Gamis premium dengan detail pita dan bahan nyaman.')
         ->status->toBe('published')
         ->is_featured->toBeTrue()
         ->is_new_arrival->toBeTrue()
         ->is_best_seller->toBeFalse();
-
-    expect((float) $product->regular_price)->toBe(350000.00)
-        ->and((float) $product->sale_price)->toBe(299000.00)
-        ->and($product->weight)->toBe(500)
-        ->and($product->length)->toBe(30)
-        ->and($product->width)->toBe(25)
-        ->and($product->height)->toBe(5);
 
     $this->assertDatabaseHas('products', [
         'id' => $product->id,
@@ -77,8 +69,6 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'name' => 'Gamis Syar\'i Pita',
         'slug' => 'gamis-syari-pita',
         'sku' => 'GMS-001',
-        'regular_price' => 350000,
-        'sale_price' => 299000,
         'status' => 'published',
         'is_featured' => true,
         'is_new_arrival' => true,
@@ -112,11 +102,9 @@ it('creates a product with images, variants, and stock logs from the admin form 
 
     expect($variant)
         ->product_id->toBe($product->id)
-        ->variant_name->toBe('Black M')
         ->color_name->toBe('Black')
         ->color_hex->toBe('#000000')
         ->size->toBe('M')
-        ->package_type->toBe('Apparel')
         ->stock->toBe(12)
         ->reserved_stock->toBe(2)
         ->is_active->toBeTrue();
@@ -134,11 +122,9 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'id' => $variant->id,
         'product_id' => $product->id,
         'sku' => 'GMS-001-BLK-M',
-        'variant_name' => 'Black M',
         'color_name' => 'Black',
         'color_hex' => '#000000',
         'size' => 'M',
-        'package_type' => 'Apparel',
         'regular_price' => 15000,
         'sale_price' => 12000,
         'stock' => 12,
@@ -173,14 +159,7 @@ function productPayload(Category $category, Collection $collection1, Collection 
         'name' => 'Gamis Syar\'i Pita',
         'slug' => 'gamis-syari-pita',
         'sku' => 'GMS-001',
-        'short_description' => 'Gamis premium untuk daily wear.',
         'description' => 'Gamis premium dengan detail pita dan bahan nyaman.',
-        'regular_price' => 350000,
-        'sale_price' => 299000,
-        'weight' => 500,
-        'length' => 30,
-        'width' => 25,
-        'height' => 5,
         'status' => 'published',
         'is_featured' => true,
         'is_new_arrival' => true,
@@ -197,11 +176,9 @@ function productPayload(Category $category, Collection $collection1, Collection 
         'variants' => [
             [
                 'sku' => 'GMS-001-BLK-M',
-                'variant_name' => 'Black M',
                 'color_name' => 'Black',
                 'color_hex' => '#000000',
                 'size' => 'M',
-                'package_type' => 'Apparel',
                 'regular_price' => 15000,
                 'sale_price' => 12000,
                 'stock' => 12,

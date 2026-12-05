@@ -17,9 +17,9 @@ it('renders active new product content in configured order', function () {
         ->assertSuccessful()
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->component('new-product/index')
-            ->where('page.product_name', 'AxeGear Velox Pro')
+            ->where('page.product_name', 'Tumbler Sedotan')
             ->has('page', 14)
-            ->has('gallery', 7)
+            ->has('gallery', 2)
             ->missing('benefits')
             ->missing('technology')
         );
@@ -81,10 +81,10 @@ it('rejects non-image uploads', function () {
 function newProductPayload(): array
 {
     return [
-        'name' => 'AxeGear Velox Pro',
+        'name' => 'Tumbler Sedotan',
         'hero_eyebrow' => 'New Arrival',
         'hero_title' => 'A New Standard',
-        'product_name' => 'Velox Pro',
+        'product_name' => 'Tumbler Sedotan',
         'hero_description' => 'Updated product description.',
         'price_label' => '$199.00 USD',
         'shop_now_text' => 'Shop Now',

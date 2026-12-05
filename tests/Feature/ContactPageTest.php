@@ -20,20 +20,20 @@ it('shows the seeded public contact settings and current database changes', func
     $this->get(route('contact'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('contact/index')
         ->has('contactSettings', 10)
-        ->where('contactSettings.store_name', 'AxeGear')
-        ->where('contactSettings.store_phone', '6285780645938')
-        ->where('contactSettings.store_email', 'indonesiaaxegear@gmail.com')
+        ->where('contactSettings.store_name', 'Tumbler')
+        ->where('contactSettings.store_phone', null)
+        ->where('contactSettings.store_email', null)
         ->where('contactSettings.store_address', SiteSetting::query()->where('key', 'store_address')->value('value'))
         ->where('contactSettings.business_hours', SiteSetting::query()->where('key', 'business_hours')->value('value'))
-        ->where('contactSettings.store_latitude', '-6.314540')
-        ->where('contactSettings.store_longitude', '106.699569')
+        ->where('contactSettings.store_latitude', null)
+        ->where('contactSettings.store_longitude', null)
         ->where('contactSettings.contact_maps_url', SiteSetting::query()->where('key', 'contact_maps_url')->value('value'))
         ->where('contactSettings.instagram_url', SiteSetting::query()->where('key', 'instagram_url')->value('value'))
         ->where('contactSettings.tiktok_url', SiteSetting::query()->where('key', 'tiktok_url')->value('value'))
         ->missing('contactSettings.midtrans_server_key')
         ->missing('contactSettings.payment_expiry_duration'));
 
-    SiteSetting::query()->where('key', 'store_email')->update(['value' => 'updated@example.com']);
+    SiteSetting::query()->create(['key' => 'store_email', 'value' => 'updated@example.com', 'type' => 'string']);
     $this->get(route('contact'))->assertInertia(fn (Assert $page) => $page->where('contactSettings.store_email', 'updated@example.com'));
 });
 

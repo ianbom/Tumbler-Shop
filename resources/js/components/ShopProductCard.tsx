@@ -12,7 +12,7 @@ export type ProductCard = {
     id: number;
     slug: string;
     title: string;
-    price: number;
+    price: number | null;
     sale_price: number | null;
     image: string | null;
     badge: string | null;
@@ -25,7 +25,8 @@ export type ProductCard = {
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
-const formatPrice = (price: number) => 'Rp ' + rupiah.format(price);
+const formatPrice = (price: number | null) =>
+    price === null ? 'Belum tersedia' : 'Rp ' + rupiah.format(price);
 
 export default function ShopProductCard({
     product,
@@ -42,7 +43,9 @@ export default function ShopProductCard({
     const productHref = detail.url({ query: { product: product.slug } });
     const soldOut = product.available_stock <= 0;
     const onSale =
-        product.sale_price !== null && product.sale_price < product.price;
+        product.price !== null &&
+        product.sale_price !== null &&
+        product.sale_price < product.price;
     const discount =
         onSale && product.label?.endsWith('%') ? '-' + product.label : null;
     const badge = product.is_featured
@@ -149,6 +152,11 @@ export default function ShopProductCard({
                 </ProductHeading>
                 <div className="shop-product-foot">
                     <div className="shop-product-prices">
+                        {product.price !== null && (
+                            <span className="text-xs text-muted-foreground">
+                                Mulai dari
+                            </span>
+                        )}
                         <span data-sale={onSale || undefined}>
                             {formatPrice(product.sale_price ?? product.price)}
                         </span>

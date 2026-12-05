@@ -211,7 +211,7 @@ export default function ListOrder({ orders, filters }: Props) {
             </form>
 
             {orders.data.length === 0 ? (
-                <div className="flex flex-col items-center justify-center border-y border-hairline-strong px-6 py-20 text-center">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-hairline bg-surface-soft px-6 py-16 text-center">
                     <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-hairline-strong bg-white text-primary">
                         <div className="absolute inset-0 rounded-full bg-surface-soft opacity-60 blur-xl" />
                         <ShoppingCart
@@ -234,11 +234,11 @@ export default function ListOrder({ orders, filters }: Props) {
                     </Link>
                 </div>
             ) : (
-                <div className="divide-y divide-hairline-strong border-y border-hairline-strong">
+                <div className="divide-y divide-hairline rounded-xl border border-hairline bg-white">
                     {orders.data.map((order, idx) => (
                         <article
                             key={order.id}
-                            className="py-6 transition-colors duration-300 hover:bg-white/35 md:py-7"
+                            className="p-4 transition-colors hover:bg-surface-soft sm:p-6"
                             style={{ animationDelay: `${idx * 50}ms` }}
                         >
                             <div className="grid grid-cols-2 gap-4 px-1 md:grid-cols-3">
@@ -330,7 +330,7 @@ export default function ListOrder({ orders, filters }: Props) {
                                                     order.payment.checkout_url
                                                 }
                                                 rel="noreferrer"
-                                                className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#E67312] lg:w-full"
+                                                className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-primary-hover lg:w-full"
                                             >
                                                 Bayar Sekarang
                                             </a>
@@ -338,7 +338,7 @@ export default function ListOrder({ orders, filters }: Props) {
                                     {order.order_status === 'shipped' && (
                                         <Link
                                             href={orderShow.url(order.id)}
-                                            className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#E67312] lg:w-full"
+                                            className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-primary-hover lg:w-full"
                                         >
                                             Lacak Pesanan
                                         </Link>
@@ -352,7 +352,7 @@ export default function ListOrder({ orders, filters }: Props) {
                                     {canBuyAgain(order.order_status) && (
                                         <Link
                                             href="/list"
-                                            className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#E67312] lg:w-full"
+                                            className="flex-1 rounded-[6px] bg-primary py-2.5 text-center text-[12px] font-bold text-white transition-colors hover:bg-primary-hover lg:w-full"
                                         >
                                             Beli Lagi
                                         </Link>

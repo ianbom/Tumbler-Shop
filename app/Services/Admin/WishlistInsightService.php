@@ -20,13 +20,13 @@ class WishlistInsightService
 
         return [
             'products' => Product::query()
+                ->has('wishlists')
                 ->with(['category:id,name', 'primaryImage'])
                 ->withCount('wishlists')
                 ->when($filters['search'] !== '', fn ($query) => $query->where(fn ($query) => $query
                     ->where('name', 'like', "%{$filters['search']}%")
                     ->orWhere('sku', 'like', "%{$filters['search']}%")))
                 ->when($filters['category_id'] !== '', fn ($query) => $query->where('category_id', $filters['category_id']))
-                ->having('wishlists_count', '>', 0)
                 ->orderByDesc('wishlists_count')
                 ->paginate($this->perPage($request))
                 ->withQueryString()

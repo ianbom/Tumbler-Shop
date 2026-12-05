@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -19,7 +20,7 @@ class AdminPageController extends Controller
             'group' => 'Catalog Management',
             'table' => 'products',
             'description' => 'Manage catalog products, prices, publication status, labels, and SEO metadata.',
-            'columns' => ['name', 'sku', 'category', 'collection', 'regular_price', 'sale_price', 'stock', 'status', 'created_at'],
+            'columns' => ['name', 'sku', 'category', 'collection', 'catalog_regular_price', 'catalog_sale_price', 'stock', 'status', 'created_at'],
         ],
         'product-variants' => [
             'title' => 'Product Variants',
@@ -258,7 +259,7 @@ class AdminPageController extends Controller
 
     private function products(Request $request): Collection
     {
-        $query = DB::table('products')
+        $query = Product::query()
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->leftJoin('product_collections', 'product_collections.product_id', '=', 'products.id')
             ->leftJoin('collections', 'collections.id', '=', 'product_collections.collection_id')
@@ -266,8 +267,6 @@ class AdminPageController extends Controller
                 'products.id',
                 'products.name',
                 'products.sku',
-                'products.regular_price',
-                'products.sale_price',
                 'products.status',
                 'products.is_featured',
                 'products.is_new_arrival',
@@ -278,8 +277,10 @@ class AdminPageController extends Controller
                 DB::raw('(select coalesce(sum(stock), 0) from product_variants where product_variants.product_id = products.id and product_variants.deleted_at is null) as stock'),
             ])
             ->whereNull('products.deleted_at')
-            ->groupBy('products.id', 'products.name', 'products.sku', 'products.regular_price', 'products.sale_price', 'products.status', 'products.is_featured', 'products.is_new_arrival', 'products.is_best_seller', 'products.created_at', 'categories.name')
-            ->latest('products.created_at');
+            ->groupBy('products.id', 'products.name', 'products.sku', 'products.status', 'products.is_featured', 'products.is_new_arrival', 'products.is_best_seller', 'products.created_at', 'categories.name')
+            ->withCatalogPrices()
+            ->latest('products.created_at')
+            ->toBase();
 
         return $this->search($query, $request, $this->definition('products'), ['products.name', 'products.sku'])->limit(50)->get();
     }

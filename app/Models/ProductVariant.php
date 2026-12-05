@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,11 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'product_id',
     'sku',
-    'variant_name',
     'color_name',
     'color_hex',
     'size',
-    'package_type',
     'regular_price',
     'sale_price',
     'stock',
@@ -30,6 +29,27 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ProductVariant extends Model
 {
     use SoftDeletes;
+
+    public const SALE_PRICE_SQL = 'case when product_variants.sale_price < product_variants.regular_price then product_variants.sale_price end';
+
+    public const EFFECTIVE_PRICE_SQL = 'coalesce('.self::SALE_PRICE_SQL.', product_variants.regular_price)';
+
+    public function scopeCatalogPriced(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->whereNotNull('regular_price');
+    }
+
+    public function effectivePrice(): ?float
+    {
+        return $this->regular_price === null ? null : ($this->discountPrice() ?? (float) $this->regular_price);
+    }
+
+    public function discountPrice(): ?float
+    {
+        return $this->sale_price !== null && $this->regular_price !== null && (float) $this->sale_price < (float) $this->regular_price
+            ? (float) $this->sale_price
+            : null;
+    }
 
     public function cartItems(): HasMany
     {

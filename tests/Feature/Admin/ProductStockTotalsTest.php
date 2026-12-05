@@ -12,7 +12,6 @@ it('shows physical and reserved stock totals across all product variants', funct
     $product = Product::query()->create([
         'name' => 'Stock totals product',
         'slug' => 'stock-totals-product',
-        'regular_price' => 100000,
         'status' => 'draft',
     ]);
 

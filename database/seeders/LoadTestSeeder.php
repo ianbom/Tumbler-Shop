@@ -90,24 +90,27 @@ class LoadTestSeeder extends Seeder
         for ($start = 1; $start <= $count; $start += $batchSize) {
             $end = min($count, $start + $batchSize - 1);
             $products = [];
+            $skuData = [];
 
             for ($index = $start; $index <= $end; $index++) {
                 $price = random_int(75_000, 850_000);
                 $salePrice = $index % 4 === 0 ? $price - random_int(5_000, (int) floor($price * 0.2)) : null;
+                $skuData[] = [
+                    'regular_price' => $price, 'sale_price' => $salePrice,
+                    'weight' => random_int(150, 2000), 'length' => random_int(10, 60),
+                    'width' => random_int(10, 50), 'height' => random_int(5, 40),
+                ];
                 $products[] = [
-                    'category_id' => $categoryId, 'name' => "Load Test Product {$runId}-{$index}",
+                    'category_id' => $categoryId, 'name' => "Tumbler Uji Beban {$runId}-{$index}",
                     'slug' => "load-test-{$runId}-{$index}", 'sku' => "LT-{$runId}-P-{$index}",
-                    'brand_name' => 'AxeGear', 'product_line' => 'Load Test', 'style_name' => "Series {$index}",
-                    'regular_price' => $price, 'sale_price' => $salePrice, 'short_description' => 'Synthetic load-test product.',
-                    'description' => 'Synthetic product for database and storefront load testing.',
-                    'status' => 'published', 'weight' => random_int(150, 2000), 'length' => random_int(10, 60),
-                    'width' => random_int(10, 50), 'height' => random_int(5, 40), 'is_featured' => $index % 20 === 0,
+                    'description' => 'Produk tumbler sintetis untuk pengujian basis data dan katalog.',
+                    'status' => 'published', 'is_featured' => $index % 20 === 0,
                     'is_new_arrival' => $index % 10 === 0, 'is_best_seller' => $index % 15 === 0,
                     'created_at' => $now, 'updated_at' => $now,
                 ];
             }
 
-            DB::transaction(function () use ($products, $runId, $start, $collectionId, $now): void {
+            DB::transaction(function () use ($products, $skuData, $runId, $start, $collectionId, $now): void {
                 DB::table('products')->insert($products);
                 $productIds = DB::table('products')->whereIn('slug', array_column($products, 'slug'))->pluck('id', 'slug');
                 $images = [];
@@ -117,21 +120,21 @@ class LoadTestSeeder extends Seeder
                 foreach ($products as $offset => $product) {
                     $index = $start + $offset;
                     $productId = $productIds["load-test-{$runId}-{$index}"];
-                    $imageUrl = "https://placehold.co/800x800/webp?text=Load+Test+{$index}";
+                    $imageUrl = '/img/tumbler/harian-putih.webp';
                     $collections[] = ['product_id' => $productId, 'collection_id' => $collectionId, 'sort_order' => 1, 'created_at' => $now, 'updated_at' => $now];
 
                     foreach (range(0, ($index % 3) + 1) as $imageIndex) {
-                        $images[] = ['product_id' => $productId, 'image_url' => $imageUrl."-{$imageIndex}", 'alt_text' => $product['name'], 'sort_order' => $imageIndex, 'is_primary' => $imageIndex === 0, 'created_at' => $now, 'updated_at' => $now];
+                        $images[] = ['product_id' => $productId, 'image_url' => $imageUrl, 'alt_text' => $product['name'], 'sort_order' => $imageIndex, 'is_primary' => $imageIndex === 0, 'created_at' => $now, 'updated_at' => $now];
                     }
 
                     foreach (range(1, ($index % 4) + 1) as $variantIndex) {
                         $stock = random_int(20, 250);
                         $variants[] = [
-                            'product_id' => $productId, 'sku' => "LT-{$runId}-V-{$index}-{$variantIndex}", 'variant_name' => "Variant {$variantIndex}",
-                            'color_name' => ['Black', 'Olive', 'Sand', 'Blue'][$variantIndex - 1], 'color_hex' => ['#111111', '#708238', '#C2B280', '#2563EB'][$variantIndex - 1],
-                            'size' => ['S', 'M', 'L', 'XL'][$variantIndex - 1], 'package_type' => 'Load Test',
-                            'regular_price' => $product['regular_price'], 'sale_price' => $product['sale_price'], 'stock' => $stock,
-                            'reserved_stock' => 0, 'weight' => $product['weight'], 'length' => $product['length'], 'width' => $product['width'], 'height' => $product['height'],
+                            'product_id' => $productId, 'sku' => "LT-{$runId}-V-{$index}-{$variantIndex}",
+                            'color_name' => ['Putih', 'Pink', 'Merah', 'Hitam'][$variantIndex - 1], 'color_hex' => ['#FFFFFF', '#F4A9BE', '#B91C3C', '#261B20'][$variantIndex - 1],
+                            'size' => ['350 mL', '500 mL', '750 mL', '1.000 mL'][$variantIndex - 1],
+                            ...$skuData[$offset],
+                            'stock' => $stock, 'reserved_stock' => 0,
                             'image_url' => $imageUrl, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now,
                         ];
                     }
@@ -218,7 +221,7 @@ class LoadTestSeeder extends Seeder
             $addresses[] = ['order_id' => $orderId, 'recipient_name' => $order['customer_name'], 'recipient_phone' => $order['customer_phone'], 'province' => 'DKI Jakarta', 'city' => 'Jakarta Selatan', 'district' => 'Kebayoran Baru', 'subdistrict' => 'Senayan', 'postal_code' => '12190', 'biteship_area_id' => 'IDJKT', 'full_address' => 'Jl. Load Test No. '.($index + 1), 'created_at' => $createdAt, 'updated_at' => $createdAt];
             foreach ($itemsByOrder[$order['order_number']] as $item) {
                 $variant = $item['variant'];
-                $items[] = ['order_id' => $orderId, 'product_id' => $variant->product_id, 'product_variant_id' => $variant->id, 'product_name' => $variant->product_name, 'product_sku' => $variant->product_sku, 'variant_sku' => $variant->sku, 'variant_name' => $variant->variant_name, 'color_name' => $variant->color_name, 'size' => $variant->size, 'package_type' => $variant->package_type, 'price' => $item['price'], 'quantity' => $item['quantity'], 'subtotal' => $item['itemSubtotal'], 'weight' => $variant->weight, 'length' => $variant->length, 'width' => $variant->width, 'height' => $variant->height, 'product_image_url' => $variant->image_url, 'created_at' => $createdAt, 'updated_at' => $createdAt];
+                $items[] = ['order_id' => $orderId, 'product_id' => $variant->product_id, 'product_variant_id' => $variant->id, 'product_name' => $variant->product_name, 'product_sku' => $variant->product_sku, 'variant_sku' => $variant->sku, 'color_name' => $variant->color_name, 'size' => $variant->size, 'price' => $item['price'], 'quantity' => $item['quantity'], 'subtotal' => $item['itemSubtotal'], 'weight' => $variant->weight, 'length' => $variant->length, 'width' => $variant->width, 'height' => $variant->height, 'product_image_url' => $variant->image_url, 'created_at' => $createdAt, 'updated_at' => $createdAt];
             }
             $transactionStatus = $this->paymentStatus($order['payment_status']);
             $payment = ['order_id' => $orderId, 'payment_provider' => 'doku', 'payment_method' => 'qris', 'provider_reference' => "LT-{$runId}-M-{$orderIndex}", 'create_request_id' => "LT-{$runId}-R-{$orderIndex}", 'checkout_url' => null, 'transaction_status' => $transactionStatus, 'gross_amount' => $order['grand_total'], 'currency' => 'IDR', 'paid_at' => $order['paid_at'], 'expired_at' => $order['expired_at'], 'expires_at' => $createdAt->addDay(), 'last_synced_at' => $createdAt->addMinutes(10), 'failure_reason' => in_array($order['payment_status'], ['failed', 'cancelled', 'expired'], true) ? $order['payment_status'] : null, 'raw_response' => json_encode(['source' => 'load_test', 'order_id' => $order['order_number'], 'transaction_status' => $transactionStatus]), 'created_at' => $createdAt, 'updated_at' => $createdAt];

@@ -145,8 +145,8 @@ export default function PaymentsIndex({
             icon: Wallet,
             iconBg: 'bg-white/20',
             iconColor: 'text-white',
-            cardBg: 'bg-gradient-to-br from-[#151515] to-[#9A6B45]',
-            subColor: 'text-white/60',
+            cardBg: 'bg-primary-hover',
+            subColor: 'text-white/85',
             valColor: 'text-white',
             titleColor: 'text-white/80',
             accent: '',
@@ -203,7 +203,7 @@ export default function PaymentsIndex({
             <div className="flex flex-col gap-6 p-6">
                 <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                     <div>
-                        <p className="mb-1 text-[11px] font-bold tracking-widest text-[#151515]/50 uppercase">
+                        <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                             Sales Management
                         </p>
                         <h1 className="font-serif text-3xl leading-tight text-zinc-900">
@@ -223,7 +223,7 @@ export default function PaymentsIndex({
                             className={[
                                 'relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5',
                                 m.featured
-                                    ? 'border-transparent shadow-lg shadow-[#151515]/20'
+                                    ? 'border-transparent shadow-sm'
                                     : 'border-zinc-100 shadow-sm hover:shadow-md',
                                 m.cardBg,
                             ].join(' ')}
@@ -492,7 +492,7 @@ export default function PaymentsIndex({
                                                         href={show.url(
                                                             payment.id,
                                                         )}
-                                                        className="font-medium text-zinc-900 transition-colors hover:text-[#151515]"
+                                                        className="font-medium text-zinc-900 transition-colors hover:text-ink"
                                                     >
                                                         {payment.order_number ??
                                                             '-'}

@@ -17,8 +17,8 @@ export default function AuthSimpleLayout({
                             className="flex flex-col items-center gap-2 font-medium"
                         >
                             <img
-                                src="/logo-shay/shayda-logo-text-hitam.png"
-                                alt="Shayda"
+                                src="/img/tumbler/mark.png"
+                                alt="Tumbler"
                                 className="mb-1 h-32 w-auto object-contain"
                             />
                             <span className="sr-only">{title}</span>

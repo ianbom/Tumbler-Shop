@@ -6,9 +6,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('seeds the existing blog article collection', function () {
+it('seeds Tumbler articles', function () {
     $this->seed(BlogArticleSeeder::class);
 
-    expect(BlogArticle::query()->count())->toBe(12)
-        ->and(BlogArticle::query()->where('slug', 'choosing-the-right-lens-for-every-riding-condition')->exists())->toBeTrue();
+    expect(BlogArticle::query()->count())->toBe(2)
+        ->and(BlogArticle::query()->where('slug', 'memilih-kapasitas-tumbler')->exists())->toBeTrue();
 });

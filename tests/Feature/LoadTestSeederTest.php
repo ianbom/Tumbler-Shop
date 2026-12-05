@@ -12,7 +12,7 @@ it('appends a consistent small load-test dataset', function () {
 
     expect(DB::table('products')->where('sku', 'like', 'LT-%')->count())->toBe(3)
         ->and(DB::table('product_variants')->where('sku', 'like', 'LT-%')->count())->toBeGreaterThanOrEqual(3)
-        ->and(DB::table('product_images')->where('image_url', 'like', 'https://placehold.co/%')->count())->toBeGreaterThanOrEqual(3)
+        ->and(DB::table('product_images')->where('image_url', 'like', '/img/tumbler/%')->count())->toBeGreaterThanOrEqual(3)
         ->and(DB::table('orders')->where('order_number', 'like', 'LT-%')->count())->toBe(5)
         ->and(DB::table('order_items')->count())->toBeGreaterThanOrEqual(5)
         ->and(DB::table('payments')->where('provider_reference', 'like', 'LT-%')->count())->toBe(5)

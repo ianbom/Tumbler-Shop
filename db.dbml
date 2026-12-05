@@ -1,0 +1,1068 @@
+// Skema fisik dari 52 migrasi Laravel pada MySQL.
+// Referensi polimorfik dan pengenal eksternal dicatat sebagai kolom tanpa FK.
+
+Project Tumbler {
+  database_type: 'MySQL'
+  Note: 'Skema setelah migrasi database/migrations, termasuk ledger Laravel. CHECK mengikuti jalur migrasi MySQL.'
+}
+
+Table "users" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "name" varchar(255) [not null, note: 'Nama profil pengguna.']
+  "email" varchar(255) [not null, note: 'Alamat email untuk identitas akun dan komunikasi.']
+  "google_id" varchar(255) [null, note: 'ID akun Google untuk OAuth.']
+  "phone" varchar(255) [null, note: 'Nomor telepon akun.']
+  "role" varchar(255) [not null, default: 'customer', note: 'Peran akses. Aplikasi memakai customer dan admin.']
+  "avatar_url" text [null, note: 'URL atau path gambar profil.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda akun aktif.']
+  "email_verified_at" timestamp [null, note: 'Waktu verifikasi email.']
+  "password" varchar(255) [not null, note: 'Hash kata sandi akun.']
+  "two_factor_secret" text [null, note: 'Rahasia konfigurasi autentikasi dua faktor Fortify.']
+  "two_factor_recovery_codes" text [null, note: 'Kode pemulihan autentikasi dua faktor Fortify.']
+  "two_factor_confirmed_at" timestamp [null, note: 'Waktu konfirmasi penyiapan autentikasi dua faktor.']
+  "remember_token" varchar(100) [null, note: 'Token Laravel untuk mempertahankan autentikasi.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+
+  indexes {
+    "email" [unique, name: 'users_email_unique']
+    "google_id" [unique, name: 'users_google_id_unique']
+  }
+
+  Note: 'Akun pelanggan dan admin.'
+}
+
+Table "customer_addresses" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "recipient_name" varchar(150) [not null, note: 'Nama penerima kiriman.']
+  "recipient_phone" varchar(30) [not null, note: 'Nomor telepon penerima kiriman.']
+  "label" varchar(100) [null, note: 'Label untuk mengenali alamat di buku alamat.']
+  "province" varchar(100) [not null, note: 'Nama provinsi alamat.']
+  "city" varchar(100) [not null, note: 'Nama kota atau kabupaten alamat.']
+  "district" varchar(100) [not null, note: 'Nama kecamatan alamat.']
+  "subdistrict" varchar(100) [null, note: 'Nama kelurahan atau desa alamat.']
+  "postal_code" varchar(20) [not null, note: 'Kode pos alamat, disimpan sebagai teks.']
+  "biteship_area_id" varchar(100) [null, note: 'ID area Biteship untuk tarif atau booking.']
+  "latitude" decimal(10,7) [null, note: 'Lintang alamat dalam derajat.']
+  "longitude" decimal(10,7) [null, note: 'Bujur alamat dalam derajat.']
+  "full_address" text [not null, note: 'Alamat lengkap untuk pengiriman.']
+  "note" text [null, note: 'Catatan untuk pengiriman ke alamat.']
+  "is_default" tinyint(1) [not null, default: 0, note: 'Penanda alamat utama pada buku alamat pelanggan.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "biteship_area_id" [name: 'customer_addresses_biteship_area_id_index']
+    ("user_id", "is_default") [name: 'customer_addresses_user_id_is_default_index']
+  }
+
+  Note: 'Buku alamat pelanggan yang dapat berubah setelah checkout.'
+}
+
+Table "notifications" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "title" varchar(180) [not null, note: 'Judul notifikasi pelanggan.']
+  "message" text [not null, note: 'Isi pesan yang ditampilkan.']
+  "type" varchar(50) [not null, note: 'Jenis notifikasi, misalnya pembaruan pesanan.']
+  "reference_type" varchar(100) [null, note: 'Jenis referensi logis, misalnya order.']
+  "reference_id" "bigint unsigned" [null, note: 'ID logis objek yang dirujuk.']
+  "is_read" tinyint(1) [not null, default: 0, note: 'Penanda notifikasi telah dibaca.']
+  "read_at" timestamp [null, note: 'Waktu pengguna membaca atau menandai notifikasi.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("reference_type", "reference_id") [name: 'notifications_reference_type_reference_id_index']
+    ("user_id", "is_read") [name: 'notifications_user_id_is_read_index']
+  }
+
+  Note: 'Notifikasi pelanggan dalam aplikasi.'
+}
+
+Table "admin_activity_logs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "action" varchar(150) [not null, note: 'Tindakan HTTP yang dicatat oleh middleware admin.']
+  "module" varchar(100) [not null, note: 'Modul admin yang diambil dari rute.']
+  "reference_type" varchar(100) [null, note: 'Nama rute untuk tindakan audit.']
+  "reference_id" "bigint unsigned" [null, note: 'ID objek dari parameter rute jika tersedia.']
+  "old_values" json [null, note: 'Slot JSON nilai lama. Pengisian aktif oleh middleware belum terverifikasi.']
+  "new_values" json [null, note: 'Nilai dari request setelah penyaringan middleware audit.']
+  "ip_address" varchar(45) [null, note: 'Alamat IP terkait sesi atau permintaan.']
+  "user_agent" text [null, note: 'Identifikasi agen pengguna dari permintaan.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+
+  indexes {
+    ("module", "created_at") [name: 'admin_activity_logs_module_created_at_index']
+    ("reference_type", "reference_id") [name: 'admin_activity_logs_reference_type_reference_id_index']
+    "user_id" [name: 'admin_activity_logs_user_id_foreign']
+  }
+
+  Note: 'Audit tindakan admin terhadap modul dan objek terkait.'
+}
+
+Table "categories" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "parent_id" "bigint unsigned" [null, note: 'Kategori induk untuk hierarki katalog. FK ke categories.id.']
+  "name" varchar(150) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
+  "slug" varchar(180) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "description" text [null, note: 'Deskripsi yang dapat ditampilkan.']
+  "image_url" text [null, note: 'URL atau path gambar.']
+  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "is_active" [name: 'categories_is_active_index']
+    "parent_id" [name: 'categories_parent_id_index']
+    "slug" [name: 'categories_slug_index']
+    "slug" [unique, name: 'categories_slug_unique']
+  }
+
+  Note: 'Taksonomi produk yang dapat memiliki induk.'
+}
+
+Table "collections" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "name" varchar(150) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
+  "slug" varchar(180) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "description" text [null, note: 'Deskripsi yang dapat ditampilkan.']
+  "banner_desktop_url" text [null, note: 'URL gambar komponen koleksi untuk layar desktop.']
+  "banner_mobile_url" text [null, note: 'URL gambar komponen koleksi untuk layar seluler.']
+  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
+  "is_featured" tinyint(1) [not null, default: 0, note: 'Penanda pilihan unggulan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "starts_at" timestamp [null, note: 'Awal masa aktif koleksi.']
+  "ends_at" timestamp [null, note: 'Akhir masa aktif koleksi.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "ends_at" [name: 'collections_ends_at_index']
+    "is_active" [name: 'collections_is_active_index']
+    "is_featured" [name: 'collections_is_featured_index']
+    "slug" [name: 'collections_slug_index']
+    "slug" [unique, name: 'collections_slug_unique']
+    "starts_at" [name: 'collections_starts_at_index']
+  }
+
+  Note: 'Kelompok kurasi katalog dengan masa penayangan opsional.'
+}
+
+Table "products" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "category_id" "bigint unsigned" [null, note: 'ID kategori katalog. FK ke categories.id.']
+  "name" varchar(200) [not null, note: 'Nama listing produk.']
+  "slug" varchar(220) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "sku" varchar(100) [null, note: 'Kode pengenal tingkat produk, bila tersedia.']
+  "description" longtext [null, note: 'Deskripsi lengkap listing.']
+  "status" varchar(30) [not null, default: 'draft', note: 'Status publikasi produk. Form memvalidasi pilihan status.']
+  "is_featured" tinyint(1) [not null, default: 0, note: 'Penanda pilihan unggulan.']
+  "is_new_arrival" tinyint(1) [not null, default: 0, note: 'Penanda produk baru.']
+  "is_best_seller" tinyint(1) [not null, default: 0, note: 'Penanda produk terlaris.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "category_id" [name: 'products_category_id_index']
+    "is_best_seller" [name: 'products_is_best_seller_index']
+    "is_featured" [name: 'products_is_featured_index']
+    "is_new_arrival" [name: 'products_is_new_arrival_index']
+    "sku" [name: 'products_sku_index']
+    "sku" [unique, name: 'products_sku_unique']
+    "slug" [unique, name: 'products_slug_unique']
+    "status" [name: 'products_status_index']
+  }
+
+  Note: 'Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU.'
+}
+
+Table "product_variants" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "sku" varchar(100) [not null, note: 'SKU unik unit jual yang melacak stok.']
+  "color_name" varchar(100) [null, note: 'Nama warna varian.']
+  "color_hex" varchar(20) [null, note: 'Kode heksadesimal warna varian.']
+  "size" varchar(100) [null, note: 'Kapasitas SKU, misalnya 500 mL.']
+  "regular_price" decimal(15,2) [null, note: 'Harga normal dalam rupiah.']
+  "sale_price" decimal(15,2) [null, note: 'Harga promosi dalam rupiah.']
+  "stock" int [not null, default: 0, note: 'Total stok fisik varian dalam unit.']
+  "reserved_stock" int [not null, default: 0, note: 'Jumlah unit varian yang ditahan untuk pesanan menunggu.']
+  "weight" int [null, note: 'Berat per unit varian dalam gram.']
+  "length" int [null, note: 'Panjang paket dalam sentimeter.']
+  "width" int [null, note: 'Lebar paket dalam sentimeter.']
+  "height" int [null, note: 'Tinggi paket dalam sentimeter.']
+  "image_url" text [null, note: 'URL atau path gambar.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda varian aktif dan dapat dipertimbangkan saat penjualan.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "color_name" [name: 'product_variants_color_name_index']
+    "is_active" [name: 'product_variants_is_active_index']
+    "product_id" [name: 'product_variants_product_id_index']
+    "size" [name: 'product_variants_size_index']
+    "sku" [name: 'product_variants_sku_index']
+    "sku" [unique, name: 'product_variants_sku_unique']
+  }
+
+  checks {
+    `(reserved_stock <= stock)` [name: 'product_variants_reserved_stock_lte_stock']
+    `(reserved_stock >= 0)` [name: 'product_variants_reserved_stock_non_negative']
+    `(stock >= 0)` [name: 'product_variants_stock_non_negative']
+  }
+
+  Note: 'SKU yang dibeli, dengan harga, persediaan, dan dimensi pengiriman.'
+}
+
+Table "product_images" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "image_url" text [not null, note: 'URL atau path gambar.']
+  "alt_text" varchar(255) [null, note: 'Teks alternatif gambar.']
+  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
+  "is_primary" tinyint(1) [not null, default: 0, note: 'Penanda gambar utama yang dipakai pemuatan relasi produk.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("product_id", "is_primary") [name: 'product_images_product_id_is_primary_index']
+    ("product_id", "sort_order") [name: 'product_images_product_id_sort_order_index']
+  }
+
+  Note: 'Galeri pada tingkat produk.'
+}
+
+Table "product_collections" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "collection_id" "bigint unsigned" [not null, note: 'ID koleksi yang beranggotakan produk. FK ke collections.id.']
+  "sort_order" int [not null, default: 0, note: 'Posisi produk dalam koleksi.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "collection_id" [name: 'product_collections_collection_id_index']
+    ("product_id", "collection_id") [unique, name: 'product_collections_product_id_collection_id_unique']
+    "product_id" [name: 'product_collections_product_id_index']
+  }
+
+  Note: 'Keanggotaan dan urutan produk dalam koleksi.'
+}
+
+Table "stock_logs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "product_variant_id" "bigint unsigned" [not null, note: 'ID varian yang dipilih. FK ke product_variants.id.']
+  "user_id" "bigint unsigned" [null, note: 'Akun pelaku bila log berasal dari tindakan pengguna. FK ke users.id.']
+  "type" varchar(50) [not null, note: 'Jenis perubahan, misalnya penyesuaian masuk atau keluar.']
+  "quantity" int [not null, note: 'Selisih stok bertanda. Pengurangan memakai angka negatif.']
+  "stock_before" int [not null, note: 'Jumlah stok fisik sebelum perubahan.']
+  "stock_after" int [not null, note: 'Jumlah stok fisik setelah perubahan.']
+  "reference_type" varchar(100) [null, note: 'Konteks perubahan, misalnya order atau manual_adjustment.']
+  "reference_id" "bigint unsigned" [null, note: 'ID logis objek yang dirujuk.']
+  "note" text [null, note: 'Catatan alasan perubahan stok.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "product_variant_id" [name: 'stock_logs_product_variant_id_index']
+    "reference_id" [name: 'stock_logs_reference_id_index']
+    "reference_type" [name: 'stock_logs_reference_type_index']
+    "type" [name: 'stock_logs_type_index']
+    "user_id" [name: 'stock_logs_user_id_index']
+  }
+
+  Note: 'Jejak perubahan jumlah stok fisik per varian.'
+}
+
+Table "wishlists" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "product_id" [name: 'wishlists_product_id_foreign']
+    ("user_id", "product_id") [unique, name: 'wishlists_user_id_product_id_unique']
+  }
+
+  Note: 'Produk yang disimpan pengguna.'
+}
+
+Table "carts" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "user_id" [unique, name: 'carts_user_id_unique']
+  }
+
+  Note: 'Keranjang yang terikat pada satu akun.'
+}
+
+Table "cart_items" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "cart_id" "bigint unsigned" [not null, note: 'ID keranjang induk. FK ke carts.id.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "product_variant_id" "bigint unsigned" [not null, note: 'ID varian yang dipilih. FK ke product_variants.id.']
+  "quantity" int [not null, default: 1, note: 'Jumlah unit.']
+  "price_snapshot" decimal(15,2) [not null, note: 'Harga per unit yang dicatat untuk baris keranjang dalam rupiah.']
+  "variant_name_snapshot" varchar(180) [null, note: 'Label varian yang dicatat pada baris keranjang.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "cart_id" [name: 'cart_items_cart_id_index']
+    ("cart_id", "product_variant_id") [unique, name: 'cart_items_cart_id_product_variant_id_unique']
+    "product_id" [name: 'cart_items_product_id_index']
+    "product_variant_id" [name: 'cart_items_product_variant_id_index']
+  }
+
+  Note: 'Baris kuantitas SKU dan snapshot harga saat masuk atau diperbarui dalam keranjang.'
+}
+
+Table "vouchers" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "code" varchar(50) [not null, note: 'Kode voucher unik yang diketik pembeli.']
+  "name" varchar(150) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
+  "description" text [null, note: 'Deskripsi yang dapat ditampilkan.']
+  "discount_type" varchar(30) [not null, note: 'Jenis diskon fixed atau percentage menurut validasi admin.']
+  "discount_value" decimal(15,2) [not null, note: 'Nominal rupiah untuk fixed atau angka persentase untuk percentage.']
+  "max_discount" decimal(15,2) [null, note: 'Batas nominal diskon dalam rupiah.']
+  "min_order_amount" decimal(15,2) [null, note: 'Minimum subtotal yang memenuhi syarat dalam rupiah.']
+  "usage_limit" int [null, note: 'Batas total penggunaan yang diizinkan.']
+  "used_count" int [not null, default: 0, note: 'Jumlah pemakaian yang dicadangkan atau dipertahankan checkout.']
+  "starts_at" timestamp [null, note: 'Awal periode berlaku.']
+  "ends_at" timestamp [null, note: 'Akhir periode berlaku.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "code" [unique, name: 'vouchers_code_unique']
+    ("is_active", "starts_at", "ends_at") [name: 'vouchers_is_active_starts_at_ends_at_index']
+  }
+
+  Note: 'Definisi diskon, periode berlaku, dan batas pemakaian.'
+}
+
+Table "voucher_products" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "voucher_id" "bigint unsigned" [not null, note: 'ID voucher yang dipakai. FK ke vouchers.id.']
+  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "product_id" [name: 'voucher_products_product_id_foreign']
+    ("voucher_id", "product_id") [unique, name: 'voucher_products_voucher_id_product_id_unique']
+  }
+
+  Note: 'Pemetaan voucher ke produk. Validasi checkout saat ini tidak memakai pivot ini.'
+}
+
+Table "voucher_categories" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "voucher_id" "bigint unsigned" [not null, note: 'ID voucher yang dipakai. FK ke vouchers.id.']
+  "category_id" "bigint unsigned" [not null, note: 'ID kategori katalog. FK ke categories.id.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "category_id" [name: 'voucher_categories_category_id_foreign']
+    ("voucher_id", "category_id") [unique, name: 'voucher_categories_voucher_id_category_id_unique']
+  }
+
+  Note: 'Pemetaan voucher ke kategori. Validasi checkout saat ini tidak memakai pivot ini.'
+}
+
+Table "orders" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "user_id" "bigint unsigned" [not null, note: 'ID pengguna. FK ke users.id.']
+  "customer_address_id" "bigint unsigned" [null, note: 'Alamat buku pelanggan yang dipilih saat checkout. Detail historis tersimpan terpisah. FK ke customer_addresses.id.']
+  "order_number" varchar(100) [not null, note: 'Nomor pesanan unik yang dipakai sebagai referensi eksternal.']
+  "checkout_idempotency_key" varchar(100) [null, note: 'Kunci pengulangan checkout, unik bersama pengguna bila terisi.']
+  "customer_name" varchar(150) [not null, note: 'Snapshot nama pembeli.']
+  "customer_email" varchar(191) [not null, note: 'Snapshot email pembeli.']
+  "customer_phone" varchar(30) [not null, note: 'Snapshot telepon pembeli.']
+  "subtotal" decimal(15,2) [not null, default: 0.00, note: 'Jumlah sebelum biaya atau penyesuaian tingkat pesanan dalam rupiah.']
+  "discount_amount" decimal(15,2) [not null, default: 0.00, note: 'Nominal diskon yang diterapkan dalam rupiah.']
+  "shipping_cost" decimal(15,2) [not null, default: 0.00, note: 'Biaya kirim dalam rupiah.']
+  "insurance_cost" decimal(15,2) [not null, default: 0.00, note: 'Biaya asuransi kiriman dalam rupiah.']
+  "service_fee" decimal(15,2) [not null, default: 0.00, note: 'Biaya layanan dalam rupiah.']
+  "grand_total" decimal(15,2) [not null, default: 0.00, note: 'Total akhir yang harus dibayar dalam rupiah.']
+  "voucher_id" "bigint unsigned" [null, note: 'ID voucher yang dipakai. FK ke vouchers.id.']
+  "voucher_code" varchar(50) [null, note: 'Snapshot kode voucher yang diterapkan.']
+  "payment_status" varchar(50) [not null, default: 'pending', note: 'Status pembayaran pada pesanan.']
+  "order_status" varchar(50) [not null, default: 'pending_payment', note: 'Status pemenuhan atau hasil pesanan.']
+  "shipping_status" varchar(50) [not null, default: 'not_created', note: 'Status pengiriman yang dipakai aplikasi.']
+  "source_channel" varchar(50) [not null, default: 'website', note: 'Kanal asal pesanan, default website.']
+  "no_return_refund_agreed" tinyint(1) [not null, default: 0, note: 'Persetujuan ketentuan tanpa retur atau refund saat checkout.']
+  "no_return_refund_agreed_at" timestamp [null, note: 'Waktu pembeli menyetujui ketentuan tersebut.']
+  "notes" text [null, note: 'Catatan pada pesanan.']
+  "paid_at" timestamp [null, note: 'Waktu pembayaran tercatat berhasil.']
+  "cancelled_at" timestamp [null, note: 'Waktu pembatalan tercatat.']
+  "expired_at" timestamp [null, note: 'Waktu status kedaluwarsa dicatat.']
+  "completed_at" timestamp [null, note: 'Waktu pesanan ditandai selesai.']
+  "stock_reserved_at" timestamp [null, note: 'Waktu pesanan menahan stok.']
+  "stock_released_at" timestamp [null, note: 'Penanda waktu pelepasan reservasi stok.']
+  "stock_finalized_at" timestamp [null, note: 'Penanda waktu pengurangan stok fisik setelah pembayaran berhasil.']
+  "voucher_released_at" timestamp [null, note: 'Penanda waktu pengembalian pemakaian voucher.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "customer_address_id" [name: 'orders_customer_address_id_foreign']
+    "order_number" [name: 'orders_order_number_index']
+    "order_number" [unique, name: 'orders_order_number_unique']
+    "order_status" [name: 'orders_order_status_index']
+    "payment_status" [name: 'orders_payment_status_index']
+    "shipping_status" [name: 'orders_shipping_status_index']
+    "source_channel" [name: 'orders_source_channel_index']
+    ("user_id", "checkout_idempotency_key") [unique, name: 'orders_user_id_checkout_idempotency_key_unique']
+    "voucher_id" [name: 'orders_voucher_id_foreign']
+  }
+
+  checks {
+    `(order_status in ('pending_payment','paid','processing','ready_to_ship','shipment_created','shipped','delivered','completed','cancelled','payment_failed','payment_expired','shipment_failed','shipment_problem','lost','returned','refunded'))` [name: 'orders_order_status_allowed']
+    `(payment_status in ('pending','paid','failed','cancelled','expired','refunded','partially_refunded'))` [name: 'orders_payment_status_allowed']
+    `(shipping_status in ('not_created','creating','confirmed','allocated','picked','in_transit','delivered','cancelled','failed','problem','lost','returned'))` [name: 'orders_shipping_status_allowed']
+  }
+
+  Note: 'Pesanan checkout, nominal, status, dan penanda idempotensi atau reservasi.'
+}
+
+Table "order_items" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "order_id" "bigint unsigned" [not null, note: 'ID pesanan terkait. FK ke orders.id.']
+  "product_id" "bigint unsigned" [null, note: 'Referensi produk saat pembelian, opsional setelah penghapusan permanen. FK ke products.id.']
+  "product_variant_id" "bigint unsigned" [null, note: 'Referensi varian saat pembelian, opsional setelah penghapusan permanen. FK ke product_variants.id.']
+  "product_name" varchar(200) [not null, note: 'Snapshot nama produk saat transaksi.']
+  "product_sku" varchar(100) [null, note: 'Snapshot kode pengenal produk saat transaksi.']
+  "variant_sku" varchar(100) [null, note: 'Snapshot SKU varian yang dipilih.']
+  "variant_name" varchar(180) [null, note: 'Snapshot label varian yang dipilih.']
+  "color_name" varchar(100) [null, note: 'Snapshot nama warna varian.']
+  "size" varchar(100) [null, note: 'Snapshot label ukuran varian.']
+  "package_type" varchar(150) [null, note: 'Snapshot jenis kemasan varian.']
+  "price" decimal(15,2) [not null, note: 'Snapshot harga jual per unit dalam rupiah.']
+  "quantity" int [not null, note: 'Jumlah unit.']
+  "subtotal" decimal(15,2) [not null, note: 'Snapshot total harga baris dalam rupiah.']
+  "weight" int [not null, default: 0, note: 'Berat total baris dalam gram. Checkout mengalikan berat varian dengan kuantitas.']
+  "length" int [null, note: 'Snapshot panjang paket per unit dalam sentimeter.']
+  "width" int [null, note: 'Snapshot lebar paket per unit dalam sentimeter.']
+  "height" int [null, note: 'Snapshot tinggi paket per unit dalam sentimeter.']
+  "product_image_url" text [null, note: 'Snapshot URL gambar varian atau gambar utama produk.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "order_id" [name: 'order_items_order_id_index']
+    "product_id" [name: 'order_items_product_id_index']
+    "product_variant_id" [name: 'order_items_product_variant_id_index']
+    "variant_sku" [name: 'order_items_variant_sku_index']
+  }
+
+  Note: 'Snapshot SKU, harga, dan data pengiriman item yang dipesan.'
+}
+
+Table "order_addresses" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "order_id" "bigint unsigned" [not null, note: 'ID pesanan terkait. FK ke orders.id.']
+  "recipient_name" varchar(150) [not null, note: 'Nama penerima kiriman.']
+  "recipient_phone" varchar(30) [not null, note: 'Nomor telepon penerima kiriman.']
+  "province" varchar(100) [not null, note: 'Nama provinsi alamat.']
+  "city" varchar(100) [not null, note: 'Nama kota atau kabupaten alamat.']
+  "district" varchar(100) [not null, note: 'Nama kecamatan alamat.']
+  "subdistrict" varchar(100) [null, note: 'Nama kelurahan atau desa alamat.']
+  "postal_code" varchar(20) [not null, note: 'Kode pos alamat, disimpan sebagai teks.']
+  "biteship_area_id" varchar(100) [null, note: 'ID area Biteship untuk tarif atau booking.']
+  "latitude" decimal(10,7) [null, note: 'Lintang alamat dalam derajat.']
+  "longitude" decimal(10,7) [null, note: 'Bujur alamat dalam derajat.']
+  "full_address" text [not null, note: 'Alamat lengkap untuk pengiriman.']
+  "note" text [null, note: 'Snapshot catatan kirim dari alamat yang dipilih.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "order_id" [unique, name: 'order_addresses_order_id_unique']
+  }
+
+  Note: 'Snapshot alamat kirim pada saat pesanan dibuat.'
+}
+
+Table "payments" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "order_id" "bigint unsigned" [not null, note: 'ID pesanan terkait. FK ke orders.id.']
+  "payment_provider" varchar(50) [not null, default: 'doku', note: 'Kode provider pembayaran. Default doku.']
+  "payment_method" varchar(100) [not null, default: 'qris', note: 'Metode pembayaran. Default qris.']
+  "provider_reference" varchar(64) [not null, note: 'Referensi unik transaksi yang menjadi nomor invoice DOKU.']
+  "create_request_id" varchar(100) [not null, note: 'ID permintaan pembuatan pembayaran yang unik.']
+  "checkout_url" text [null, note: 'URL halaman pembayaran dari provider.']
+  "transaction_status" varchar(50) [not null, default: 'pending', note: 'Status transaksi pembayaran.']
+  "gross_amount" decimal(15,2) [not null, note: 'Nominal yang diminta ke provider dalam rupiah pada alur saat ini.']
+  "currency" varchar(10) [not null, default: 'IDR', note: 'Kode mata uang pembayaran. Default IDR.']
+  "paid_at" timestamp [null, note: 'Waktu pembayaran tercatat berhasil.']
+  "expired_at" timestamp [null, note: 'Waktu status kedaluwarsa dicatat.']
+  "expires_at" timestamp [null, note: 'Tenggat pembayaran yang digunakan untuk sesi dan penjadwalan.']
+  "last_synced_at" timestamp [null, note: 'Waktu sinkronisasi terakhir dengan provider.']
+  "failure_reason" text [null, note: 'Alasan kegagalan pembayaran yang dicatat aplikasi.']
+  "raw_response" json [null, note: 'Respons pembayaran provider yang disimpan untuk audit atau rekonsiliasi.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "create_request_id" [unique, name: 'payments_create_request_id_unique']
+    "expires_at" [name: 'payments_expires_at_index']
+    "last_synced_at" [name: 'payments_last_synced_at_index']
+    ("order_id", "transaction_status") [name: 'payments_order_id_transaction_status_index']
+    "order_id" [unique, name: 'payments_order_id_unique']
+    "provider_reference" [unique, name: 'payments_provider_reference_unique']
+    ("transaction_status", "created_at") [name: 'payments_transaction_status_created_at_index']
+  }
+
+  checks {
+    `((transaction_status is null) or (transaction_status in ('pending','success','expired','failed')))` [name: 'payments_transaction_status_allowed']
+  }
+
+  Note: 'Transaksi pembayaran QRIS DOKU untuk pesanan.'
+}
+
+Table "payment_logs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "payment_id" "bigint unsigned" [null, note: 'ID pembayaran terkait. FK ke payments.id.']
+  "order_id" "bigint unsigned" [null, note: 'ID pesanan terkait. FK ke orders.id.']
+  "provider" varchar(50) [not null, default: 'doku', note: 'Nama provider event, default doku.']
+  "notification_request_id" varchar(128) [null, note: 'ID permintaan asli notifikasi DOKU. Unik bersama provider bila terisi.']
+  "event_type" varchar(100) [null, note: 'Jenis event log, termasuk hasil penerimaan atau penolakan notifikasi.']
+  "transaction_status" varchar(50) [null, note: 'Status transaksi pembayaran.']
+  "payload_hash" varchar(64) [null, note: 'Hash yang membedakan pengulangan identik dan konflik ID notifikasi.']
+  "payload" json [not null, note: 'Payload event pembayaran yang tersimpan. Webhook memakai payload yang telah disaring.']
+  "processed_at" timestamp [null, note: 'Waktu event ditandai telah diproses.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("order_id", "created_at") [name: 'payment_logs_order_id_created_at_index']
+    "payload_hash" [name: 'payment_logs_payload_hash_index']
+    "payment_id" [name: 'payment_logs_payment_id_foreign']
+    ("provider", "event_type") [name: 'payment_logs_provider_event_type_index']
+    ("provider", "notification_request_id") [unique, name: 'payment_logs_provider_notification_request_id_unique']
+  }
+
+  Note: 'Jejak event dan notifikasi pembayaran.'
+}
+
+Table "shipments" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "order_id" "bigint unsigned" [not null, note: 'ID pesanan terkait. FK ke orders.id.']
+  "shipping_provider" varchar(50) [not null, default: 'biteship', note: 'Kode provider pengiriman. Default biteship.']
+  "biteship_order_id" varchar(150) [null, note: 'ID booking pengiriman dari Biteship.']
+  "biteship_tracking_id" varchar(150) [null, note: 'ID pelacakan dari Biteship.']
+  "waybill_id" varchar(150) [null, note: 'Nomor resi pengiriman.']
+  "label_url" text [null, note: 'URL label pengiriman dari provider.']
+  "courier_company" varchar(100) [not null, note: 'Kode perusahaan kurir.']
+  "courier_type" varchar(100) [not null, note: 'Kode layanan kurir.']
+  "courier_service_name" varchar(150) [null, note: 'Nama layanan kurir yang ditampilkan.']
+  "delivery_type" varchar(50) [not null, default: 'now', note: 'Jenis jadwal kirim. Default now.']
+  "shipping_cost" decimal(15,2) [not null, default: 0.00, note: 'Biaya kirim dalam rupiah.']
+  "insurance_cost" decimal(15,2) [not null, default: 0.00, note: 'Biaya asuransi kiriman dalam rupiah.']
+  "estimated_delivery" varchar(100) [null, note: 'Estimasi waktu kirim dari pilihan layanan.']
+  "shipping_status" varchar(50) [not null, default: 'not_created', note: 'Status pengiriman yang dipakai aplikasi.']
+  "shipped_at" timestamp [null, note: 'Waktu kiriman berangkat.']
+  "delivered_at" timestamp [null, note: 'Waktu kiriman sampai.']
+  "cancelled_at" timestamp [null, note: 'Waktu pembatalan tercatat.']
+  "creating_at" timestamp [null, note: 'Waktu perpindahan ke status creating sebelum booking.']
+  "last_synced_at" timestamp [null, note: 'Waktu sinkronisasi terakhir dengan provider.']
+  "failed_reason" text [null, note: 'Alasan kegagalan booking atau pengiriman menurut aplikasi.']
+  "raw_rate_response" json [null, note: 'Snapshot respons penawaran tarif.']
+  "raw_order_response" json [null, note: 'Respons booking atau metadata rekonsiliasi pengiriman.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "biteship_order_id" [name: 'shipments_biteship_order_id_index']
+    "biteship_order_id" [unique, name: 'shipments_biteship_order_id_unique']
+    "biteship_tracking_id" [name: 'shipments_biteship_tracking_id_index']
+    "order_id" [unique, name: 'shipments_order_id_unique']
+    "shipping_status" [name: 'shipments_shipping_status_index']
+    "waybill_id" [name: 'shipments_waybill_id_index']
+  }
+
+  checks {
+    `(shipping_status in ('not_created','creating','confirmed','allocated','picked','in_transit','delivered','cancelled','failed','problem','lost','returned'))` [name: 'shipments_shipping_status_allowed']
+  }
+
+  Note: 'Pengiriman dan data booking Biteship untuk pesanan.'
+}
+
+Table "shipment_trackings" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "shipment_id" "bigint unsigned" [not null, note: 'ID pengiriman terkait. FK ke shipments.id.']
+  "status" varchar(100) [not null, note: 'Status pengiriman untuk satu entri riwayat.']
+  "description" text [null, note: 'Detail status atau pesan event.']
+  "location" varchar(255) [null, note: 'Lokasi yang dicantumkan pada riwayat.']
+  "happened_at" timestamp [null, note: 'Waktu kejadian yang disimpan pada riwayat aplikasi.']
+  "provider_happened_at" timestamp [null, note: 'Waktu event menurut provider, dipakai menolak event lama.']
+  "payload_hash" varchar(64) [null, note: 'Hash event unik untuk deduplikasi riwayat pengiriman.']
+  "raw_payload" json [null, note: 'Payload webhook atau metadata event yang tersimpan pada pelacakan.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "payload_hash" [unique, name: 'shipment_trackings_payload_hash_unique']
+    ("shipment_id", "happened_at") [name: 'shipment_trackings_shipment_id_happened_at_index']
+    ("shipment_id", "provider_happened_at") [name: 'shipment_trackings_shipment_id_provider_happened_at_index']
+  }
+
+  Note: 'Riwayat status pengiriman, termasuk event provider yang diterima.'
+}
+
+Table "biteship_webhook_logs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "event_type" varchar(100) [null, note: 'Nama atau jenis event.']
+  "biteship_order_id" varchar(150) [null, note: 'ID booking pengiriman dari Biteship.']
+  "biteship_tracking_id" varchar(150) [null, note: 'ID pelacakan dari Biteship.']
+  "waybill_id" varchar(150) [null, note: 'Nomor resi pengiriman.']
+  "payload_hash" varchar(64) [null, note: 'Hash unik badan webhook untuk deduplikasi penerimaan.']
+  "payload" json [not null, note: 'Payload webhook Biteship yang diterima dan disimpan.']
+  "processed_at" timestamp [null, note: 'Waktu event ditandai telah diproses.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "biteship_order_id" [name: 'biteship_webhook_logs_biteship_order_id_index']
+    "biteship_tracking_id" [name: 'biteship_webhook_logs_biteship_tracking_id_index']
+    "event_type" [name: 'biteship_webhook_logs_event_type_index']
+    "payload_hash" [unique, name: 'biteship_webhook_logs_payload_hash_unique']
+    "waybill_id" [name: 'biteship_webhook_logs_waybill_id_index']
+  }
+
+  Note: 'Penerimaan webhook Biteship dengan atribut korelasi provider.'
+}
+
+Table "banners" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "title" varchar(180) [not null, note: 'Judul yang ditampilkan.']
+  "subtitle" varchar(255) [null, note: 'Subjudul materi promosi.']
+  "image_desktop_url" text [not null, note: 'URL gambar banner desktop.']
+  "image_mobile_url" text [null, note: 'URL gambar banner seluler bila tersedia.']
+  "button_text" varchar(100) [null, note: 'Teks tombol banner.']
+  "button_url" text [null, note: 'Tujuan tombol banner.']
+  "placement" varchar(100) [not null, default: 'homepage', note: 'Lokasi penempatan banner, default homepage.']
+  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("placement", "is_active", "sort_order") [name: 'banners_placement_is_active_sort_order_index']
+  }
+
+  Note: 'Materi promosi visual dan tujuan tombol.'
+}
+
+Table "pages" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "title" varchar(180) [not null, note: 'Judul yang ditampilkan.']
+  "slug" varchar(180) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "content" longtext [not null, note: 'Isi halaman.']
+  "type" varchar(100) [not null, note: 'Kategori penggunaan halaman.']
+  "meta_title" varchar(255) [null, note: 'Judul metadata halaman.']
+  "meta_description" text [null, note: 'Deskripsi metadata halaman.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "is_active" [name: 'pages_is_active_index']
+    "slug" [name: 'pages_slug_index']
+    "slug" [unique, name: 'pages_slug_unique']
+    "type" [name: 'pages_type_index']
+  }
+
+  Note: 'Halaman konten situs dengan slug dan metadata.'
+}
+
+Table "site_settings" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "key" varchar(150) [not null, note: 'Kunci pengaturan unik yang dibaca aplikasi.']
+  "value" text [null, note: 'Nilai pengaturan yang akan dibaca atau ditafsirkan oleh layanan.']
+  "type" varchar(50) [not null, default: 'string', note: 'Penanda tipe nilai pengaturan, default string.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "key" [unique, name: 'site_settings_key_unique']
+  }
+
+  Note: 'Pengaturan situs berpasangan kunci dan nilai.'
+}
+
+Table "new_product_pages" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "name" varchar(180) [not null, note: 'Nama internal halaman pengenalan produk.']
+  "hero_eyebrow" varchar(100) [not null, default: 'New Arrival', note: 'Label pendek di atas judul bagian hero.']
+  "hero_title" varchar(255) [not null, note: 'Judul utama di bagian hero.']
+  "product_name" varchar(180) [not null, note: 'Nama produk pada halaman.']
+  "hero_description" text [not null, note: 'Deskripsi produk pada bagian hero.']
+  "price_label" varchar(100) [not null, note: 'Teks harga yang ditampilkan.']
+  "shop_now_text" varchar(100) [not null, default: 'Shop Now', note: 'Label tombol menuju pembelian.']
+  "shop_now_url" text [not null, note: 'Tujuan tombol pembelian.']
+  "specifications_text" varchar(100) [not null, default: 'View Specifications', note: 'Label tombol spesifikasi.']
+  "hero_image_url" text [not null, note: 'URL gambar bagian hero.']
+  "story_eyebrow" varchar(180) [not null, note: 'Label pendek di atas judul bagian cerita.']
+  "story_title" varchar(255) [not null, note: 'Judul bagian cerita.']
+  "story_body" longtext [not null, note: 'Isi bagian cerita.']
+  "story_image_url" text [not null, note: 'URL gambar bagian cerita.']
+  "gallery_heading" varchar(180) [not null, note: 'Judul bagian galeri.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "is_active" [name: 'new_product_pages_is_active_index']
+  }
+
+  Note: 'Konten halaman pengenalan produk dengan hero dan bagian cerita.'
+}
+
+Table "new_product_gallery_images" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "new_product_page_id" "bigint unsigned" [not null, note: 'ID halaman pengenalan produk. FK ke new_product_pages.id.']
+  "image_url" text [not null, note: 'URL atau path gambar.']
+  "alt_text" varchar(255) [null, note: 'Teks alternatif gambar.']
+  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("new_product_page_id", "is_active", "sort_order") [name: 'new_product_gallery_page_active_sort_index']
+  }
+
+  Note: 'Gambar galeri untuk halaman pengenalan produk.'
+}
+
+Table "blog_articles" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "title" varchar(255) [not null, note: 'Judul yang ditampilkan.']
+  "slug" varchar(255) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "category" varchar(120) [not null, note: 'Kategori editorial teks, tanpa FK kategori katalog.']
+  "author_name" varchar(180) [not null, default: 'Redaksi Tumbler', note: 'Nama penulis artikel.']
+  "excerpt" text [not null, note: 'Ringkasan artikel.']
+  "intro" longtext [not null, note: 'Paragraf pembuka artikel.']
+  "sections" json [not null, note: 'Daftar JSON bagian dengan heading dan daftar paragraf.']
+  "quote" text [null, note: 'Kutipan opsional artikel.']
+  "tips" json [null, note: 'Daftar JSON tip dalam teks.']
+  "conclusion" longtext [null, note: 'Bagian penutup artikel.']
+  "image_url" text [not null, note: 'URL atau path gambar.']
+  "reading_minutes" "smallint unsigned" [not null, default: 1, note: 'Estimasi lama membaca dalam menit.']
+  "published_at" date [null, note: 'Tanggal terbit artikel.']
+  "is_published" tinyint(1) [not null, default: 0, note: 'Penanda artikel telah dipublikasikan.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "category" [name: 'blog_articles_category_index']
+    ("is_published", "published_at") [name: 'blog_articles_is_published_published_at_index']
+    "slug" [unique, name: 'blog_articles_slug_unique']
+  }
+
+  Note: 'Artikel blog, isi terstruktur, dan status terbit.'
+}
+
+Table "gallery_categories" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "name" varchar(120) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
+  "slug" varchar(140) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
+  "sort_order" "int unsigned" [not null, default: 0, note: 'Urutan tampilan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("is_active", "sort_order") [name: 'gallery_categories_is_active_sort_order_index']
+    "slug" [unique, name: 'gallery_categories_slug_unique']
+  }
+
+  Note: 'Kategori untuk galeri gambar situs.'
+}
+
+Table "gallery_images" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "image_url" text [not null, note: 'URL atau path gambar.']
+  "alt_text" varchar(255) [not null, note: 'Teks alternatif gambar.']
+  "sort_order" "int unsigned" [not null, default: 0, note: 'Urutan tampilan.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    ("is_active", "sort_order") [name: 'gallery_images_is_active_sort_order_index']
+  }
+
+  Note: 'Gambar galeri situs, yang dapat memiliki beberapa kategori.'
+}
+
+Table "gallery_category_image" {
+  "gallery_image_id" "bigint unsigned" [not null, note: 'ID gambar galeri. FK ke gallery_images.id.']
+  "gallery_category_id" "bigint unsigned" [not null, note: 'ID kategori galeri. FK ke gallery_categories.id.']
+
+  indexes {
+    "gallery_category_id" [name: 'gallery_category_image_gallery_category_id_foreign']
+    ("gallery_image_id", "gallery_category_id") [pk]
+  }
+
+  Note: 'Pemetaan banyak-ke-banyak gambar dan kategori galeri.'
+}
+
+Table "email_notification" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "email" varchar(254) [not null, note: 'Alamat email penerima notifikasi yang diatur admin.']
+  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda penerima email diaktifkan.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "email" [unique, name: 'email_notification_email_unique']
+  }
+
+  Note: 'Alamat penerima email pesanan dibayar yang dapat diaktifkan admin.'
+}
+
+Table "password_reset_tokens" {
+  "email" varchar(255) [pk, not null, note: 'Email identitas akun untuk reset. PK teks tanpa FK.']
+  "token" varchar(255) [not null, note: 'Nilai token reset yang disimpan oleh Laravel.']
+  "created_at" timestamp [null, note: 'Waktu token reset diterbitkan.']
+
+  Note: 'Penyimpanan token reset kata sandi Laravel.'
+}
+
+Table "sessions" {
+  "id" varchar(255) [pk, not null, note: 'ID sesi dalam format teks.']
+  "user_id" "bigint unsigned" [null, note: 'ID pengguna bila sesi terkait akun. Indeks tanpa FK.']
+  "ip_address" varchar(45) [null, note: 'Alamat IP terkait sesi atau permintaan.']
+  "user_agent" text [null, note: 'Identifikasi agen pengguna dari permintaan.']
+  "payload" longtext [not null, note: 'Data sesi berserialisasi.']
+  "last_activity" int [not null, note: 'Waktu aktivitas sesi terakhir dalam detik Unix.']
+
+  indexes {
+    "last_activity" [name: 'sessions_last_activity_index']
+    "user_id" [name: 'sessions_user_id_index']
+  }
+
+  Note: 'Penyimpanan sesi untuk driver database Laravel.'
+}
+
+Table "cache" {
+  "key" varchar(255) [pk, not null, note: 'Kunci cache.']
+  "value" mediumtext [not null, note: 'Nilai cache terserialisasi.']
+  "expiration" int [not null, note: 'Waktu kedaluwarsa entri dalam detik Unix.']
+
+  indexes {
+    "expiration" [name: 'cache_expiration_index']
+  }
+
+  Note: 'Entri cache untuk store database Laravel.'
+}
+
+Table "cache_locks" {
+  "key" varchar(255) [pk, not null, note: 'Kunci nama lock.']
+  "owner" varchar(255) [not null, note: 'Token pemilik lock.']
+  "expiration" int [not null, note: 'Waktu kedaluwarsa lock dalam detik Unix.']
+
+  indexes {
+    "expiration" [name: 'cache_locks_expiration_index']
+  }
+
+  Note: 'Lock atomik untuk store cache database Laravel.'
+}
+
+Table "jobs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "queue" varchar(255) [not null, note: 'Nama antrean.']
+  "payload" longtext [not null, note: 'Data pekerjaan yang diserialisasi untuk worker.']
+  "attempts" "tinyint unsigned" [not null, note: 'Jumlah percobaan pemrosesan.']
+  "reserved_at" "int unsigned" [null, note: 'Waktu worker mencadangkan pekerjaan dalam detik Unix.']
+  "available_at" "int unsigned" [not null, note: 'Waktu pekerjaan mulai tersedia dalam detik Unix.']
+  "created_at" "int unsigned" [not null, note: 'Waktu pekerjaan masuk antrean dalam detik Unix.']
+
+  indexes {
+    "queue" [name: 'jobs_queue_index']
+  }
+
+  Note: 'Antrean pekerjaan untuk driver database Laravel.'
+}
+
+Table "job_batches" {
+  "id" varchar(255) [pk, not null, note: 'ID batch pekerjaan dalam format teks.']
+  "name" varchar(255) [not null, note: 'Nama batch.']
+  "total_jobs" int [not null, note: 'Jumlah pekerjaan dalam batch.']
+  "pending_jobs" int [not null, note: 'Jumlah pekerjaan batch yang masih menunggu.']
+  "failed_jobs" int [not null, note: 'Jumlah pekerjaan batch yang gagal.']
+  "failed_job_ids" longtext [not null, note: 'Daftar ID pekerjaan gagal dalam representasi framework.']
+  "options" mediumtext [null, note: 'Opsi batch yang diserialisasi.']
+  "cancelled_at" int [null, note: 'Waktu pembatalan batch dalam detik Unix.']
+  "created_at" int [not null, note: 'Waktu pembuatan batch dalam detik Unix.']
+  "finished_at" int [null, note: 'Waktu penyelesaian batch dalam detik Unix.']
+
+  Note: 'Progres dan metadata batch pekerjaan Laravel.'
+}
+
+Table "failed_jobs" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "uuid" varchar(255) [not null, note: 'UUID pekerjaan yang gagal.']
+  "connection" text [not null, note: 'Nama koneksi antrean.']
+  "queue" text [not null, note: 'Nama antrean pekerjaan gagal.']
+  "payload" longtext [not null, note: 'Data pekerjaan gagal yang diserialisasi.']
+  "exception" longtext [not null, note: 'Jejak exception yang direkam.']
+  "failed_at" timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'Waktu kegagalan pekerjaan.']
+
+  indexes {
+    "uuid" [unique, name: 'failed_jobs_uuid_unique']
+  }
+
+  Note: 'Rekaman pekerjaan antrean yang gagal.'
+}
+
+Table "personal_access_tokens" {
+  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "tokenable_type" varchar(255) [not null, note: 'Tipe model pemilik token sesuai relasi polimorfik Sanctum.']
+  "tokenable_id" "bigint unsigned" [not null, note: 'ID model pemilik token sesuai relasi polimorfik Sanctum.']
+  "name" text [not null, note: 'Label token.']
+  "token" varchar(64) [not null, note: 'Hash token yang disimpan oleh Sanctum.']
+  "abilities" text [null, note: 'Daftar kemampuan token dalam representasi Sanctum.']
+  "last_used_at" timestamp [null, note: 'Waktu token akses terakhir dipakai.']
+  "expires_at" timestamp [null, note: 'Waktu kedaluwarsa token personal.']
+  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
+  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
+
+  indexes {
+    "expires_at" [name: 'personal_access_tokens_expires_at_index']
+    "token" [unique, name: 'personal_access_tokens_token_unique']
+    ("tokenable_type", "tokenable_id") [name: 'personal_access_tokens_tokenable_type_tokenable_id_index']
+  }
+
+  Note: 'Penyimpanan personal access token Sanctum dengan pemilik polimorfik.'
+}
+
+Table "migrations" {
+  "id" "int unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
+  "migration" varchar(255) [not null, note: 'Nama berkas migrasi tanpa ekstensi.']
+  "batch" int [not null, note: 'Nomor batch eksekusi Laravel.']
+
+  Note: 'Ledger nama dan batch migrasi yang dibuat oleh framework Laravel.'
+}
+
+TableGroup akun_dan_audit {
+  "users"
+  "customer_addresses"
+  "notifications"
+  "admin_activity_logs"
+}
+
+TableGroup katalog_dan_stok {
+  "categories"
+  "collections"
+  "products"
+  "product_variants"
+  "product_images"
+  "product_collections"
+  "stock_logs"
+  "wishlists"
+}
+
+TableGroup keranjang_voucher_dan_pesanan {
+  "carts"
+  "cart_items"
+  "vouchers"
+  "voucher_products"
+  "voucher_categories"
+  "orders"
+  "order_items"
+  "order_addresses"
+}
+
+TableGroup pembayaran_dan_pengiriman {
+  "payments"
+  "payment_logs"
+  "shipments"
+  "shipment_trackings"
+  "biteship_webhook_logs"
+}
+
+TableGroup konten_dan_pengaturan {
+  "banners"
+  "pages"
+  "site_settings"
+  "new_product_pages"
+  "new_product_gallery_images"
+  "blog_articles"
+  "gallery_categories"
+  "gallery_images"
+  "gallery_category_image"
+  "email_notification"
+}
+
+TableGroup infrastruktur_laravel {
+  "password_reset_tokens"
+  "sessions"
+  "cache"
+  "cache_locks"
+  "jobs"
+  "job_batches"
+  "failed_jobs"
+  "personal_access_tokens"
+  "migrations"
+}
+
+Ref "admin_activity_logs_user_id_foreign": "users"."id" < "admin_activity_logs"."user_id" [delete: cascade, update: no action]
+Ref "cart_items_cart_id_foreign": "carts"."id" < "cart_items"."cart_id" [delete: cascade, update: no action]
+Ref "cart_items_product_id_foreign": "products"."id" < "cart_items"."product_id" [delete: cascade, update: no action]
+Ref "cart_items_product_variant_id_foreign": "product_variants"."id" < "cart_items"."product_variant_id" [delete: cascade, update: no action]
+Ref "carts_user_id_foreign": "users"."id" - "carts"."user_id" [delete: cascade, update: no action]
+Ref "categories_parent_id_foreign": "categories"."id" < "categories"."parent_id" [delete: set null, update: no action]
+Ref "customer_addresses_user_id_foreign": "users"."id" < "customer_addresses"."user_id" [delete: cascade, update: no action]
+Ref "gallery_category_image_gallery_category_id_foreign": "gallery_categories"."id" < "gallery_category_image"."gallery_category_id" [delete: cascade, update: no action]
+Ref "gallery_category_image_gallery_image_id_foreign": "gallery_images"."id" < "gallery_category_image"."gallery_image_id" [delete: cascade, update: no action]
+Ref "new_product_gallery_images_new_product_page_id_foreign": "new_product_pages"."id" < "new_product_gallery_images"."new_product_page_id" [delete: cascade, update: no action]
+Ref "notifications_user_id_foreign": "users"."id" < "notifications"."user_id" [delete: cascade, update: no action]
+Ref "order_addresses_order_id_foreign": "orders"."id" - "order_addresses"."order_id" [delete: cascade, update: no action]
+Ref "order_items_order_id_foreign": "orders"."id" < "order_items"."order_id" [delete: cascade, update: no action]
+Ref "order_items_product_id_foreign": "products"."id" < "order_items"."product_id" [delete: set null, update: no action]
+Ref "order_items_product_variant_id_foreign": "product_variants"."id" < "order_items"."product_variant_id" [delete: set null, update: no action]
+Ref "orders_customer_address_id_foreign": "customer_addresses"."id" < "orders"."customer_address_id" [delete: set null, update: no action]
+Ref "orders_user_id_foreign": "users"."id" < "orders"."user_id" [delete: restrict, update: no action]
+Ref "orders_voucher_id_foreign": "vouchers"."id" < "orders"."voucher_id" [delete: set null, update: no action]
+Ref "payment_logs_order_id_foreign": "orders"."id" < "payment_logs"."order_id" [delete: set null, update: no action]
+Ref "payment_logs_payment_id_foreign": "payments"."id" < "payment_logs"."payment_id" [delete: set null, update: no action]
+Ref "payments_order_id_foreign": "orders"."id" - "payments"."order_id" [delete: cascade, update: no action]
+Ref "product_collections_collection_id_foreign": "collections"."id" < "product_collections"."collection_id" [delete: cascade, update: no action]
+Ref "product_collections_product_id_foreign": "products"."id" < "product_collections"."product_id" [delete: cascade, update: no action]
+Ref "product_images_product_id_foreign": "products"."id" < "product_images"."product_id" [delete: cascade, update: no action]
+Ref "product_variants_product_id_foreign": "products"."id" < "product_variants"."product_id" [delete: cascade, update: no action]
+Ref "products_category_id_foreign": "categories"."id" < "products"."category_id" [delete: set null, update: no action]
+Ref "shipment_trackings_shipment_id_foreign": "shipments"."id" < "shipment_trackings"."shipment_id" [delete: cascade, update: no action]
+Ref "shipments_order_id_foreign": "orders"."id" - "shipments"."order_id" [delete: cascade, update: no action]
+Ref "stock_logs_product_variant_id_foreign": "product_variants"."id" < "stock_logs"."product_variant_id" [delete: cascade, update: no action]
+Ref "stock_logs_user_id_foreign": "users"."id" < "stock_logs"."user_id" [delete: set null, update: no action]
+Ref "voucher_categories_category_id_foreign": "categories"."id" < "voucher_categories"."category_id" [delete: cascade, update: no action]
+Ref "voucher_categories_voucher_id_foreign": "vouchers"."id" < "voucher_categories"."voucher_id" [delete: cascade, update: no action]
+Ref "voucher_products_product_id_foreign": "products"."id" < "voucher_products"."product_id" [delete: cascade, update: no action]
+Ref "voucher_products_voucher_id_foreign": "vouchers"."id" < "voucher_products"."voucher_id" [delete: cascade, update: no action]
+Ref "wishlists_product_id_foreign": "products"."id" < "wishlists"."product_id" [delete: cascade, update: no action]
+Ref "wishlists_user_id_foreign": "users"."id" < "wishlists"."user_id" [delete: cascade, update: no action]

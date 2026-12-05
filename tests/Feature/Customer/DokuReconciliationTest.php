@@ -37,7 +37,7 @@ function reconciliationPayment(): Payment
         'customer_email' => $user->email, 'customer_phone' => '0800000000', 'subtotal' => 100000,
         'grand_total' => 100000, 'payment_status' => 'pending', 'order_status' => 'pending_payment', 'shipping_status' => 'not_created', 'stock_reserved_at' => now(),
     ]);
-    $product = Product::query()->create(['name' => 'Sync fixture', 'slug' => 'sync-'.Str::uuid(), 'regular_price' => 50000]);
+    $product = Product::query()->create(['name' => 'Sync fixture', 'slug' => 'sync-'.Str::uuid()]);
     $variant = $product->variants()->create(['sku' => $order->order_number, 'stock' => 10, 'reserved_stock' => 2]);
     $order->items()->create(['product_id' => $product->id, 'product_variant_id' => $variant->id, 'product_name' => $product->name, 'price' => 50000, 'quantity' => 2, 'subtotal' => 100000]);
 

@@ -64,15 +64,15 @@ Berlaku untuk navigasi dan formulir toko serta admin. Gunakan fungsi Wayfinder d
 
 ### AD-2. Satu listing, satu SKU per kombinasi kapasitas dan warna [target]
 
-`Product` adalah listing yang memuat nama, slug, kategori, koleksi, galeri, dan harga dasar. `ProductVariant` adalah unit yang dibeli, dengan SKU unik, warna, `size`, harga opsional, gambar, stok, berat, dan dimensi paket. Admin dapat mengelola varian dari form produk dan dari halaman varian tersendiri. Keduanya menulis ke model varian yang sama. [Product](../app/Models/Product.php) · [ProductVariant](../app/Models/ProductVariant.php) · [Pengelolaan produk](../app/Services/Admin/ProductManagementService.php) · [Pengelolaan varian](../app/Services/Admin/ProductVariantService.php) · [Migrasi varian](../database/migrations/2026_04_30_000006_create_product_variants_table.php)
+`Product` adalah listing yang memuat nama, slug, kategori, koleksi, galeri, dan deskripsi. `ProductVariant` adalah unit yang dibeli, dengan SKU unik, warna, kapasitas `size`, harga, gambar, stok, berat, dan dimensi paket. Kartu menggunakan harga efektif termurah dari SKU aktif yang memenuhi filter. Admin dapat mengelola varian dari form produk dan dari halaman varian tersendiri. Keduanya menulis ke model varian yang sama. [Product](../app/Models/Product.php) · [ProductVariant](../app/Models/ProductVariant.php) · [Pengelolaan produk](../app/Services/Admin/ProductManagementService.php) · [Pengelolaan varian](../app/Services/Admin/ProductVariantService.php) · [Migrasi varian](../database/migrations/2026_04_30_000006_create_product_variants_table.php)
 
-Pada baseline AxeGear, halaman detail menampilkan pemilih warna. Blok render `SizePicker` masih dikomentari, meski payload sudah memuat `size`. Untuk Tumbler, satu listing menawarkan beberapa kombinasi kapasitas dan warna. Gunakan `size` untuk label kapasitas seperti `500 ml`, dan petakan setiap kombinasi yang dijual ke tepat satu varian. Keunikan kombinasi merupakan kontrak target. Skema saat ini menjamin keunikan SKU. [Payload detail](../app/Services/Customer/ProductBrowsingService.php) · [Halaman detail](../resources/js/pages/customer/products/detail-product.tsx)
+Halaman detail menampilkan warna terlebih dahulu dan menyesuaikan daftar kapasitas dengan warna yang dipilih. Gunakan `size` untuk label kapasitas seperti `500 ml`, dan petakan setiap kombinasi yang dijual ke tepat satu varian. Keunikan kombinasi merupakan kontrak target. Skema saat ini menjamin keunikan SKU. [Payload detail](../app/Services/Customer/ProductBrowsingService.php) · [Halaman detail](../resources/js/pages/customer/products/detail-product.tsx)
 
 Pemilih kapasitas dan warna harus menunjuk `product_variant_id` yang tepat. Harga, stok, gambar, dan tombol beli mengikuti varian yang dipilih. Kombinasi yang kosong, nonaktif, atau habis harus terlihat tidak dapat dibeli. Ini mencegah pilihan seperti `500 ml` warna hitam diam-diam menambahkan SKU warna lain. [Detail produk](../resources/js/pages/customer/products/detail-product.tsx) · [Kontrak keranjang](../app/Models/CartItem.php)
 
 ### AD-3. Stok mengikuti siklus pesanan [berlaku]
 
-Keranjang pelanggan menyimpan `product_variant_id`, kuantitas, dan harga saat item ditambahkan atau diperbarui. Server memeriksa bahwa produk terbit, varian aktif, dan jumlah memenuhi `max(0, stock - reserved_stock)`. Harga efektif memakai harga promo varian, harga reguler varian, harga promo produk, lalu harga reguler produk. Keranjang hanya memeriksa ketersediaan. Reservasi terjadi saat checkout. [Keranjang](../app/Services/Customer/CartService.php) · [Checkout](../app/Services/Customer/CheckoutService.php)
+Keranjang pelanggan menyimpan `product_variant_id`, kuantitas, dan harga saat item ditambahkan atau diperbarui. Server memeriksa bahwa produk terbit, varian aktif, dan jumlah memenuhi `max(0, stock - reserved_stock)`. Harga efektif memakai harga promo SKU bila lebih rendah, atau harga normal SKU. SKU tanpa harga normal tidak dapat dibeli. Keranjang hanya memeriksa ketersediaan. Reservasi terjadi saat checkout. [Keranjang](../app/Services/Customer/CartService.php) · [Checkout](../app/Services/Customer/CheckoutService.php)
 
 | Tahap | Perubahan |
 | --- | --- |
@@ -92,7 +92,7 @@ Rekonsiliasi memakai action yang sama untuk menerapkan status dari webhook atau 
 
 ### AD-5. Skema, data awal, dan riwayat transaksi punya batas terpisah [berlaku]
 
-Migrasi adalah acuan skema. `DatabaseSeeder` memanggil `AxeGearSqlSeeder` dan `UserSeeder`. Seeder SQL memuat ulang tabel katalog dan konten AxeGear secara transaksional, serta mengatur `reserved_stock` varian hasil impor ke nol. Impor berhenti jika ada rujukan ke katalog dari tabel seperti item keranjang, item pesanan, ulasan, atau log stok. Jalur ini ditujukan untuk basis data awal tanpa rujukan tersebut. Konversi basis data yang menyimpan riwayat transaksi memerlukan migrasi data tersendiri yang menjaga referensi dan snapshot pesanan. [Migrasi](../database/migrations) · [Seeder utama](../database/seeders/DatabaseSeeder.php) · [Seeder SQL](../database/seeders/AxeGearSqlSeeder.php) · [Snapshot item pesanan](../app/Models/OrderItem.php)
+Migrasi adalah acuan skema. `DatabaseSeeder` mengisi katalog dan konten demo Tumbler dalam transaksi. Menjalankan seed ulang menjaga catatan yang ada, termasuk stok dan reservasi. Konversi basis data yang menyimpan riwayat transaksi memerlukan migrasi data tersendiri untuk menjaga referensi dan snapshot pesanan. [Aturan database](database/DATABASE-RULES.md#data-awal-tumbler) · [Snapshot item pesanan](../app/Models/OrderItem.php)
 
 ## Pemeriksaan lokal
 
@@ -102,14 +102,14 @@ Migrasi adalah acuan skema. `DatabaseSeeder` memanggil `AxeGearSqlSeeder` dan `U
 | --- | --- |
 | Katalog dan keranjang | Jalankan tes form varian, pilihan yang masuk ke keranjang, dan batas stok. Saat pemilih kapasitas diterapkan, periksa harga, stok, dan ID SKU pada dua kapasitas dengan warna sama serta kombinasi yang tidak tersedia. [Form varian](../tests/Feature/Admin/ProductVariantFormTest.php) · [Detail produk](../tests/Feature/Customer/ProductDetailCartStateTest.php) · [Stok keranjang](../tests/Feature/Customer/CartStockAvailabilityTest.php) |
 | Pembayaran dan pengiriman | Periksa bukti sukses berulang, kedaluwarsa terverifikasi, lookup gagal yang mempertahankan reservasi, dan webhook Biteship yang datang sebelum booking. [Webhook DOKU](../tests/Feature/Customer/DokuWebhookTest.php) · [Rekonsiliasi DOKU](../tests/Feature/Customer/DokuReconciliationTest.php) · [Ongkir Biteship](../tests/Feature/Customer/BiteshipShippingRateTest.php) · [Pemenuhan admin](../tests/Feature/Admin/OrderFulfillmentWorkflowTest.php) |
-| Data awal | Periksa penggantian katalog dan penolakan impor jika katalog masih dirujuk. [Tes seeder](../tests/Feature/AxeGearSqlSeederTest.php) |
+| Data awal | Periksa katalog dan konten demo Tumbler, lalu jalankan seed ulang untuk membuktikan stok dan edit admin terjaga. [Tes seeder](../tests/Feature/SeederTaxonomyTest.php) |
 
 ## Pertanyaan terbuka
 
 | ID | Keputusan atau bukti yang dibutuhkan | Acuan |
 | --- | --- | --- |
 | `OQ-01` | Nama, logo, foto, spesifikasi dan klaim yang disetujui, kontak, serta kebijakan toko Tumbler. | [PRD](../prd.md#keputusan-tertunda-dan-risiko) · [Desain](../design.md#keputusan-yang-masih-terbuka) |
-| `OQ-02` | Dataset awal, inventaris skema aktual tiap lingkungan, serta strategi menjaga riwayat ketika mengganti katalog atau memakai database lama. | [Aturan database](database/DATABASE-RULES.md#data-awal-dan-dump-axegear) |
+| `OQ-02` | Dataset awal, inventaris skema aktual tiap lingkungan, serta strategi menjaga riwayat ketika mengganti katalog atau memakai database lama. | [Aturan database](database/DATABASE-RULES.md#data-awal-tumbler) |
 | `OQ-03` | Status lisensi aplikasi dan cakupan aset. | [README](../README.md#lisensi) |
 | `OQ-04` | Kanal pelaporan privat, dukungan versi, target penanganan, dan kebijakan pengungkapan. | [Kebijakan keamanan](../SECURITY.md#keputusan-yang-perlu-ditetapkan-pemilik) |
 | `OQ-05` | Kewajiban MFA, aturan penautan Google, pencabutan sesi, perlindungan admin terakhir, klasifikasi label, dan retensi data/log. | [Aturan keamanan](security/SECURITY-RULES.md#verifikasi-sebelum-produksi) |

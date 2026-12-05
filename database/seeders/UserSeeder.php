@@ -7,30 +7,20 @@ use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name' => 'admin',
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
+
+        foreach (['admin' => 'Admin Demo Tumbler', 'customer' => 'Pembeli Demo Tumbler'] as $role => $name) {
+            User::withTrashed()->firstOrCreate(['email' => "{$role}@tumbler.example.test"], [
+                'name' => $name,
                 'password' => 'admin123',
-                'role' => 'admin',
+                'role' => $role,
                 'is_active' => true,
                 'email_verified_at' => now(),
-            ],
-        );
-        User::query()->updateOrCreate(
-            ['email' => 'i.alehansyah@gmail.com'],
-            [
-                'name' => 'Ian A',
-                'password' => 'ianbom123',
-                'role' => 'customer',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ],
-        );
+            ]);
+        }
     }
 }

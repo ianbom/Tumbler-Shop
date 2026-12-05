@@ -23,7 +23,6 @@ type SharedShopProps = {
     auth: { user: unknown | null };
     shop?: {
         cart_count?: number;
-        wishlist_count?: number;
         categories?: CatalogLink[];
         featured_collections?: CatalogLink[];
         contact_phone?: string | null;
@@ -64,9 +63,7 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
             </a>
             <Navbar
                 cartCount={shop?.cart_count ?? 0}
-                wishlistCount={shop?.wishlist_count ?? 0}
                 categories={categories}
-                help={help}
                 currentUrl={url}
                 isAuthenticated={isAuthenticated}
                 contactPhone={phone ? '+' + phone : null}
@@ -79,7 +76,7 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
                 collections={[
                     ...collections,
                     { label: 'Produk Baru', href: newProduct.url() },
-                    { label: 'Tentang AxeGear', href: about.url() },
+                    { label: 'Tentang Tumbler', href: about.url() },
                     { label: 'Galeri', href: gallery.url() },
                     { label: 'Jurnal', href: blog.url() },
                 ]}
@@ -89,7 +86,7 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
             />
             {phone ? (
                 <a
-                    className="shop-contact-widget"
+                    className="shop-contact-widget shop-button-primary"
                     href={contactHref}
                     aria-label="Chat CS WhatsApp"
                 >
@@ -102,9 +99,9 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
                 </a>
             ) : (
                 <Link
-                    className="shop-contact-widget"
+                    className="shop-contact-widget shop-button-primary"
                     href={contactHref}
-                    aria-label="Hubungi AxeGear"
+                    aria-label="Hubungi Tumbler"
                 >
                     <MessageCircle size={30} aria-hidden="true" />
                 </Link>

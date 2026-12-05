@@ -1,28 +1,52 @@
 # Sistem desain Tumbler
 
-Nilai di bawah berasal dari CSS dan komponen sumber storefront AxeGear. Rancangan adaptasi Tumbler, termasuk bahasa antarmuka, foto, pilihan kapasitas × warna, dan kriteria penerimaan, ada di [desain storefront](../../design.md). Kontrak tiap layar ada di [spesifikasi halaman](PAGE-SPECIFICATION.md).
+Palet Tumbler berlaku pada storefront, autentikasi, dan panel admin. Dasbor dan halaman admin berbagi warna, tipografi, navigasi, dan keadaan kontrol. [Desain storefront](../../design.md) · [Spesifikasi halaman](PAGE-SPECIFICATION.md)
 
-Pengelompokan token dan prinsip pemakaian mengadaptasi format Awesome DESIGN.md. Nilai diambil dari CSS dan komponen repo. [Referensi struktur](https://github.com/VoltAgent/awesome-design-md)
+Pengelompokan token dan prinsip pemakaian mengadaptasi format Awesome DESIGN.md. [Referensi struktur](https://github.com/VoltAgent/awesome-design-md)
 
 ## Warna
 
-Tailwind 4 memetakan utilitas warna semantik melalui `@theme`. `:root` dan `.dark` mendefinisikan nilai global. `.shop-surface` mendefinisikan token storefront terpisah dan menerapkan skema terang. Form checkout, akun, dan detail produk juga memakai beberapa warna global atau nilai langsung. [Sumber CSS](../../resources/css/app.css#L12)
+### Palet target storefront Tumbler
 
-| Peran | Token storefront | Nilai | Pemakaian |
-| --- | --- | --- | --- |
-| Kanvas | `--shop-white` | `#FFFFFF` | Permukaan halaman dan panel |
-| Tinta | `--shop-ink` | `#0A0A0A` | Judul, tombol utama, chip kategori aktif, dan footer |
-| Teks | `--shop-text` | `#2C2C2C` | Navigasi dan isi |
-| Teks redup | `--shop-muted` | `#6E6558` | Breadcrumb, jumlah hasil, dan harga awal |
-| Permukaan hangat | `--shop-surface` | `#F9F8F6` | Pengumuman, filter, foto, dan panel keranjang |
-| Garis | `--shop-line` | `#E8E3DC` | Garis tepi dan pemisah |
-| Anggur | `--shop-wine` | `#8A2020` | Fokus, harga promo, dan tautan |
-| Merah promo | `--shop-sale` | `#75060F` | Pita promo dan aksen promosi |
-| Emas gelap | `--shop-gold` | `#8A6D1F` | Label produk dan pengumuman |
-| Emas terang | Nilai langsung | `#D8AE30` | Aksen dan fokus di footer |
-| Hijau | Nilai langsung | `#1DCA61` | Latar tombol bantuan |
+Gunakan nilai dan nama warna dari [palet storefront](../../design.md#warna-dan-tipografi).
 
-| Peran global dan admin | Terang | Gelap di CSS |
+| Komponen atau keadaan | Pemakaian warna |
+| --- | --- |
+| Tombol utama | Latar merah, isi putih. Hover dan saat ditekan memakai merah tua. |
+| Tombol sekunder dan input | Latar putih. Tombol sekunder memakai teks dan garis merah. Input memakai teks gelap dan garis kontrol. |
+| Chip, varian, dan filter | Pilihan aktif memakai latar pink muda, teks dan garis merah, serta tanda centang. Tampilkan nama warna pada swatch. |
+| Fokus keyboard | Garis fokus 2 px dengan jarak 2 px dari kontrol. Pada chip yang dapat digulir, garis berada di dalam agar tetap terlihat. Gunakan merah di atas putih atau pink muda, dan putih di footer merah tua. Tombol bantuan dan kontrol banner memakai garis putih di dalam garis merah agar fokus terlihat pada beragam latar. |
+| Promo dan ringkasan | Harga promo merah pada latar terang. Pita promo merah berteks putih. Ringkasan keranjang dan checkout memakai pink muda dengan teks gelap. |
+| Kesalahan, berhasil, dan stok habis | Kesalahan memakai teks merah dengan pesan di dekat kontrol. Keberhasilan dan stok habis memakai teks gelap dengan label yang menjelaskan status. Cap stok habis pada foto produk berlatar putih. |
+| Footer | Latar merah tua, teks dan tautan putih. Garisbawahi tautan dan pakai pink muda saat hover. |
+
+| Pasangan solid target | Kontras sRGB |
+| --- | ---: |
+| Putih pada merah | 6,37:1 |
+| Putih pada merah tua | 9,00:1 |
+| Merah pada pink muda | 5,81:1 |
+| Teks gelap pada pink muda | 15,19:1 |
+| Teks sekunder pada pink muda | 6,00:1 |
+| Garis kontrol pada putih | 4,33:1 |
+| Garis kontrol pada pink muda | 3,95:1 |
+| Pink muda pada merah tua | 8,20:1 |
+
+Pink muda pada putih memiliki kontras 1,10:1. Pakai garis kontrol atau garis merah untuk menandai batas yang diperlukan. Periksa fokus keyboard, keadaan hover, dan kontras pada komponen yang berada di atas foto saat menambah atau mengubah komponen.
+
+### Warna di CSS saat ini
+
+Tailwind 4 memetakan utilitas warna melalui `@theme inline`, sehingga `bg-primary`, `text-muted-foreground`, dan `border-input` membaca token pada elemen yang memakainya. `.shop-surface` menetapkan nilai storefront dan autentikasi. Saat `AppLayout` merender area admin, penanda `data-admin-layout` mengaktifkan token pada `body` agar menu, dialog, dan panel portal ikut bertema. Status seperti pembayaran berhasil dan kendala pengiriman memakai warna status dan label teks. [Sumber CSS](../../resources/css/app.css)
+
+| Peran | Token storefront |
+| --- | --- |
+| Putih | `--shop-white` |
+| Pink muda | `--shop-surface` |
+| Merah dan merah tua | `--shop-red`, `--shop-red-dark` |
+| Teks utama dan sekunder | `--shop-ink`, `--shop-muted` |
+| Garis kontrol | `--shop-control` |
+| Garis pemisah | `--shop-line`, campuran garis kontrol dan putih |
+
+| Cadangan global | Terang | Gelap di CSS |
 | --- | --- | --- |
 | `background`, `foreground` | `#FFFFFF`, `#1A1A1A` | `#1A1A1A`, `#FFFFFF` |
 | `card`, `card-foreground` | `#FFFFFF`, `#1A1A1A` | `#171717`, `#FFFFFF` |
@@ -38,11 +62,12 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 
 | Bagian | Aturan di sumber |
 | --- | --- |
-| Dasar dan admin | Poppins, Arial, sans-serif untuk `font-sans` dan `font-serif`. Teks dasar berbobot 400 dengan angka tabular. |
+| Dasar | Poppins, Arial, sans-serif untuk `font-sans` dan `font-serif`. Angka tabular dipakai untuk nilai transaksi. |
+| Admin | Cormorant Garamond 500 untuk judul halaman, Jost untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
 | Bingkai toko | Inter pada `.shop-surface`, Poppins pada `.shop-main`. Navigasi, filter, chip, kartu, dan footer memakai Jost. |
-| Judul katalog | Cormorant Garamond 500, kapital, tinggi baris 1,05. `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
-| Auth | Kanvas putih, formulir hingga 460 px, judul 38 px menjadi 44 px pada `sm`. Ilustrasi hanya tampil mulai `lg`. |
-| Akun pembeli | Hero lebar hingga 1760 px, menu horizontal di layar kecil, sidebar 360 px mulai `lg`. |
+| Judul storefront | Cormorant Garamond 500. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
+| Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Cormorant Garamond. Panel ilustrasi pink muda tampil mulai `lg`. |
+| Akun pembeli | Header pink muda dan kontainer toko hingga 1280 px. Chip navigasi membungkus di layar kecil, lalu menjadi sidebar putih 220 px mulai `lg`. Pilihan aktif memakai tanda centang dan status aksesibel. |
 | Radius dan elevasi | Token radius 2/4/6/8/12 px. Bayangan global untuk kontrol ringan, dropdown, dan modal. Kartu katalog beradius 10 px, menjadi 12 px mulai 768 px. |
 
 Google Fonts memasok Poppins, Cormorant Garamond, Inter, dan Jost. Blade juga meminta Jost dan Fraunces dari Bunny Fonts. Font cadangan mengikuti daftar keluarga CSS. [Tipografi CSS](../../resources/css/app.css#L1) · [Blade](../../resources/views/app.blade.php#L15) · [Auth](../../resources/js/layouts/auth-layout.tsx) · [Akun](../../resources/js/layouts/profile-layout.tsx)
@@ -52,12 +77,12 @@ Google Fonts memasok Poppins, Cormorant Garamond, Inter, dan Jost. Blade juga me
 | Bagian | Perilaku |
 | --- | --- |
 | Kontainer dan header | Lebar hingga 1280 px. Gutter 24 px menjadi 32 px di 1024 px. Baris header sticky minimum 92 px. Pencarian berdiri sendiri di bawah 768 px. Navigasi teks tampil mulai 1024 px. |
-| Filter dan chip | Chip urutan dan kategori dapat digulir di bawah 768 px, lalu membungkus. Panel filter kiri `min(92vw, 340px)` menjadi sidebar sticky 240 px dengan jarak 48 px ke hasil mulai 1024 px. |
+| Filter katalog | Panel filter kiri `min(92vw, 340px)` menjadi sidebar sticky 240 px dengan jarak 48 px ke hasil mulai 1024 px. Dropdown Urutkan selebar kolom mengikuti Ketersediaan. Tautan kategori ditata vertikal di bawahnya, dengan latar pink muda, garis merah, dan tanda centang pada pilihan aktif. |
 | Katalog | Dua kolom di bawah 640 px, tiga mulai 640 px. Gap kolom 12, 16, dan 24 px pada dasar, 768 px, dan 1024 px. Gap baris desktop 48 px. Foto `cover` berasio 1:1,22. |
 | Kartu | Label editorial kiri atas, pita promo kiri, diskon kanan bawah. Wishlist kiri bawah pindah ke kanan atas di 768 px. Tombol aksi selebar kartu pada layar kecil. |
 | Panel dan footer | Menu kiri hingga 320 px, keranjang kanan hingga 420 px dengan isi dapat digulir. Footer bertumpuk di layar kecil dan empat kolom mulai 768 px. Tombol bantuan tetap di kanan bawah. |
 | Paginasi | Maksimal dua nomor pada tiap sisi halaman aktif. Label sebelumnya/berikutnya tampil mulai 480 px. Kontrol ikon memiliki nama aksesibel. |
-| Admin | Komponen sidebar memakai deteksi batas 768 px untuk panel seluler. Sidebar desktop bisa diciutkan, dengan preferensi pada cookie `sidebar_state`. |
+| Admin | Sidebar putih dengan menu aktif pink muda, teks merah, dan garis merah. Di bawah 768 px, navigasi memakai panel modal dengan Escape dan pemulihan fokus. Sidebar desktop bisa diciutkan dengan preferensi pada cookie `sidebar_state`. |
 
 [CSS storefront](../../resources/css/app.css#L303) · [Katalog](../../resources/js/pages/customer/products/list-product.tsx#L283) · [Sidebar](../../resources/js/components/ui/sidebar.tsx) · [Batas seluler](../../resources/js/hooks/use-mobile.tsx)
 
@@ -77,23 +102,18 @@ Lucide menyediakan ikon untuk navigasi dan kontrol. Radix menyediakan primitif d
 
 ## Aksesibilitas dan selisih yang tercatat
 
-Storefront memiliki tautan lompat ke `#shop-main`, fokus anggur di permukaan terang, label pada kontrol ikon utama, dan media query untuk mengurangi animasi marquee, overlay, dan panel. Beberapa kontrol sekunder seperti wishlist katalog berukuran 34 px pada tablet. Uji urutan Tab, Escape, pengembalian fokus, dan area sentuh 44 × 44 px untuk tindakan utama sesuai [rancangan](../../design.md#aksesibilitas). [Shell toko](../../resources/js/layouts/shop-layout.tsx) · [CSS fokus](../../resources/css/app.css#L327) · [Gerak berkurang](../../resources/css/app.css#L1869)
+Storefront memiliki tautan lompat ke `#shop-main`, fokus merah di permukaan terang, label pada kontrol ikon utama, dan media query untuk mengurangi animasi marquee, overlay, dan panel. Beberapa kontrol sekunder seperti wishlist katalog berukuran 34 px pada tablet. Uji urutan Tab, Escape, pengembalian fokus, dan area sentuh 44 × 44 px untuk tindakan utama sesuai [rancangan](../../design.md#aksesibilitas). [Shell toko](../../resources/js/layouts/shop-layout.tsx) · [CSS](../../resources/css/app.css)
 
 | Pasangan solid dari sumber | Rasio luminans relatif | Implikasi terhadap target |
 | --- | ---: | --- |
-| Putih `#FFFFFF` / oranye `#F58220` | 2,59:1 | Di bawah 4,5:1 untuk teks biasa dan 3:1 untuk teks besar. Muncul pada tombol dan navigasi admin. |
-| Putih `#FFFFFF` / hijau `#1DCA61` | 2,17:1 | Di bawah 3:1 untuk ikon tombol bantuan. |
-| Hitam `#0A0A0A` / hijau `#1DCA61` | 9,12:1 | Pasangan yang memenuhi arahan ikon gelap pada desain. |
-| Anggur `#8A2020` / hangat `#F9F8F6` | 8,57:1 | Memenuhi target indikator fokus 3:1 pada permukaan ini. |
-| Redup `#6E6558` / putih `#FFFFFF` | 5,73:1 | Memenuhi target teks biasa 4,5:1 pada permukaan ini. |
-| Emas gelap `#8A6D1F` / putih `#FFFFFF` | 4,90:1 | Memenuhi target teks biasa 4,5:1 pada permukaan ini. |
+| Putih `#FFFFFF` / oranye `#F58220` | 2,59:1 | Di bawah 4,5:1 untuk teks biasa dan 3:1 untuk teks besar. Panel admin memakai merah Tumbler. |
 
-Rasio dihitung dari nilai sRGB sumber, dengan rumus `(Lterang + 0,05) / (Lgelap + 0,05)`. Audit browser masih diperlukan untuk lapisan transparan, hover, fokus aktual, dan isi yang menimpa gambar. [Nilai global](../../resources/css/app.css#L84) · [Tombol bantuan](../../resources/css/app.css#L898)
+Rasio dihitung dari nilai sRGB sumber dengan rumus `(Lterang + 0,05) / (Lgelap + 0,05)`. [Nilai global](../../resources/css/app.css#L84)
 
-Detail dan akun masih memakai beberapa label berbahasa Inggris dan aksen oranye. Identitas AxeGear ada di footer, gambar, favicon, dan metadata. `app.tsx` memakai cadangan nama `Anemi`. Salinan Tumbler dan aset final mengikuti keputusan pemilik di [desain](../../design.md#keputusan-yang-masih-terbuka). [Footer](../../resources/js/components/Footer.tsx) · [Nama aplikasi](../../resources/js/app.tsx#L9)
+Identitas Tumbler dipakai di footer, gambar demo, favicon, dan metadata. Beberapa label detail dan akun memakai bahasa Inggris. Aset dan naskah final mengikuti keputusan pemilik di [desain](../../design.md#keputusan-yang-masih-terbuka). [Footer](../../resources/js/components/Footer.tsx) · [Nama aplikasi](../../resources/js/app.tsx#L9)
 
 ## Pemeriksaan visual
 
 Bandingkan beranda, katalog, detail, dan shell pada 390 × 844, 768 × 1024, serta 1440 × 900. Periksa menu, filter, keranjang, harga, pembungkusan nama panjang, gambar, dan fokus. Uji stok tersedia, habis, dan perubahan stok pada fixture. Kombinasi kapasitas × warna tanpa SKU masuk skenario penerimaan saat pemilih Tumbler diterapkan. [Matriks desain](../../design.md#acuan-visual-dan-verifikasi)
 
-Manifest `public/build` tercatat di `5c58f98`. Sumber `c36e930` menambahkan tombol jeda dan penyesuaian tata letak carousel. Pemeriksaan visual sumber terkini memerlukan build yang sesuai di lingkungan uji. Pemeriksaan dokumentasi ini menggunakan sumber dan manifest, tanpa membuka storefront. [Carousel](../../resources/js/pages/welcome.tsx#L118) · [Manifest](../../public/build/manifest.json)
+Periksa perubahan visual melalui server pengembangan Vite atau build yang sesuai dengan versi sumber yang diuji. Riwayat pemeriksaan tersedia di [changelog](../../CHANGELOG.md).

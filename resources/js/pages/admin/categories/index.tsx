@@ -113,8 +113,8 @@ export default function CategoriesIndex({
             icon: Tags,
             iconBg: 'bg-white/20',
             iconColor: 'text-white',
-            cardBg: 'bg-gradient-to-br from-[#151515] to-[#9A6B45]',
-            subColor: 'text-white/60',
+            cardBg: 'bg-primary-hover',
+            subColor: 'text-white/85',
             valColor: 'text-white',
             titleColor: 'text-white/80',
             accent: '',
@@ -157,7 +157,7 @@ export default function CategoriesIndex({
                 {/* Header */}
                 <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                     <div>
-                        <p className="mb-1 text-[11px] font-bold tracking-widest text-[#151515]/50 uppercase">
+                        <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                             Catalog Management
                         </p>
                         <h1 className="font-serif text-3xl leading-tight text-zinc-900">
@@ -187,7 +187,7 @@ export default function CategoriesIndex({
                             className={[
                                 'relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5',
                                 m.featured
-                                    ? 'border-transparent shadow-lg shadow-[#151515]/20'
+                                    ? 'border-transparent shadow-sm'
                                     : 'border-zinc-100 shadow-sm hover:shadow-md',
                                 m.cardBg,
                             ].join(' ')}
@@ -386,7 +386,7 @@ export default function CategoriesIndex({
                                                                 c.id +
                                                                 '/edit'
                                                             }
-                                                            className="line-clamp-1 font-semibold text-zinc-900 transition-colors hover:text-[#151515]"
+                                                            className="line-clamp-1 font-semibold text-zinc-900 transition-colors hover:text-ink"
                                                         >
                                                             {c.name}
                                                         </Link>

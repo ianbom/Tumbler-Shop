@@ -17,7 +17,7 @@ export default function ResetPassword({ token, email }: Props) {
         <>
             <Head title="Reset kata sandi" />
 
-            <div className="mb-6 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm leading-6 text-muted-foreground">
+            <div className="mb-6 rounded-lg border border-hairline bg-surface-soft px-4 py-3 text-sm leading-6 text-muted-foreground">
                 <p className="font-medium text-foreground">
                     Buat kata sandi baru untuk akun ini.
                 </p>
@@ -40,12 +40,17 @@ export default function ResetPassword({ token, email }: Props) {
                                 id="email"
                                 type="email"
                                 name="email"
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={
+                                    errors.email ? 'email-error' : undefined
+                                }
                                 autoComplete="email"
                                 value={email}
-                                className="mt-1 block w-full"
+                                className="h-12 w-full"
                                 readOnly
                             />
                             <InputError
+                                id="email-error"
                                 message={errors.email}
                                 className="mt-2"
                             />
@@ -60,12 +65,21 @@ export default function ResetPassword({ token, email }: Props) {
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-error'
+                                        : undefined
+                                }
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                className="h-12 w-full"
                                 autoFocus
                                 placeholder="Kata sandi"
                             />
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                message={errors.password}
+                            />
                             <p className="text-xs leading-5 text-muted-foreground">
                                 Gunakan minimal 8 karakter dengan kombinasi
                                 huruf, angka, atau simbol.
@@ -79,11 +93,20 @@ export default function ResetPassword({ token, email }: Props) {
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
+                                aria-invalid={Boolean(
+                                    errors.password_confirmation,
+                                )}
+                                aria-describedby={
+                                    errors.password_confirmation
+                                        ? 'password-confirmation-error'
+                                        : undefined
+                                }
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                className="h-12 w-full"
                                 placeholder="Konfirmasi kata sandi"
                             />
                             <InputError
+                                id="password-confirmation-error"
                                 message={errors.password_confirmation}
                                 className="mt-2"
                             />
@@ -91,7 +114,7 @@ export default function ResetPassword({ token, email }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className="mt-4 h-12 w-full hover:bg-primary-hover"
                             disabled={processing}
                             data-test="reset-password-button"
                         >

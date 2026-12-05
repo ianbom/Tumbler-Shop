@@ -14,8 +14,6 @@ it('updates product collection ids correctly', function () {
         'name' => 'Original Name',
         'slug' => 'original-slug',
         'sku' => 'ORIG-001',
-        'regular_price' => 100000,
-        'weight' => 500,
         'status' => 'draft',
     ]);
 
@@ -46,11 +44,6 @@ it('updates product collection ids correctly', function () {
         'name' => 'Updated Name',
         'slug' => 'updated-slug',
         'sku' => 'UPD-001',
-        'regular_price' => 100000,
-        'weight' => 500,
-        'length' => 10,
-        'width' => 10,
-        'height' => 10,
         'status' => 'draft',
         'collection_ids' => [$collection2->id, $collection3->id],
     ];

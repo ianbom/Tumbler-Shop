@@ -3,12 +3,13 @@ import * as Dialog from '@radix-ui/react-dialog';
 import {
     ArrowLeft,
     ArrowRight,
+    Check,
     ListFilter,
     Search,
     ShoppingBag,
     X,
 } from 'lucide-react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { useState } from 'react';
 import ShopProductCard from '@/components/ShopProductCard';
 import type { ProductCard } from '@/components/ShopProductCard';
@@ -66,7 +67,7 @@ const defaultFilters: Filters = {
     per_page: 12,
 };
 
-const sortChips: Sort[] = [
+const primarySorts: Sort[] = [
     { value: 'latest', order: 'desc', label: 'Terbaru' },
     { value: 'best_seller', order: 'desc', label: 'Terlaris' },
     { value: 'price', order: 'asc', label: 'Harga: rendah ke tinggi' },
@@ -87,41 +88,20 @@ function catalogUrl(filters: Filters, page = 1) {
     return list.url({ query: { ...query, ...(page > 1 ? { page } : {}) } });
 }
 
-function Chip({
-    children,
-    active,
-    href,
-    sort,
-    promo,
-}: {
-    children: ReactNode;
-    active?: boolean;
-    href: string;
-    sort?: boolean;
-    promo?: boolean;
-}) {
-    return (
-        <Link
-            href={href}
-            className="shop-chip"
-            data-sort={sort || undefined}
-            data-promo={promo || undefined}
-            aria-current={active ? 'true' : undefined}
-            preserveScroll
-        >
-            {children}
-        </Link>
-    );
-}
-
 function FilterForm({
     filters,
     counts,
+    sorts,
+    categoryLinks,
     onApply,
+    onSuccess,
 }: {
     filters: Filters;
     counts: AvailabilityCounts;
+    sorts: Sort[];
+    categoryLinks: { label: string; href: string; active: boolean }[];
     onApply: (filters: Filters) => void;
+    onSuccess: () => void;
 }) {
     const { errors } = usePage().props;
     const [search, setSearch] = useState(filters.search);
@@ -132,6 +112,16 @@ function FilterForm({
         filters.max_price?.toString() ?? '',
     );
     const [error, setError] = useState('');
+    const activeSort = `${filters.sort}:${filters.order}`;
+    const sortValue = ({ value, order }: Sort) => `${value}:${order}`;
+    const legacySort = primarySorts.some(
+        (sort) => sortValue(sort) === activeSort,
+    )
+        ? undefined
+        : sorts.find((sort) => sortValue(sort) === activeSort);
+    const sortOptions = legacySort
+        ? [...primarySorts, legacySort]
+        : primarySorts;
     const availability = [
         { value: 'all', label: 'Semua', count: counts.all },
         { value: 'in_stock', label: 'Ready stock', count: counts.in_stock },
@@ -219,6 +209,53 @@ function FilterForm({
                         <span>({numberFormat.format(count)})</span>
                     </label>
                 ))}
+            </fieldset>
+            <fieldset>
+                <legend>Urutkan</legend>
+                <select
+                    aria-label="Urutkan produk"
+                    value={activeSort}
+                    onChange={(event) => {
+                        const selected = sortOptions.find(
+                            (sort) => sortValue(sort) === event.target.value,
+                        );
+
+                        if (selected) {
+                            onApply({
+                                ...filters,
+                                sort: selected.value,
+                                order: selected.order,
+                            });
+                        }
+                    }}
+                >
+                    {sortOptions.map((sort) => (
+                        <option key={sortValue(sort)} value={sortValue(sort)}>
+                            {sort.label}
+                        </option>
+                    ))}
+                </select>
+            </fieldset>
+            <fieldset>
+                <legend>Kategori</legend>
+                <nav
+                    aria-label="Kategori produk"
+                    className="shop-filter-categories"
+                >
+                    {categoryLinks.map(({ label, href, active }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={active ? 'true' : undefined}
+                            preserveScroll
+                            preserveState
+                            onSuccess={onSuccess}
+                        >
+                            {label}
+                            {active && <Check size={14} aria-hidden="true" />}
+                        </Link>
+                    ))}
+                </nav>
             </fieldset>
             <fieldset>
                 <legend>Harga</legend>
@@ -371,21 +408,49 @@ export default function ListProduct({
         collection?.name ??
         typeLabels[filters.type] ??
         'Semua Produk';
-    const sortActive = ({ value, order }: Sort) =>
-        filters.sort === value && filters.order === order;
-    const legacySort = sortChips.some(sortActive)
-        ? undefined
-        : options.sorts.find(sortActive);
     const allCategories = {
         ...filters,
         category: '',
         collection: '',
         type: 'all',
     };
+    const categoryLinks = [
+        {
+            label: 'Semua',
+            href: catalogUrl(allCategories),
+            active:
+                !filters.category &&
+                !filters.collection &&
+                filters.type === 'all',
+        },
+        {
+            label: 'Promo',
+            href: catalogUrl({ ...allCategories, type: 'discount' }),
+            active: filters.type === 'discount' && !filters.category,
+        },
+        ...(collection
+            ? [
+                  {
+                      label: collection.name,
+                      href: catalogUrl(filters),
+                      active: true,
+                  },
+              ]
+            : []),
+        ...categories.map(({ name, slug }) => ({
+            label: name,
+            href: catalogUrl({ ...allCategories, category: slug }),
+            active: filters.category === slug,
+        })),
+    ];
     const filterKey = JSON.stringify(filters);
     const hasFilters = catalogUrl(filters) !== list.url();
     const hasLegacyFilters =
         filters.color !== '' || filters.size !== '' || filters.price !== 'all';
+
+    function closeFilters() {
+        setFilterOpen(false);
+    }
 
     function applyFilters(next: Filters) {
         router.get(
@@ -394,14 +459,14 @@ export default function ListProduct({
             {
                 preserveScroll: true,
                 preserveState: true,
-                onSuccess: () => setFilterOpen(false),
+                onSuccess: closeFilters,
             },
         );
     }
 
     return (
         <ShopLayout>
-            <Head title={title + ' | Katalog AxeGear'} />
+            <Head title={title + ' | Katalog Tumbler'} />
             <header className="shop-catalog-header">
                 <div className="shop-container">
                     <nav aria-label="Breadcrumb" className="shop-crumb">
@@ -415,75 +480,6 @@ export default function ListProduct({
                             {numberFormat.format(products.total)} produk
                         </span>
                     </div>
-                    <div className="shop-sort">
-                        <span>Urutkan</span>
-                        <div
-                            className="shop-chip-row"
-                            aria-label="Urutan produk"
-                        >
-                            {[
-                                ...sortChips,
-                                ...(legacySort ? [legacySort] : []),
-                            ].map((sort) => (
-                                <Chip
-                                    key={sort.value + ':' + sort.order}
-                                    active={sortActive(sort)}
-                                    href={catalogUrl({
-                                        ...filters,
-                                        sort: sort.value,
-                                        order: sort.order,
-                                    })}
-                                    sort
-                                >
-                                    {sort.label}
-                                </Chip>
-                            ))}
-                        </div>
-                    </div>
-                    <nav
-                        className="shop-chip-row shop-categories"
-                        aria-label="Kategori produk"
-                    >
-                        <Chip
-                            active={
-                                !filters.category &&
-                                !filters.collection &&
-                                filters.type === 'all'
-                            }
-                            href={catalogUrl(allCategories)}
-                        >
-                            Semua
-                        </Chip>
-                        <Chip
-                            active={
-                                filters.type === 'discount' && !filters.category
-                            }
-                            href={catalogUrl({
-                                ...allCategories,
-                                type: 'discount',
-                            })}
-                            promo
-                        >
-                            Promo
-                        </Chip>
-                        {collection && (
-                            <Chip active href={catalogUrl(filters)}>
-                                {collection.name}
-                            </Chip>
-                        )}
-                        {categories.map(({ id, name, slug }) => (
-                            <Chip
-                                key={id}
-                                active={filters.category === slug}
-                                href={catalogUrl({
-                                    ...allCategories,
-                                    category: slug,
-                                })}
-                            >
-                                {name}
-                            </Chip>
-                        ))}
-                    </nav>
                 </div>
             </header>
             <div className="shop-container">
@@ -496,7 +492,10 @@ export default function ListProduct({
                             key={filterKey}
                             filters={filters}
                             counts={availabilityCounts}
+                            sorts={options.sorts}
+                            categoryLinks={categoryLinks}
                             onApply={applyFilters}
+                            onSuccess={closeFilters}
                         />
                     </aside>
                     <section
@@ -531,7 +530,10 @@ export default function ListProduct({
                                             key={filterKey}
                                             filters={filters}
                                             counts={availabilityCounts}
+                                            sorts={options.sorts}
+                                            categoryLinks={categoryLinks}
                                             onApply={applyFilters}
+                                            onSuccess={closeFilters}
                                         />
                                     </Dialog.Content>
                                 </Dialog.Portal>

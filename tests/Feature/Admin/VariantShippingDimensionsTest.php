@@ -10,9 +10,9 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     Storage::fake('public');
     $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
-    $this->productData = ['name' => 'Shipping dimensions', 'slug' => 'shipping-dimensions', 'regular_price' => 100000, 'status' => 'draft', 'weight' => 999, 'length' => 99, 'width' => 99, 'height' => 99];
+    $this->productData = ['name' => 'Shipping dimensions', 'slug' => 'shipping-dimensions', 'status' => 'draft'];
     $this->product = Product::query()->create($this->productData);
-    $this->variantData = ['sku' => 'VARIANT-DIMENSIONS', 'stock' => 5, 'reserved_stock' => 0, 'weight' => 350, 'length' => 20, 'width' => 15, 'height' => 12, 'is_active' => true];
+    $this->variantData = ['sku' => 'VARIANT-DIMENSIONS', 'regular_price' => 100000, 'stock' => 5, 'reserved_stock' => 0, 'weight' => 350, 'length' => 20, 'width' => 15, 'height' => 12, 'is_active' => true];
 });
 
 it('requires positive shipping dimensions for active variants through either form', function (string $form, string $field, mixed $value, bool $edit) {

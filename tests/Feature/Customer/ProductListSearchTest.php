@@ -17,7 +17,6 @@ it('searches all products even when a collection is present in the query', funct
     $collectionProduct = Product::query()->create([
         'name' => 'Enduro Helmet',
         'slug' => 'enduro-helmet',
-        'regular_price' => 100000,
         'status' => 'published',
     ]);
     $collectionProduct->collections()->attach($collection);
@@ -25,7 +24,6 @@ it('searches all products even when a collection is present in the query', funct
     Product::query()->create([
         'name' => 'Trail Running Glasses',
         'slug' => 'trail-running-glasses',
-        'regular_price' => 200000,
         'status' => 'published',
     ]);
 

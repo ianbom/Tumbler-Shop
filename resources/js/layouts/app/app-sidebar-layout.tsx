@@ -8,15 +8,17 @@ import type { AppLayoutProps } from '@/types';
 export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
-}: AppLayoutProps) {
+    isAdmin = false,
+}: AppLayoutProps & { isAdmin?: boolean }) {
     return (
         <AppShell variant="sidebar">
-            <AppSidebar />
+            <AppSidebar isAdmin={isAdmin} />
             <AppContent
                 variant="sidebar"
-                className="overflow-x-clip bg-canvas text-ink selection:bg-primary selection:text-white"
+                data-admin-layout={isAdmin ? '' : undefined}
+                className="min-w-0 overflow-x-clip bg-canvas text-ink selection:bg-primary selection:text-white"
             >
-                <AppSidebarHeader breadcrumbs={breadcrumbs} />
+                <AppSidebarHeader breadcrumbs={breadcrumbs} isAdmin={isAdmin} />
                 {children}
                 <Toaster />
             </AppContent>

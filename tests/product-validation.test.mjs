@@ -162,16 +162,12 @@ function harness(mode = 'create') {
 for (const mode of ['create', 'edit']) {
     const shipping = harness(mode);
     for (const field of ['weight', 'length', 'width', 'height']) {
-        const group = elements(shipping.render()).find(
-            (node) =>
-                node.type === shipping.api.FieldGroup &&
-                node.props.field === field,
-        );
-        assert.equal(group.props.required, true);
-        assert.equal(
-            elements(group).find((node) => node.type === shipping.context.Input)
-                .props.required,
-            true,
+        assert.ok(
+            !elements(shipping.render()).some(
+                (node) =>
+                    node.type === shipping.api.FieldGroup &&
+                    node.props.field === field,
+            ),
         );
     }
 }
@@ -210,6 +206,13 @@ function saveDraft() {
         )
         .props.onClick();
 }
+assert.equal(draftField('regular_price').props.required, true);
+saveDraft();
+assert.equal(pricing.form.data.variants.length, 0);
+assert.equal(
+    draftField('regular_price').props.error,
+    'Harga normal wajib diisi untuk varian aktif.',
+);
 changeDraft('regular_price', '100000');
 changeDraft('sale_price', '100001');
 assert.equal(
@@ -232,6 +235,11 @@ for (const field of ['weight', 'length', 'width', 'height']) {
     assert.equal(draftField(field).props.required, true);
     assert.ok(draftField(field).props.error);
     changeDraft(field, '0');
+}
+saveDraft();
+assert.equal(pricing.form.data.variants.length, 0);
+for (const field of ['weight', 'length', 'width', 'height']) {
+    changeDraft(field, '1');
 }
 saveDraft();
 assert.equal(pricing.form.data.variants.length, 1);

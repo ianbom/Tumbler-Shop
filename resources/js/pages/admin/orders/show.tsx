@@ -347,7 +347,7 @@ export default function OrderShow({ order }: Props) {
     return (
         <>
             <Head title={`Order Detail - ${order.order_number}`} />
-            <main className="min-w-0 flex-1 bg-[#fafafa] px-4 py-5 text-[#171717] sm:px-6 lg:px-7">
+            <div className="min-w-0 flex-1 bg-surface-soft px-4 py-5 text-ink sm:px-6 lg:px-7">
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-5">
                     <PageHeader
                         order={order}
@@ -421,7 +421,7 @@ export default function OrderShow({ order }: Props) {
                     <OrderWorkflow order={order} />
 
                     <nav
-                        className="flex overflow-x-auto border-b border-[#dedede]"
+                        className="flex overflow-x-auto border-b border-hairline"
                         aria-label="Order detail sections"
                     >
                         {tabs.map((item) => (
@@ -431,13 +431,13 @@ export default function OrderShow({ order }: Props) {
                                 onClick={() => setTab(item.value)}
                                 className={`relative min-w-28 px-5 py-3 text-sm transition-colors ${
                                     tab === item.value
-                                        ? 'font-semibold text-[#111]'
-                                        : 'text-[#4f4f4f] hover:text-[#111]'
+                                        ? 'font-semibold text-ink'
+                                        : 'text-ink hover:text-ink'
                                 }`}
                             >
                                 {item.label}
                                 {tab === item.value && (
-                                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#f0440b]" />
+                                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />
                                 )}
                             </button>
                         ))}
@@ -458,7 +458,7 @@ export default function OrderShow({ order }: Props) {
                         />
                     )}
                 </div>
-            </main>
+            </div>
             <BookingConfirmation
                 order={order}
                 open={bookingOpen}
@@ -583,24 +583,24 @@ function PageHeader({
     return (
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-                <div className="flex items-center gap-2 text-xs font-medium text-[#484848] uppercase">
+                <div className="flex items-center gap-2 text-xs font-medium text-ink uppercase">
                     <Link
                         href={ordersIndex.url()}
-                        className="inline-flex items-center gap-1 hover:text-[#f0440b]"
+                        className="inline-flex items-center gap-1 hover:text-primary"
                     >
                         <ArrowLeft className="size-3" /> Sales Management
                     </Link>
                     <span>/</span>
                     <span>Orders</span>
                     <span>/</span>
-                    <span className="font-semibold text-[#171717]">
+                    <span className="font-semibold text-ink">
                         Order Detail
                     </span>
                 </div>
                 <h1 className="mt-3 text-2xl font-bold tracking-tight">
                     Order Detail
                 </h1>
-                <p className="mt-1 text-sm text-[#555]">
+                <p className="mt-1 text-sm text-ink">
                     Review complete customer order, payment, fulfillment,
                     shipping and transaction information.
                 </p>
@@ -608,7 +608,7 @@ function PageHeader({
             <div className="flex flex-wrap gap-3">
                 <Link
                     href={ordersIndex.url()}
-                    className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d8d8d8] bg-white px-5 text-sm font-medium shadow-sm transition hover:bg-[#f5f5f5]"
+                    className="inline-flex h-10 items-center gap-2 rounded-md border border-hairline bg-white px-5 text-sm font-medium shadow-sm transition hover:bg-surface-soft"
                 >
                     <ArrowLeft className="size-4" /> Back to Orders
                 </Link>
@@ -617,7 +617,7 @@ function PageHeader({
                         type="button"
                         disabled={processing}
                         onClick={() => onStatusChange(nextStatus)}
-                        className="h-auto min-h-10 bg-[#d93a08] whitespace-normal text-white hover:bg-[#b83007]"
+                        className="h-auto min-h-10 bg-primary whitespace-normal text-white hover:bg-primary-hover"
                     >
                         {processing
                             ? 'Menyimpan...'
@@ -861,12 +861,12 @@ function OrderWorkflow({ order }: { order: Order }) {
     return (
         <section
             aria-labelledby="order-workflow-title"
-            className="@container min-w-0 rounded-xl border border-[#dedede] bg-white p-4 sm:p-5"
+            className="@container min-w-0 rounded-xl border border-hairline bg-white p-4 sm:p-5"
         >
             <h2 id="order-workflow-title" className="text-base font-bold">
                 Alur Pesanan
             </h2>
-            <p role="status" className="mt-1 text-sm text-[#555]">
+            <p role="status" className="mt-1 text-sm text-ink">
                 {issue
                     ? 'Alur memerlukan pemeriksaan; progres terakhir ditampilkan di bawah.'
                     : completed
@@ -874,7 +874,7 @@ function OrderWorkflow({ order }: { order: Order }) {
                       : `Tahap saat ini: ${steps[currentStep].title}.`}
             </p>
             {issue && (
-                <p className="mt-3 flex items-start gap-2 rounded-md border border-[#f58220] bg-[#fff7ed] p-3 text-sm text-[#1a1a1a]">
+                <p className="mt-3 flex items-start gap-2 rounded-md border border-primary bg-surface-soft p-3 text-sm text-ink">
                     <TriangleAlert
                         aria-hidden="true"
                         className="mt-0.5 size-4 shrink-0"
@@ -899,12 +899,12 @@ function OrderWorkflow({ order }: { order: Order }) {
                             {index < steps.length - 1 && (
                                 <span
                                     aria-hidden="true"
-                                    className={`absolute top-9 bottom-0 left-[17px] w-px @min-[900px]:top-[17px] @min-[900px]:bottom-auto @min-[900px]:left-[calc(50%+18px)] @min-[900px]:h-px @min-[900px]:w-[calc(100%-36px)] ${index < currentStep ? 'bg-[#1a1a1a]' : 'bg-[#dedede]'}`}
+                                    className={`absolute top-9 bottom-0 left-[17px] w-px @min-[900px]:top-[17px] @min-[900px]:bottom-auto @min-[900px]:left-[calc(50%+18px)] @min-[900px]:h-px @min-[900px]:w-[calc(100%-36px)] ${index < currentStep ? 'bg-primary' : 'bg-surface-soft'}`}
                                 />
                             )}
                             <span
                                 aria-hidden="true"
-                                className={`relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${isDone ? 'border-[#1a1a1a] bg-[#1a1a1a] text-white' : isCurrent ? 'border-[#f58220] bg-[#f58220] text-[#1a1a1a]' : 'border-[#dedede] bg-white text-[#555]'}`}
+                                className={`relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${isDone ? 'border-primary bg-surface-soft text-primary' : isCurrent ? 'border-primary bg-primary text-primary-foreground' : 'border-hairline bg-white text-ink'}`}
                             >
                                 {isDone ? (
                                     <Check className="size-4" />
@@ -915,13 +915,13 @@ function OrderWorkflow({ order }: { order: Order }) {
                                 )}
                             </span>
                             <div className="min-w-0">
-                                <h3 className="text-sm font-semibold text-[#1a1a1a]">
+                                <h3 className="text-sm font-semibold text-ink">
                                     {step.title}
                                 </h3>
-                                <p className="mt-1 text-xs leading-5 text-[#555]">
+                                <p className="mt-1 text-xs leading-5 text-ink">
                                     {step.description}
                                 </p>
-                                <p className="mt-1 text-xs font-medium text-[#555]">
+                                <p className="mt-1 text-xs font-medium text-ink">
                                     {isDone
                                         ? 'Selesai'
                                         : isCurrent
@@ -941,12 +941,12 @@ function OrderWorkflow({ order }: { order: Order }) {
 
 function OrderBanner({ order }: { order: Order }) {
     return (
-        <section className="grid overflow-hidden rounded-xl border border-[#dedede] bg-white shadow-[0_3px_14px_rgba(0,0,0,0.06)] lg:grid-cols-[1.7fr_repeat(3,0.72fr)_1.05fr]">
-            <div className="border-b border-[#e4e4e4] px-6 py-5 lg:border-r lg:border-b-0">
+        <section className="grid overflow-hidden rounded-xl border border-hairline bg-white shadow-[0_3px_14px_rgba(0,0,0,0.06)] lg:grid-cols-[1.7fr_repeat(3,0.72fr)_1.05fr]">
+            <div className="border-b border-hairline px-6 py-5 lg:border-r lg:border-b-0">
                 <h2 className="font-mono text-xl font-bold">
                     Order #{order.order_number}
                 </h2>
-                <div className="mt-3 grid gap-2 text-sm text-[#4a4a4a]">
+                <div className="mt-3 grid gap-2 text-sm text-ink">
                     <p className="flex items-center gap-3">
                         <CalendarDays className="size-4" /> Placed on{' '}
                         {date(order.created_at)}
@@ -988,7 +988,7 @@ function BannerStatus({
     display?: string;
 }) {
     return (
-        <div className="flex flex-col items-center justify-center border-b border-[#e4e4e4] px-4 py-5 lg:border-r lg:border-b-0">
+        <div className="flex flex-col items-center justify-center border-b border-hairline px-4 py-5 lg:border-r lg:border-b-0">
             <p className="text-xs font-medium">{title}</p>
             <StatusBadge value={value} display={display} />
         </div>
@@ -1050,7 +1050,7 @@ function Overview({
             <div className="grid gap-4">
                 <Panel>
                     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                        <div className="border-b border-[#e1e1e1] p-5 lg:border-r lg:border-b-0">
+                        <div className="border-b border-hairline p-5 lg:border-r lg:border-b-0">
                             <PanelTitle>Order Information</PanelTitle>
                             <dl className="mt-5 grid gap-3">
                                 <Detail label="Order Number">
@@ -1089,13 +1089,13 @@ function Overview({
                                     label="Payment Status"
                                     value={order.payment_status}
                                 />
-                                <p className="text-sm text-[#555]">
+                                <p className="text-sm text-ink">
                                     Periksa pembayaran, produk, alamat, dan
                                     catatan pelanggan. Mulai proses melalui
                                     tombol di atas; tandai siap dikirim setelah
                                     packing selesai.
                                 </p>
-                                <p className="text-sm text-[#555]">
+                                <p className="text-sm text-ink">
                                     Pembayaran mengikuti DOKU, pengiriman
                                     mengikuti Biteship. Pesanan hanya dapat
                                     diselesaikan setelah pembayaran lunas dan
@@ -1110,7 +1110,7 @@ function Overview({
                                         href={shipmentShow.url(
                                             order.shipment.id,
                                         )}
-                                        className="text-sm font-medium text-[#d93a08] underline"
+                                        className="text-sm font-medium text-primary underline"
                                     >
                                         Buka pengiriman dan booking kurir
                                     </Link>
@@ -1122,10 +1122,10 @@ function Overview({
 
                 <Panel className="p-5">
                     <PanelTitle>Customer Notes</PanelTitle>
-                    <p className="mt-3 text-sm text-[#4a4a4a]">
+                    <p className="mt-3 text-sm text-ink">
                         {order.notes || 'Customer did not leave a note.'}
                     </p>
-                    <div className="my-4 border-t border-[#e2e2e2]" />
+                    <div className="my-4 border-t border-hairline" />
                 </Panel>
 
                 <ActivityList activities={activities} />
@@ -1149,7 +1149,7 @@ function StatusField({
     return (
         <div>
             <span className="mb-1.5 block text-sm">{title}</span>
-            <div className="rounded-md border border-[#dedede] bg-[#fafafa] px-3 py-2.5 text-sm text-[#555] capitalize">
+            <div className="rounded-md border border-hairline bg-surface-soft px-3 py-2.5 text-sm text-ink capitalize">
                 {label(value)}
             </div>
         </div>
@@ -1175,7 +1175,7 @@ function Summary({ order }: { order: Order }) {
                     label="Service Fee"
                     value={money(order.service_fee)}
                 />
-                <div className="border-t border-[#dedede] pt-3">
+                <div className="border-t border-hairline pt-3">
                     <SummaryRow
                         label="Total"
                         value={money(order.grand_total)}
@@ -1197,7 +1197,7 @@ function AddressCard({ order }: { order: Order }) {
             <div className="mt-5 flex items-start gap-3">
                 <MapPin className="mt-0.5 size-5 shrink-0" />
                 <div className="min-w-0 text-sm leading-6 wrap-anywhere">
-                    <p className="mb-3 text-xs text-[#555]">Shipping Address</p>
+                    <p className="mb-3 text-xs text-ink">Shipping Address</p>
                     <p className="font-medium">
                         {address?.recipient_name || order.customer_name || '—'}
                     </p>
@@ -1218,8 +1218,8 @@ function AddressCard({ order }: { order: Order }) {
                             order.customer_phone ||
                             '—'}
                     </p>
-                    <div className="mt-3 border-t border-[#e2e2e2] pt-3">
-                        <p className="text-xs text-[#555]">Catatan Alamat</p>
+                    <div className="mt-3 border-t border-hairline pt-3">
+                        <p className="text-xs text-ink">Catatan Alamat</p>
                         <p className="whitespace-pre-wrap">
                             {address?.note || '—'}
                         </p>
@@ -1233,15 +1233,15 @@ function AddressCard({ order }: { order: Order }) {
 function Products({ order }: { order: Order }) {
     return (
         <Panel>
-            <div className="border-b border-[#e1e1e1] p-5">
+            <div className="border-b border-hairline p-5">
                 <PanelTitle>Products Purchased</PanelTitle>
-                <p className="mt-1 text-sm text-[#666]">
+                <p className="mt-1 text-sm text-ink">
                     {order.items.length} product lines in this order.
                 </p>
             </div>
             <div className="max-w-full min-w-0 overflow-x-auto">
                 <table className="w-full min-w-[960px] text-sm">
-                    <thead className="border-b bg-[#fafafa] text-left text-xs text-[#555]">
+                    <thead className="border-b bg-surface-soft text-left text-xs text-ink">
                         <tr>
                             <th className="px-5 py-3">Product</th>
                             <th className="px-5 py-3">Variant</th>
@@ -1256,7 +1256,7 @@ function Products({ order }: { order: Order }) {
                             <th className="px-5 py-3 text-right">Subtotal</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#e8e8e8]">
+                    <tbody className="divide-y divide-hairline">
                         {order.items.map((item) => (
                             <tr key={item.id}>
                                 <td className="px-5 py-4">
@@ -1268,21 +1268,21 @@ function Products({ order }: { order: Order }) {
                                                 className="size-12 rounded-md border object-cover"
                                             />
                                         ) : (
-                                            <div className="flex size-12 items-center justify-center rounded-md border bg-[#f5f5f5]">
-                                                <Box className="size-5 text-[#888]" />
+                                            <div className="flex size-12 items-center justify-center rounded-md border bg-surface-soft">
+                                                <Box className="size-5 text-muted-foreground" />
                                             </div>
                                         )}
                                         <div>
                                             <p className="font-semibold">
                                                 {item.product_name}
                                             </p>
-                                            <p className="font-mono text-xs text-[#666]">
+                                            <p className="font-mono text-xs text-ink">
                                                 {item.product_sku ?? '—'}
                                             </p>
                                         </div>
                                     </div>
                                 </td>
-                                <td className="px-5 py-4 text-[#555]">
+                                <td className="px-5 py-4 text-ink">
                                     {[
                                         item.variant_sku,
                                         item.color_name,
@@ -1319,7 +1319,7 @@ function Products({ order }: { order: Order }) {
                                                                         ]
                                                                     }
                                                                 </p>
-                                                                <time className="text-xs whitespace-nowrap text-[#666]">
+                                                                <time className="text-xs whitespace-nowrap text-ink">
                                                                     {date(
                                                                         movement.created_at,
                                                                     )}
@@ -1402,7 +1402,7 @@ function PaymentTab({ order }: { order: Order }) {
                         >
                             {syncing ? 'Menyinkronkan...' : 'Sinkronkan DOKU'}
                         </Button>
-                        <p className="w-full text-sm text-[#555]">
+                        <p className="w-full text-sm text-ink">
                             Pembatalan pembayaran DOKU dinonaktifkan sementara.
                             Status belum pasti memerlukan pemeriksaan;
                             sinkronisasi tidak membatalkan pembayaran atau
@@ -1496,7 +1496,7 @@ function ShippingTab({
                 {shipment?.id && (
                     <Link
                         href={shipmentShow.url(shipment.id)}
-                        className="mt-4 inline-flex text-sm font-medium text-[#d93a08] underline"
+                        className="mt-4 inline-flex text-sm font-medium text-primary underline"
                     >
                         Label dan pengelolaan lanjutan
                     </Link>
@@ -1571,13 +1571,13 @@ function ActivityList({
                             <Check className="size-2.5" />
                         </span>
                         {index < activities.length - 1 && (
-                            <span className="h-7 w-px border-l border-dashed border-[#bdbdbd]" />
+                            <span className="h-7 w-px border-l border-dashed border-hairline" />
                         )}
                     </div>
                     <p className="min-w-0 pb-1 break-words sm:pb-4">
                         {item.title}
                     </p>
-                    <time className="col-start-2 pb-4 text-xs text-[#555] sm:col-start-auto">
+                    <time className="col-start-2 pb-4 text-xs text-ink sm:col-start-auto">
                         {date(item.time)}
                     </time>
                 </div>
@@ -1608,7 +1608,7 @@ function Panel({
 }) {
     return (
         <section
-            className={`overflow-hidden rounded-xl border border-[#dedede] bg-white shadow-[0_3px_14px_rgba(0,0,0,0.055)] ${className}`}
+            className={`overflow-hidden rounded-xl border border-hairline bg-white shadow-[0_3px_14px_rgba(0,0,0,0.055)] ${className}`}
         >
             {children}
         </section>
@@ -1628,7 +1628,7 @@ function Detail({
 }) {
     return (
         <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-4 text-sm">
-            <dt className="text-[#454545]">{title}</dt>
+            <dt className="text-ink">{title}</dt>
             <dd className="min-w-0 font-medium break-words">{children}</dd>
         </div>
     );
@@ -1670,7 +1670,7 @@ function SummaryRow({
 
 function Empty({ text }: { text: string }) {
     return (
-        <div className="mt-5 flex min-h-40 items-center justify-center rounded-lg border border-dashed border-[#ccc] bg-[#fafafa] text-sm text-[#666]">
+        <div className="mt-5 flex min-h-40 items-center justify-center rounded-lg border border-dashed border-hairline bg-surface-soft text-sm text-ink">
             {text}
         </div>
     );

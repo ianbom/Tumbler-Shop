@@ -43,12 +43,11 @@ export default function Footer({
                 <div className="shop-footer-grid">
                     <div>
                         <Link className="shop-footer-brand" href={home.url()}>
-                            AxeGear
+                            Tumbler
                         </Link>
                         <p>
-                            Perlengkapan untuk trail, enduro, dan aktivitas
-                            outdoor. Temukan produk yang sesuai dengan kebutuhan
-                            berkendara Anda.
+                            Temukan botol minum sesuai model, warna, dan
+                            kapasitas.
                         </p>
                     </div>
                     <div>
@@ -76,8 +75,8 @@ export default function Footer({
                     <div>
                         <h2>Customer Care</h2>
                         <p className="shop-footer-note">
-                            Hubungi tim AxeGear untuk bantuan ukuran, stok, dan
-                            pesanan.
+                            Hubungi tim Tumbler untuk bantuan kapasitas, stok,
+                            dan pesanan.
                         </p>
                         {contactPhone ? (
                             <a
@@ -115,10 +114,12 @@ export default function Footer({
                 </nav>
                 <div className="shop-footer-bottom">
                     <p>
-                        © {new Date().getFullYear()} AxeGear. Seluruh hak cipta
+                        © {new Date().getFullYear()} Tumbler. Seluruh hak cipta
                         dilindungi.
                     </p>
-                    <p>AxeGear · Performance Gear</p>
+                    <a href="/img/tumbler/products/credits.txt">
+                        Kredit foto produk
+                    </a>
                 </div>
             </div>
         </footer>

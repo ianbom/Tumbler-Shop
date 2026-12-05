@@ -1,6 +1,6 @@
 # Kamus data
 
-Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 45 tabel dan 500 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
+Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 44 tabel dan 477 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
 
 - [Akun dan audit](#akun-dan-audit)
 - [Katalog dan stok](#katalog-dan-stok)
@@ -161,7 +161,7 @@ PK `(id)`, UNIQUE `(slug)`, INDEX `(slug)`, INDEX `(is_featured)`, INDEX `(is_ac
 
 ### `products`
 
-Listing produk, dengan harga dasar dan atribut katalog warisan AxeGear. [Migrasi 2026-04-30 000004](../../database/migrations/2026_04_30_000004_create_products_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [Product](../../app/Models/Product.php) · [ProductRequest](../../app/Http/Requests/Admin/ProductRequest.php)
+Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU. [Penyederhanaan katalog](../../database/migrations/2026_12_03_000002_simplify_tumbler_catalog.php) · [Migrasi 2026-04-30 000004](../../database/migrations/2026_04_30_000004_create_products_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [Product](../../app/Models/Product.php) · [ProductRequest](../../app/Http/Requests/Admin/ProductRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -170,18 +170,8 @@ Listing produk, dengan harga dasar dan atribut katalog warisan AxeGear. [Migrasi
 | `name` | `varchar(200)` | Tidak | — | Nama listing produk. |
 | `slug` | `varchar(220)` | Tidak | — | Pengenal yang dipakai pada URL atau pencarian konten. |
 | `sku` | `varchar(100)` | Ya | — | Kode pengenal tingkat produk, bila tersedia. |
-| `brand_name` | `varchar(150)` | Tidak | `'Axegear'` | Merek produk. Default migrasi masih Axegear. |
-| `product_line` | `varchar(150)` | Ya | — | Lini produk warisan katalog. |
-| `style_name` | `varchar(180)` | Ya | — | Nama gaya warisan katalog. |
-| `regular_price` | `decimal(15,2)` | Tidak | — | Harga normal dalam rupiah. |
-| `sale_price` | `decimal(15,2)` | Ya | — | Harga promosi dalam rupiah. |
-| `short_description` | `text` | Ya | — | Ringkasan untuk kartu atau detail produk. |
 | `description` | `longtext` | Ya | — | Deskripsi lengkap listing. |
 | `status` | `varchar(30)` | Tidak | `'draft'` | Status publikasi produk. Form memvalidasi pilihan status. |
-| `weight` | `integer` | Tidak | `0` | Berat dasar produk dalam gram. |
-| `length` | `integer` | Ya | — | Panjang dasar produk dalam sentimeter. |
-| `width` | `integer` | Ya | — | Lebar dasar produk dalam sentimeter. |
-| `height` | `integer` | Ya | — | Tinggi dasar produk dalam sentimeter. |
 | `is_featured` | `boolean` | Tidak | `false` | Penanda pilihan unggulan. |
 | `is_new_arrival` | `boolean` | Tidak | `false` | Penanda produk baru. |
 | `is_best_seller` | `boolean` | Tidak | `false` | Penanda produk terlaris. |
@@ -189,26 +179,24 @@ Listing produk, dengan harga dasar dan atribut katalog warisan AxeGear. [Migrasi
 | `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
 | `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
 
-PK `(id)`, UNIQUE `(slug)`, UNIQUE `(sku)`, INDEX `(category_id)`, INDEX `(sku)`, INDEX `(brand_name)`, INDEX `(product_line)`, INDEX `(status)`, INDEX `(is_featured)`, INDEX `(is_new_arrival)`, INDEX `(is_best_seller)`.
+PK `(id)`, UNIQUE `(slug)`, UNIQUE `(sku)`, INDEX `(category_id)`, INDEX `(sku)`, INDEX `(status)`, INDEX `(is_featured)`, INDEX `(is_new_arrival)`, INDEX `(is_best_seller)`.
 
 Aksi `ON DELETE` `category_id` SET NULL.
 
 ### `product_variants`
 
-SKU yang dibeli, dengan harga opsional, persediaan, dan dimensi pengiriman. [Migrasi 2026-04-30 000006](../../database/migrations/2026_04_30_000006_create_product_variants_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [ProductVariantRequest](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [StockService](../../app/Services/Stock/StockService.php)
+SKU yang dibeli, dengan harga, persediaan, dan dimensi pengiriman. [Penyederhanaan katalog](../../database/migrations/2026_12_03_000002_simplify_tumbler_catalog.php) · [Migrasi 2026-04-30 000006](../../database/migrations/2026_04_30_000006_create_product_variants_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [ProductVariantRequest](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [StockService](../../app/Services/Stock/StockService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
 | `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
 | `product_id` | `bigint unsigned` | Tidak | — | ID produk. FK ke `products.id`. |
 | `sku` | `varchar(100)` | Tidak | — | SKU unik unit jual yang melacak stok. |
-| `variant_name` | `varchar(180)` | Tidak | `'Default Title'` | Label varian yang ditampilkan. |
 | `color_name` | `varchar(100)` | Ya | — | Nama warna varian. |
 | `color_hex` | `varchar(20)` | Ya | — | Kode heksadesimal warna varian. |
-| `size` | `varchar(100)` | Ya | — | Label ukuran warisan katalog. |
-| `package_type` | `varchar(150)` | Ya | — | Label jenis kemasan warisan katalog. |
-| `regular_price` | `decimal(15,2)` | Ya | — | Harga normal dalam rupiah. |
-| `sale_price` | `decimal(15,2)` | Ya | — | Harga promosi dalam rupiah. |
+| `size` | `varchar(100)` | Ya | — | Kapasitas SKU, misalnya 500 mL. |
+| `regular_price` | `decimal(15,2)` | Ya | — | Harga normal dalam rupiah. Wajib pada SKU aktif. |
+| `sale_price` | `decimal(15,2)` | Ya | — | Harga promosi dalam rupiah. Efektif bila lebih rendah dari harga normal. |
 | `stock` | `integer` | Tidak | `0` | Total stok fisik varian dalam unit. |
 | `reserved_stock` | `integer` | Tidak | `0` | Jumlah unit varian yang ditahan untuk pesanan menunggu. |
 | `weight` | `integer` | Ya | — | Berat per unit varian dalam gram. |
@@ -221,7 +209,7 @@ SKU yang dibeli, dengan harga opsional, persediaan, dan dimensi pengiriman. [Mig
 | `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
 | `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
 
-PK `(id)`, UNIQUE `(sku)`, INDEX `(product_id)`, INDEX `(sku)`, INDEX `(color_name)`, INDEX `(size)`, INDEX `(package_type)`, INDEX `(is_active)`.
+PK `(id)`, UNIQUE `(sku)`, INDEX `(product_id)`, INDEX `(sku)`, INDEX `(color_name)`, INDEX `(size)`, INDEX `(is_active)`.
 
 Aksi `ON DELETE` `product_id` CASCADE.
 
@@ -300,28 +288,6 @@ Produk yang disimpan pengguna. [Migrasi 2026-04-30 000020](../../database/migrat
 PK `(id)`, UNIQUE `(user_id, product_id)`.
 
 Aksi `ON DELETE` `user_id` CASCADE, `product_id` CASCADE.
-
-### `product_reviews`
-
-Ulasan produk yang dapat merujuk item pembelian. [Migrasi 2026-06-12 125553](../../database/migrations/2026_06_12_125553_create_product_reviews_table.php) · [ProductReview](../../app/Models/ProductReview.php)
-
-| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
-|---|---|---|---|---|
-| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
-| `user_id` | `bigint unsigned` | Tidak | — | ID pengguna. FK ke `users.id`. |
-| `order_item_id` | `bigint unsigned` | Ya | — | ID item pesanan. FK ke `order_items.id`. |
-| `product_id` | `bigint unsigned` | Tidak | — | ID produk. FK ke `products.id`. |
-| `rating` | `integer` | Tidak | — | Nilai penilaian produk. |
-| `title` | `varchar(150)` | Ya | — | Judul yang ditampilkan. |
-| `comment` | `text` | Ya | — | Isi ulasan pembeli. |
-| `is_visible` | `boolean` | Tidak | `true` | Penanda ulasan dapat ditampilkan. |
-| `deleted_at` | `timestamp` | Ya | — | Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak. |
-| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
-| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
-
-PK `(id)`, INDEX `(product_id)`, INDEX `(user_id)`, INDEX `(order_item_id)`, INDEX `(is_visible)`.
-
-Aksi `ON DELETE` `user_id` CASCADE, `order_item_id` SET NULL, `product_id` CASCADE.
 
 ## Keranjang, voucher, dan pesanan
 
@@ -765,7 +731,7 @@ Artikel blog, isi terstruktur, dan status terbit. [Migrasi 2026-08-15 000002](..
 | `title` | `varchar(255)` | Tidak | — | Judul yang ditampilkan. |
 | `slug` | `varchar(255)` | Tidak | — | Pengenal yang dipakai pada URL atau pencarian konten. |
 | `category` | `varchar(120)` | Tidak | — | Kategori editorial teks, tanpa FK kategori katalog. |
-| `author_name` | `varchar(180)` | Tidak | `'AxeGear Editorial'` | Nama penulis artikel. |
+| `author_name` | `varchar(180)` | Tidak | `'Redaksi Tumbler'` | Nama penulis artikel. |
 | `excerpt` | `text` | Tidak | — | Ringkasan artikel. |
 | `intro` | `longtext` | Tidak | — | Paragraf pembuka artikel. |
 | `sections` | `json` | Tidak | — | Daftar JSON bagian dengan heading dan daftar paragraf. |
@@ -983,8 +949,8 @@ Tipe, panjang, `NULL`, default, PK, FK dan UNIQUE pada tabel di atas adalah kont
 | --- | --- | --- |
 | `users.name`, `email`, `phone`, `avatar_url`, `password`, `role`, `is_active` | Profil memakai batas dan format identitas dari `ProfileValidationRules`. Registrasi mengisi role `customer`. Pengelolaan admin memakai request terpisah dan menghasilkan role `admin`. Kolom `password` menyimpan hash. | [Profil](../../app/Concerns/ProfileValidationRules.php) · [Registrasi](../../app/Actions/Fortify/CreateNewUser.php) · [Admin](../../app/Http/Requests/Admin/StoreAdminUserRequest.php) |
 | `customer_addresses.recipient_name`, `recipient_phone`, `province`, `city`, `district`, `biteship_area_id`, `full_address` | Form pelanggan mewajibkan nilai. Batas teks masing-masing 150, 30, 100, 100, 100, 100, dan 5.000 karakter. `postal_code` wajib dengan `max:20`. Koordinat opsional pada rentang `-90..90` dan `-180..180`. | [Form pelanggan](../../app/Http/Requests/Customer/UpsertAddressRequest.php) · [Form admin](../../app/Http/Requests/Admin/CustomerAddressRequest.php) |
-| `products.category_id`, `name`, `slug`, `sku`, `status`, `regular_price`, `sale_price`, `weight`, `length`, `width`, `height` | Kategori harus ada jika disertakan. Nama dan slug wajib. Slug unik. SKU nullable dan unik jika terisi. Status `draft`, `published`, `archived`. Harga reguler dan dimensi produk non-negatif. Harga promo tidak melebihi harga reguler di form produk. | [Form produk](../../app/Http/Requests/Admin/ProductRequest.php) |
-| `product_variants.product_id`, `sku`, `color_hex`, `weight`, `length`, `width`, `height`, `stock`, `reserved_stock` | Form varian mandiri memerlukan produk yang ada, SKU unik, dan validasi hex bila diisi. Varian aktif membutuhkan semua dimensi minimal satu pada form mandiri. `0 ≤ reserved_stock ≤ stock`. Checkout memerlukan seluruh dimensi varian minimal satu. Import serta form produk gabungan punya validasi masing-masing. | [Form varian](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [Form gabungan](../../app/Http/Requests/Admin/ProductRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |
+| `products.category_id`, `name`, `slug`, `sku`, `status` | Kategori harus ada jika disertakan. Nama dan slug wajib. Slug unik. SKU nullable dan unik jika terisi. Status `draft`, `published`, `archived`. | [Form produk](../../app/Http/Requests/Admin/ProductRequest.php) |
+| `product_variants.product_id`, `sku`, `color_hex`, `regular_price`, `sale_price`, `weight`, `length`, `width`, `height`, `stock`, `reserved_stock` | Form varian mandiri memerlukan produk yang ada, SKU unik, dan validasi hex bila diisi. Kedua form mewajibkan harga normal dan dimensi minimal satu untuk varian aktif. Harga promo boleh kosong dan, bila diisi, tidak melebihi harga normal. `0 ≤ reserved_stock ≤ stock`. Checkout memerlukan seluruh dimensi varian minimal satu. | [Form varian](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [Form gabungan](../../app/Http/Requests/Admin/ProductRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |
 | `product_images.image_url`, `alt_text`, `sort_order`, `is_primary` | URL input form produk bukan URL `blob:` dan maksimum 255 karakter pada jalur itu, meski kolom fisik sudah diperluas. `sort_order` opsional dan non-negatif. Penanda gambar utama dipilih melalui layanan katalog. | [Form produk](../../app/Http/Requests/Admin/ProductRequest.php) · [Layanan produk](../../app/Services/Admin/ProductManagementService.php) |
 | `cart_items.quantity`; `stock_logs.type`, `quantity` | Mutasi keranjang membatasi jumlah menurut stok jual. Penulis log mencatat perubahan dan jenis operasi stok. Penyesuaian admin memvalidasi jenis serta jumlah. | [Kuantitas](../../app/Http/Requests/Customer/UpdateCartItemQuantityRequest.php) · [Keranjang](../../app/Services/Customer/CartService.php) · [Penyesuaian](../../app/Http/Requests/Admin/StockAdjustmentRequest.php) |
 | `vouchers.discount_type`, `discount_value`, `max_discount`, `min_order_amount`, `usage_limit`, `starts_at`, `ends_at` | `fixed` atau `percentage`. Nilai, plafon, dan minimum non-negatif. Persen maksimal 100. Batas pemakaian jika ada minimal satu. Akhir tidak mendahului awal. | [Form voucher](../../app/Http/Requests/Admin/VoucherRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |

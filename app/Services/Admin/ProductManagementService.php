@@ -44,6 +44,7 @@ class ProductManagementService
 
         return [
             'products' => Product::query()
+                ->withCatalogPrices()
                 ->with(['category:id,name', 'collections:id,name', 'primaryImage:id,product_id,image_url,alt_text'])
                 ->withSum('variants as total_stock', 'stock')
                 ->withSum('variants as total_reserved_stock', 'reserved_stock')
@@ -61,7 +62,7 @@ class ProductManagementService
                 ->when($filters['availability'] === 'low_stock', fn ($query) => $query->whereHas('variants', fn ($query) => $query->whereRaw('(stock - reserved_stock) between 1 and 5')))
                 ->when($filters['availability'] === 'sold_out', fn ($query) => $query->whereDoesntHave('variants', fn ($query) => $query->whereRaw('(stock - reserved_stock) > 0')))
                 ->when($sort === 'product', fn ($query) => $query->orderBy('name', $direction))
-                ->when($sort === 'price', fn ($query) => $query->orderByRaw('COALESCE(sale_price, regular_price) '.$direction))
+                ->when($sort === 'price', fn ($query) => $query->orderByRaw('catalog_price is null')->orderBy('catalog_price', $direction))
                 ->when($sort === 'created', fn ($query) => $query->orderBy('created_at', $direction))
                 ->orderByDesc('id')
                 ->paginate($this->perPage($request))
@@ -111,11 +112,14 @@ class ProductManagementService
     public function publish(Product $product): void
     {
         $product->loadCount(['images as primary_images_count' => fn ($query) => $query->where('is_primary', true)]);
-        $hasActiveVariant = $product->variants()->where('is_active', true)->where('stock', '>', 0)->exists();
+        $hasActiveVariant = $product->variants()->catalogPriced()
+            ->whereColumn('stock', '>', 'reserved_stock')
+            ->where('weight', '>', 0)->where('length', '>', 0)->where('width', '>', 0)->where('height', '>', 0)
+            ->exists();
 
-        if ($product->primary_images_count < 1 || ! $hasActiveVariant || $product->weight < 1 || $product->regular_price < 0) {
+        if ($product->primary_images_count < 1 || ! $hasActiveVariant) {
             throw ValidationException::withMessages([
-                'product' => 'Produk published membutuhkan gambar utama, varian aktif dengan stok, berat, dan harga valid.',
+                'product' => 'Tambahkan gambar utama dan minimal satu varian aktif dengan stok tersedia, harga, serta dimensi pengiriman yang valid.',
             ]);
         }
 
@@ -182,6 +186,10 @@ class ProductManagementService
             'orderItems' => fn ($query) => $query->latest()->limit(10),
         ]);
 
+        $prices = Product::query()->withCatalogPrices()->findOrFail($product->id);
+        $product->setAttribute('catalog_regular_price', $prices->catalog_regular_price);
+        $product->setAttribute('catalog_sale_price', $prices->catalog_sale_price);
+
         return $this->detail($product);
     }
 
@@ -191,13 +199,12 @@ class ProductManagementService
 
         return [
             ...$product->only([
-                'id', 'category_id', 'name', 'slug', 'sku', 'brand_name', 'product_line', 'style_name', 'regular_price', 'sale_price', 'short_description', 'description',
-                'weight', 'length', 'width', 'height',
+                'id', 'category_id', 'name', 'slug', 'sku', 'description',
                 'status', 'is_featured', 'is_new_arrival', 'is_best_seller',
             ]),
             'collection_ids' => $product->collections->pluck('id')->values()->all(),
             'images' => $product->images->map->only(['id', 'image_url', 'alt_text', 'sort_order', 'is_primary'])->values(),
-            'variants' => $product->variants->map->only(['id', 'sku', 'variant_name', 'color_name', 'color_hex', 'size', 'package_type', 'regular_price', 'sale_price', 'stock', 'reserved_stock', 'weight', 'length', 'width', 'height', 'image_url', 'is_active'])->values(),
+            'variants' => $product->variants->map->only(['id', 'sku', 'color_name', 'color_hex', 'size', 'regular_price', 'sale_price', 'stock', 'reserved_stock', 'weight', 'length', 'width', 'height', 'image_url', 'is_active'])->values(),
         ];
     }
 
@@ -214,7 +221,6 @@ class ProductManagementService
     {
         return [
             ...collect($validated)->except(['images', 'variants', 'collection_ids'])->all(),
-            'brand_name' => $validated['brand_name'] ?? 'Axegear',
             'is_featured' => $request->boolean('is_featured'),
             'is_new_arrival' => $request->boolean('is_new_arrival'),
             'is_best_seller' => $request->boolean('is_best_seller'),
@@ -241,8 +247,6 @@ class ProductManagementService
                 'color_name' => $variant['color_name'] ?? null,
                 'color_hex' => $variant['color_hex'] ?? null,
                 'size' => $variant['size'] ?? null,
-                'variant_name' => $variant['variant_name'] ?? 'Default Title',
-                'package_type' => $variant['package_type'] ?? null,
                 'regular_price' => $variant['regular_price'] ?? null,
                 'sale_price' => $variant['sale_price'] ?? null,
                 'stock' => $variant['stock'] ?? 0,
@@ -376,8 +380,8 @@ class ProductManagementService
             'category' => $product->category?->name,
             'collection' => $product->collections->first()?->name,
             'thumbnail' => $product->primaryImage?->image_url,
-            'regular_price' => $product->regular_price,
-            'sale_price' => $product->sale_price,
+            'regular_price' => $product->catalog_regular_price,
+            'sale_price' => $product->catalog_sale_price,
             'total_stock' => (int) ($product->total_stock ?? 0),
             'total_reserved_stock' => (int) ($product->total_reserved_stock ?? 0),
             'variants_count' => $product->variants_count,

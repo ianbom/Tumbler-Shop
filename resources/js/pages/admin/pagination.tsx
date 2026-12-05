@@ -51,7 +51,7 @@ export function PerPageSelect({ paginator }: { paginator: Paginator }) {
                 );
             }}
         >
-            <SelectTrigger className="h-8 w-[92px] rounded-lg border-zinc-200 bg-white text-xs text-zinc-600 shadow-none">
+            <SelectTrigger className="h-9 w-[92px] rounded-md border-input bg-white text-xs text-muted-foreground shadow-none">
                 <SelectValue />
             </SelectTrigger>
             <SelectContent align="end" side="top">

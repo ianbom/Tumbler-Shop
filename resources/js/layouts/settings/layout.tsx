@@ -23,13 +23,18 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { currentUrl, isCurrentUrl } = useCurrentUrl();
+    const isAdmin = currentUrl.startsWith('/admin/');
 
     return (
-        <div className="px-4 py-6">
+        <div className={cn('px-4 py-6', isAdmin && 'sm:px-6 lg:px-8')}>
             <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
+                title={isAdmin ? 'Pengaturan akun' : 'Settings'}
+                description={
+                    isAdmin
+                        ? 'Kelola profil dan keamanan akun admin.'
+                        : 'Manage your profile and account settings'
+                }
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
@@ -45,10 +50,19 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                 variant="ghost"
                                 asChild
                                 className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
+                                    'bg-muted text-primary': isCurrentUrl(
+                                        item.href,
+                                    ),
                                 })}
                             >
-                                <Link href={item.href}>
+                                <Link
+                                    href={item.href}
+                                    aria-current={
+                                        isCurrentUrl(item.href)
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                >
                                     {item.icon && (
                                         <item.icon className="h-4 w-4" />
                                     )}
@@ -62,7 +76,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 <Separator className="my-6 lg:hidden" />
 
                 <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
+                    <section
+                        className={cn(
+                            'max-w-xl space-y-12',
+                            isAdmin &&
+                                'rounded-xl border border-hairline bg-white p-4 sm:p-6',
+                        )}
+                    >
                         {children}
                     </section>
                 </div>

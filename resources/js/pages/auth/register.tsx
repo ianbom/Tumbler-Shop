@@ -4,7 +4,7 @@ import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { home, login } from '@/routes';
+import { login } from '@/routes';
 import { store } from '@/routes/register';
 
 export default function Register() {
@@ -24,22 +24,26 @@ export default function Register() {
                             <div className="grid gap-2.5">
                                 <label
                                     htmlFor="name"
-                                    className="text-[12px] font-extrabold tracking-[0.14em] text-[#1A1A1A] uppercase"
+                                    className="text-[12px] font-extrabold text-ink"
                                 >
-                                    Full name
+                                    Nama lengkap
                                 </label>
                                 <input
                                     id="name"
                                     type="text"
                                     required
                                     autoFocus
-                                    tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Enter your full name"
-                                    className="h-[52px] w-full border border-[#CFCFCF] bg-white px-4 text-[15px] font-medium text-[#1A1A1A] outline-none placeholder:text-[#9A9A9A] focus:border-[#1A1A1A]"
+                                    aria-invalid={Boolean(errors.name)}
+                                    aria-describedby={
+                                        errors.name ? 'name-error' : undefined
+                                    }
+                                    placeholder="Nama lengkap"
+                                    className="h-12 w-full rounded-md border border-input bg-white px-4 text-[15px] font-medium text-ink outline-none placeholder:text-muted-foreground focus:border-primary"
                                 />
                                 <InputError
+                                    id="name-error"
                                     message={errors.name}
                                     className="mt-0"
                                 />
@@ -48,83 +52,103 @@ export default function Register() {
                             <div className="grid gap-2.5">
                                 <label
                                     htmlFor="email"
-                                    className="text-[12px] font-extrabold tracking-[0.14em] text-[#1A1A1A] uppercase"
+                                    className="text-[12px] font-extrabold text-ink"
                                 >
-                                    Email address
+                                    Email
                                 </label>
                                 <input
                                     id="email"
                                     type="email"
                                     required
-                                    tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder="Enter your email"
-                                    className="h-[52px] w-full border border-[#CFCFCF] bg-white px-4 text-[15px] font-medium text-[#1A1A1A] outline-none placeholder:text-[#9A9A9A] focus:border-[#1A1A1A]"
+                                    aria-invalid={Boolean(errors.email)}
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
+                                    placeholder="nama@contoh.com"
+                                    className="h-12 w-full rounded-md border border-input bg-white px-4 text-[15px] font-medium text-ink outline-none placeholder:text-muted-foreground focus:border-primary"
                                 />
-                                <InputError message={errors.email} />
+                                <InputError
+                                    id="email-error"
+                                    message={errors.email}
+                                />
                             </div>
 
                             <div className="grid gap-2.5">
                                 <label
                                     htmlFor="password"
-                                    className="text-[12px] font-extrabold tracking-[0.14em] text-[#1A1A1A] uppercase"
+                                    className="text-[12px] font-extrabold text-ink"
                                 >
-                                    Password
+                                    Kata sandi
                                 </label>
                                 <PasswordInput
                                     id="password"
                                     required
-                                    tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Create your password"
-                                    className="h-[52px] rounded-none border-[#CFCFCF] bg-white pr-12 text-[15px] font-medium text-[#1A1A1A] placeholder:text-[#9A9A9A] focus-visible:border-[#1A1A1A] focus-visible:ring-0"
+                                    aria-invalid={Boolean(errors.password)}
+                                    aria-describedby={
+                                        errors.password
+                                            ? 'password-error'
+                                            : undefined
+                                    }
+                                    placeholder="Kata sandi"
+                                    className="h-12 rounded-md border-input bg-white pr-12 text-[15px] font-medium text-ink placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0"
                                 />
-                                <InputError message={errors.password} />
+                                <InputError
+                                    id="password-error"
+                                    message={errors.password}
+                                />
                             </div>
 
                             <div className="grid gap-2.5">
                                 <label
                                     htmlFor="password_confirmation"
-                                    className="text-[12px] font-extrabold tracking-[0.14em] text-[#1A1A1A] uppercase"
+                                    className="text-[12px] font-extrabold text-ink"
                                 >
-                                    Confirm password
+                                    Konfirmasi kata sandi
                                 </label>
                                 <PasswordInput
                                     id="password_confirmation"
                                     required
-                                    tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm your password"
-                                    className="h-[52px] rounded-none border-[#CFCFCF] bg-white pr-12 text-[15px] font-medium text-[#1A1A1A] placeholder:text-[#9A9A9A] focus-visible:border-[#1A1A1A] focus-visible:ring-0"
+                                    aria-invalid={Boolean(
+                                        errors.password_confirmation,
+                                    )}
+                                    aria-describedby={
+                                        errors.password_confirmation
+                                            ? 'password-confirmation-error'
+                                            : undefined
+                                    }
+                                    placeholder="Konfirmasi kata sandi"
+                                    className="h-12 rounded-md border-input bg-white pr-12 text-[15px] font-medium text-ink placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0"
                                 />
                                 <InputError
+                                    id="password-confirmation-error"
                                     message={errors.password_confirmation}
                                 />
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-1 h-[52px] w-full rounded-none bg-[#F58220] text-[12px] font-extrabold tracking-[0.16em] text-white uppercase shadow-none hover:bg-[#E67312] focus-visible:ring-0"
-                                tabIndex={5}
+                                className="mt-1 h-12 w-full rounded-md bg-primary text-[12px] font-extrabold text-white shadow-none hover:bg-primary-hover focus-visible:ring-0"
                                 disabled={processing}
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Create account
+                                Buat akun
                             </Button>
                         </div>
 
-                        <p className="text-center text-sm font-medium text-[#707070]">
-                            Already have an account?{' '}
+                        <p className="text-center text-sm font-medium text-muted-foreground">
+                            Sudah punya akun?{' '}
                             <TextLink
                                 href={login()}
-                                tabIndex={6}
-                                className="font-bold text-[#F58220] no-underline hover:text-[#E67312]"
+                                className="font-bold text-primary no-underline hover:text-primary-hover"
                             >
-                                Log In
+                                Masuk
                             </TextLink>
                         </p>
                     </>
@@ -135,18 +159,6 @@ export default function Register() {
 }
 
 Register.layout = {
-    title: 'Create Account',
-    description:
-        'Set up your AxeGear account with your details below.',
-    breadcrumbs: [
-        { label: 'Home', href: home() },
-        { label: 'Account' },
-        { label: 'Register' },
-    ],
-    heroImage: {
-        src: '/img/login-image.webp',
-        alt: 'AxeGear athlete wearing mirrored performance eyewear',
-    },
-
+    title: 'Daftar',
+    description: 'Buat akun untuk menyimpan alamat dan melihat pesanan.',
 };
-

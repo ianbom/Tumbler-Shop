@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { payment, shipping, store, update } from '@/routes/admin/settings';
 
 type SettingField = {
     key: string;
@@ -35,10 +36,9 @@ type Props = {
 };
 
 const sectionLinks: Record<string, string> = {
-    store: '/admin/settings/store',
-    contact: '/admin/settings/contact',
-    payment: '/admin/settings/payment',
-    shipping: '/admin/settings/shipping',
+    store: store.url(),
+    payment: payment.url(),
+    shipping: shipping.url(),
 };
 
 export default function AdminSettingsIndex({
@@ -73,7 +73,7 @@ export default function AdminSettingsIndex({
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        put('/admin/settings', {
+        put(update.url(), {
             preserveScroll: true,
         });
     };
@@ -83,7 +83,7 @@ export default function AdminSettingsIndex({
             <Head title="Admin Settings" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+                <header className="flex flex-col justify-between gap-3 rounded-xl border border-hairline bg-surface-soft p-5 md:flex-row md:items-end">
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">
                             Settings
@@ -101,7 +101,7 @@ export default function AdminSettingsIndex({
                             Settings tersimpan
                         </span>
                     ) : null}
-                </div>
+                </header>
 
                 <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
                     <Card className="h-fit py-3">
@@ -122,9 +122,11 @@ export default function AdminSettingsIndex({
                                     )}
                                 >
                                     <Link
-                                        href={
-                                            sectionLinks[key] ??
-                                            '/admin/settings'
+                                        href={sectionLinks[key] ?? store.url()}
+                                        aria-current={
+                                            key === activeSection
+                                                ? 'page'
+                                                : undefined
                                         }
                                     >
                                         {section.title}
@@ -147,8 +149,8 @@ export default function AdminSettingsIndex({
                         <CardHeader>
                             <CardTitle>{current.title}</CardTitle>
                             <CardDescription>
-                                Sensitive API keys seperti DOKU secret key
-                                dan Biteship API key tetap dikelola dari file
+                                Sensitive API keys seperti DOKU secret key dan
+                                Biteship API key tetap dikelola dari file
                                 environment.
                             </CardDescription>
                         </CardHeader>

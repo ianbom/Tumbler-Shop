@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
-    Backpack,
+    Check,
     ChevronLeft,
     ChevronRight,
     Grid2X2,
@@ -65,9 +65,9 @@ type Props = {
 
 const defaultBanner: Banner = {
     id: 0,
-    title: 'Jelajahi perlengkapan AxeGear untuk trail, enduro, dan aktivitas outdoor',
+    title: 'Jelajahi koleksi botol minum Tumbler',
     subtitle: null,
-    image_desktop_url: '/img/all-product.webp',
+    image_desktop_url: '/img/tumbler/hero.webp',
     image_mobile_url: null,
     button_text: null,
     button_url: null,
@@ -146,7 +146,7 @@ function Hero({
     return (
         <section
             className="shop-home-hero"
-            aria-label="Koleksi AxeGear"
+            aria-label="Koleksi Tumbler"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setFocused(true)}
@@ -343,7 +343,7 @@ function BestSellers({
                 <div className="shop-home-section-head">
                     <div>
                         <h2 id="home-best-sellers">Best Sellers</h2>
-                        <p>Produk favorit pelanggan AxeGear</p>
+                        <p>Produk favorit pelanggan Tumbler</p>
                     </div>
                     {products.length > 0 && (
                         <div className="shop-home-carousel-buttons">
@@ -411,10 +411,10 @@ function HomeInformation({
                 <div className="shop-container">
                     <div className="shop-home-centered">
                         <p className="shop-home-eyebrow">
-                            Kenapa Belanja di AxeGear
+                            Kenapa Belanja di Tumbler
                         </p>
                         <h2 id="home-trust">
-                            Bantuan Belanja dan Pesanan AxeGear
+                            Bantuan Belanja dan Pesanan Tumbler
                         </h2>
                     </div>
                     <div className="shop-home-trust-grid">
@@ -434,7 +434,7 @@ function HomeInformation({
                             <h3>Bantuan Belanja</h3>
                             <p>
                                 Tanyakan stok, pilihan ukuran, atau detail
-                                produk ke tim AxeGear.
+                                produk ke tim Tumbler.
                             </p>
                             <HomeLink
                                 href={contactHref}
@@ -451,19 +451,18 @@ function HomeInformation({
                     <div className="shop-home-story-inner">
                         <div className="shop-home-centered">
                             <p className="shop-home-eyebrow">
-                                AxeGear Performance Gear
+                                Tumbler · Botol minum
                             </p>
                             <h2 id="home-story">
-                                Perlengkapan untuk Perjalanan Berikutnya
+                                Botol Minum untuk Sehari-hari
                             </h2>
                             <p>
-                                Temukan perlengkapan untuk trail, enduro, dan
-                                aktivitas outdoor dalam koleksi AxeGear.
+                                Bandingkan model, warna, dan kapasitas dalam koleksi Tumbler.
                             </p>
                             <div className="shop-home-story-highlights">
                                 <Link href={list.url()}>
-                                    <Backpack size={16} aria-hidden="true" />{' '}
-                                    Perlengkapan trail dan enduro
+                                    <Package size={16} aria-hidden="true" />{' '}
+                                    Pilihan tumbler
                                 </Link>
                                 <HomeLink href={contactHref}>
                                     <MessageCircle
@@ -477,11 +476,11 @@ function HomeInformation({
                         <div className="shop-home-story-grid">
                             {[
                                 {
-                                    icon: Backpack,
-                                    eyebrow: 'Perlengkapan',
-                                    title: 'Katalog AxeGear',
+                                    icon: Package,
+                                    eyebrow: 'Botol minum',
+                                    title: 'Katalog Tumbler',
                                     description:
-                                        'Jelajahi tas, hydropack, dan aksesori untuk aktivitas Anda.',
+                                        'Jelajahi tumbler tutup putar dan tumbler sedotan.',
                                     href: list.url(),
                                     label: 'Lihat Katalog',
                                 },
@@ -490,16 +489,16 @@ function HomeInformation({
                                     eyebrow: 'Koleksi Terbaru',
                                     title: 'Produk Baru',
                                     description:
-                                        'Lihat perlengkapan yang baru hadir dalam koleksi AxeGear.',
+                                        'Lihat model terbaru dalam koleksi Tumbler.',
                                     href: newProduct.url(),
                                     label: 'Lihat Produk Baru',
                                 },
                                 {
                                     icon: Mountain,
                                     eyebrow: 'Profil Merek',
-                                    title: 'Tentang AxeGear',
+                                    title: 'Tentang Tumbler',
                                     description:
-                                        'Kenali AxeGear dan koleksi perlengkapannya.',
+                                        'Kenali Tumbler dan koleksi botol minumnya.',
                                     href: about.url(),
                                     label: 'Tentang Kami',
                                 },
@@ -539,7 +538,7 @@ function HomeInformation({
                             )}
                         </div>
                         <div className="shop-home-story-footer shop-home-centered">
-                            <h3>Temukan Perlengkapan AxeGear Anda</h3>
+                            <h3>Temukan Tumbler Pilihan Anda</h3>
                             <p>
                                 Jelajahi koleksi atau hubungi kami untuk
                                 informasi produk.
@@ -547,9 +546,9 @@ function HomeInformation({
                             <div className="shop-home-actions">
                                 <HomeLink
                                     href={contactHref}
-                                    className="shop-button shop-home-gold"
+                                    className="shop-button shop-button-primary"
                                 >
-                                    Hubungi AxeGear
+                                    Hubungi Tumbler
                                 </HomeLink>
                                 <Link href={list.url()} className="shop-button">
                                     Jelajahi Koleksi
@@ -569,13 +568,13 @@ function HomeInformation({
                         <Link href={shipping.url()}>
                             <Truck size={27} aria-hidden="true" />
                             <h2>Pengiriman</h2>
-                            <p>Lihat informasi pengiriman pesanan AxeGear.</p>
+                            <p>Lihat informasi pengiriman pesanan Tumbler.</p>
                         </Link>
                         <HomeLink href={contactHref}>
                             <MessageCircle size={27} aria-hidden="true" />
                             <h2>Bantuan Belanja</h2>
                             <p>
-                                Hubungi tim AxeGear untuk pertanyaan seputar
+                                Hubungi tim Tumbler untuk pertanyaan seputar
                                 produk dan pesanan.
                             </p>
                         </HomeLink>
@@ -605,9 +604,9 @@ export default function Welcome({
 
     return (
         <ShopLayout>
-            <Head title="AxeGear" />
+            <Head title="Tumbler" />
             <div className="shop-home">
-                <h1 className="sr-only">AxeGear Performance Gear</h1>
+                <h1 className="sr-only">Tumbler · Botol minum</h1>
                 <Hero banners={heroBanners} contactHref={contactHref} />
                 <section
                     className="shop-home-section shop-home-categories"
@@ -617,7 +616,7 @@ export default function Welcome({
                         <div className="shop-home-section-head">
                             <div>
                                 <h2 id="home-categories">Kategori Produk</h2>
-                                <p>Pilihan kategori AxeGear</p>
+                                <p>Pilihan kategori Tumbler</p>
                             </div>
                             <Link
                                 href={list.url()}
@@ -674,7 +673,7 @@ export default function Welcome({
                         <div className="shop-home-section-head">
                             <div>
                                 <h2 id="home-arrivals">Our New Arrivals</h2>
-                                <p>Jelajahi koleksi perlengkapan AxeGear</p>
+                                <p>Jelajahi koleksi Tumbler</p>
                             </div>
                             <nav
                                 className="shop-home-tabs shop-chip-row"
@@ -700,6 +699,13 @@ export default function Welcome({
                                                 : undefined
                                         }
                                     >
+                                        {homeSort.sort === sort &&
+                                            homeSort.order === order && (
+                                                <Check
+                                                    size={14}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
                                         {label}
                                     </Link>
                                 ))}

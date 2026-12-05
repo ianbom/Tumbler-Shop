@@ -7,10 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('seeds the gallery categories and existing images', function () {
+it('seeds Tumbler gallery categories and images', function () {
     $this->seed(GallerySeeder::class);
 
-    expect(GalleryCategory::query()->count())->toBe(8)
-        ->and(GalleryImage::query()->count())->toBe(16)
+    expect(GalleryCategory::query()->count())->toBe(3)
+        ->and(GalleryImage::query()->count())->toBe(3)
         ->and(GalleryImage::query()->firstOrFail()->categories)->not->toBeEmpty();
 });

@@ -54,8 +54,9 @@ class CartService
 
             $product = $variant->product;
             $availableStock = max(0, $variant->stock - $variant->reserved_stock);
+            $priceSnapshot = $variant->effectivePrice();
 
-            if (! $product || $product->status !== 'published' || ! $variant->is_active || $availableStock < 1) {
+            if (! $product || $product->status !== 'published' || ! $variant->is_active || $availableStock < 1 || $priceSnapshot === null) {
                 throw ValidationException::withMessages([
                     'product_variant_id' => 'Varian produk ini belum tersedia untuk dibeli.',
                 ]);
@@ -74,8 +75,6 @@ class CartService
                     'quantity' => "Stok tersedia hanya {$availableStock}.",
                 ]);
             }
-
-            $priceSnapshot = $variant->sale_price ?? $variant->regular_price ?? $product->sale_price ?? $product->regular_price;
 
             return CartItem::query()->updateOrCreate(
                 [
@@ -103,8 +102,9 @@ class CartService
 
             $product = $variant->product;
             $availableStock = max(0, $variant->stock - $variant->reserved_stock);
+            $priceSnapshot = $variant->effectivePrice();
 
-            if (! $product || $product->status !== 'published' || ! $variant->is_active || $availableStock < 1) {
+            if (! $product || $product->status !== 'published' || ! $variant->is_active || $availableStock < 1 || $priceSnapshot === null) {
                 throw ValidationException::withMessages([
                     'quantity' => 'Produk ini sudah tidak tersedia untuk diperbarui di keranjang.',
                 ]);
@@ -119,7 +119,7 @@ class CartService
             $item->forceFill([
                 'product_id' => $product->id,
                 'quantity' => $quantity,
-                'price_snapshot' => $variant->sale_price ?? $variant->regular_price ?? $product->sale_price ?? $product->regular_price,
+                'price_snapshot' => $priceSnapshot,
             ])->save();
 
             return $item->refresh();
@@ -137,7 +137,7 @@ class CartService
             ->with([
                 'items' => fn ($query) => $query
                     ->with([
-                        'product:id,name,slug,status,sale_price,regular_price',
+                        'product:id,name,slug,status',
                         'product.primaryImage:id,product_id,image_url,alt_text',
                         'variant:id,product_id,sku,color_name,color_hex,size,stock,reserved_stock,regular_price,sale_price,image_url,is_active',
                     ])
@@ -155,6 +155,7 @@ class CartService
             $availableStock = $variant ? max(0, $variant->stock - $variant->reserved_stock) : 0;
             $isAvailable = $product?->status === 'published'
                 && (bool) $variant?->is_active
+                && $variant?->effectivePrice() !== null
                 && $availableStock >= $item->quantity;
 
             return [
@@ -197,11 +198,12 @@ class CartService
     private function suggestedProducts(array $excludedProductIds, int $limit = 4): array
     {
         return Product::query()
+            ->withCatalogPrices()
             ->with([
                 'primaryImage:id,product_id,image_url,alt_text',
                 'variants' => fn ($query) => $query
                     ->select('id', 'product_id', 'stock', 'reserved_stock')
-                    ->where('is_active', true),
+                    ->catalogPriced(),
             ])
             ->where('status', 'published')
             ->when($excludedProductIds !== [], fn ($query) => $query->whereNotIn('id', $excludedProductIds))
@@ -214,7 +216,7 @@ class CartService
                 'id' => $product->id,
                 'slug' => $product->slug,
                 'title' => $product->name,
-                'price' => (float) ($product->sale_price ?? $product->regular_price),
+                'price' => $product->catalog_sale_price ?? $product->catalog_regular_price,
                 'image' => $product->primaryImage?->image_url,
                 'available_stock' => $product->variants->sum(
                     fn (ProductVariant $variant) => max(0, $variant->stock - $variant->reserved_stock),

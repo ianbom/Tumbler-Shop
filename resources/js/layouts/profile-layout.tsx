@@ -1,64 +1,45 @@
-import { Head, Link } from '@inertiajs/react';
-import { Bell, Heart, LogOut, MapPin, Package, User } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+    Bell,
+    Check,
+    Heart,
+    LogOut,
+    MapPin,
+    Package,
+    User,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
-import React from 'react';
-
 import ShopLayout from '@/layouts/shop-layout';
+import {
+    logout,
+    manageAddress,
+    myOrder,
+    myProfile,
+    myWishlist,
+    notifications,
+} from '@/routes';
 
-const SIDEBAR_NAV = [
-    {
-        id: 'my-profile',
-        href: '/my-profile',
-        label: 'Pengaturan Profil',
-        mobileLabel: 'Profil',
-        icon: User,
-    },
-    {
-        id: 'list-order',
-        href: '/my-order',
-        label: 'Pesanan Saya',
-        mobileLabel: 'Pesanan',
-        icon: Package,
-    },
-    {
-        id: 'address',
-        href: '/address',
-        label: 'Buku Alamat',
-        mobileLabel: 'Alamat',
-        icon: MapPin,
-    },
-    {
-        id: 'wishlist',
-        href: '/wishlist',
-        label: 'Wishlist Saya',
-        mobileLabel: 'Wishlist',
-        icon: Heart,
-    },
+const accountNavigation = [
+    { id: 'my-profile', route: myProfile, label: 'Profil', icon: User },
+    { id: 'list-order', route: myOrder, label: 'Pesanan', icon: Package },
+    { id: 'address', route: manageAddress, label: 'Alamat', icon: MapPin },
+    { id: 'wishlist', route: myWishlist, label: 'Wishlist', icon: Heart },
     {
         id: 'notifications',
-        href: '/notifications',
+        route: notifications,
         label: 'Notifikasi',
-        mobileLabel: 'Notifikasi',
         icon: Bell,
     },
 ];
 
-interface Breadcrumb {
-    label: string;
-    href?: string;
-}
-
 interface ProfileLayoutProps {
     children: ReactNode;
-    title: ReactNode | string;
+    title: ReactNode;
     pageTitle: string;
     subtitle: string;
     activePath: string;
-    breadcrumbs: Breadcrumb[];
+    breadcrumbs: Array<{ label: string; href?: string }>;
 }
-
-const heroImage =
-    'https://images.unsplash.com/photo-1541625602330-2277a4c46182?q=80&w=1800&auto=format&fit=crop';
 
 export default function ProfileLayout({
     children,
@@ -68,104 +49,105 @@ export default function ProfileLayout({
     activePath,
     breadcrumbs,
 }: ProfileLayoutProps) {
+    const pathname = usePage().url.split(/[?#]/, 1)[0];
+
     return (
         <ShopLayout>
-            <Head title={`${pageTitle} - AxeGear`} />
+            <Head title={pageTitle} />
 
-            <section className="relative min-h-[190px] overflow-hidden border-b border-[#D8D8D8] bg-white md:min-h-[230px]">
-                <div className="absolute inset-y-0 right-0 hidden w-[48%] md:block">
-                    <img
-                        src={heroImage}
-                        alt="AxeGear cyclist performance profile banner"
-                        className="h-full w-full object-cover grayscale"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-white via-white/45 to-white/10" />
-                </div>
-                <div className="relative z-10 mx-auto max-w-[1760px] px-5 py-9 md:px-12 md:py-11">
-                    <nav className="mb-5 flex flex-wrap items-center gap-3 text-sm font-medium text-[#1A1A1A]">
-                        {breadcrumbs.map((breadcrumb, index) => (
-                            <React.Fragment
-                                key={`${breadcrumb.label}-${index}`}
-                            >
-                                {breadcrumb.href ? (
-                                    <Link
-                                        href={breadcrumb.href}
-                                        className="transition-colors hover:text-[#F58220]"
-                                    >
-                                        {breadcrumb.label}
-                                    </Link>
-                                ) : (
-                                    <span className="font-black">
-                                        {breadcrumb.label}
-                                    </span>
-                                )}
-                                {index < breadcrumbs.length - 1 && (
-                                    <span className="text-[#707070]">/</span>
-                                )}
-                            </React.Fragment>
-                        ))}
+            <header className="border-b border-hairline bg-surface-soft">
+                <div className="shop-container py-6 md:py-9">
+                    <nav
+                        aria-label="Breadcrumb"
+                        className="mb-3 text-sm text-muted-foreground"
+                    >
+                        <ol className="flex flex-wrap items-center gap-2">
+                            {breadcrumbs.map((breadcrumb, index) => (
+                                <li
+                                    key={breadcrumb.label}
+                                    className="flex items-center gap-2"
+                                >
+                                    {index > 0 && (
+                                        <span aria-hidden="true">/</span>
+                                    )}
+                                    {breadcrumb.href ? (
+                                        <Link
+                                            href={breadcrumb.href}
+                                            className="hover:text-primary hover:underline"
+                                        >
+                                            {breadcrumb.label}
+                                        </Link>
+                                    ) : (
+                                        <span
+                                            aria-current="page"
+                                            className="font-semibold text-ink"
+                                        >
+                                            {breadcrumb.label}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ol>
                     </nav>
-                    <h1 className="max-w-[760px] text-[46px] leading-[0.92] font-black tracking-normal text-[#1A1A1A] uppercase italic md:text-[64px] lg:text-[76px]">
+                    <h1 className="shop-page-title text-4xl leading-tight break-words text-ink md:text-5xl">
                         {title}
                     </h1>
-                    <p className="mt-5 max-w-[520px] text-base font-medium text-[#2E2E2E]">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                         {subtitle}
                     </p>
-                    <span className="mt-6 block h-1 w-11 bg-[#F58220]" />
                 </div>
-            </section>
+            </header>
 
-            <main className="bg-white text-[#1A1A1A]">
-                <div className="mx-auto grid max-w-[1760px] grid-cols-1 lg:grid-cols-[360px_1fr]">
-                    <aside className="border-b border-[#D8D8D8] px-5 py-6 md:px-12 lg:border-r lg:border-b-0 lg:px-16 lg:py-8">
-                        <h2 className="mb-5 text-2xl font-black uppercase">
-                            Akun Saya
-                        </h2>
-
-                        <div className="hide-scrollbar flex gap-4 overflow-x-auto pb-2 lg:block lg:overflow-visible lg:pb-0">
-                            {SIDEBAR_NAV.map((item) => {
-                                const Icon = item.icon;
-                                const isActive = item.id === activePath;
+            <div className="shop-container grid gap-6 py-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-10">
+                <aside className="self-start lg:rounded-xl lg:border lg:border-hairline lg:p-4">
+                    <nav
+                        aria-label="Akun saya"
+                        className="flex flex-wrap gap-2 lg:flex-col"
+                    >
+                        {accountNavigation.map(
+                            ({ id, route, label, icon: Icon }) => {
+                                const active = id === activePath;
+                                const href = route.url();
 
                                 return (
                                     <Link
-                                        key={item.id}
-                                        href={item.href}
-                                        className={`relative flex min-w-fit items-center gap-4 border-b border-[#D8D8D8] px-2 py-4 text-base font-medium transition-colors lg:min-w-0 lg:px-0 lg:pl-7 ${
-                                            isActive
-                                                ? 'text-[#F58220]'
-                                                : 'text-[#1A1A1A] hover:text-[#F58220]'
-                                        }`}
+                                        key={id}
+                                        href={href}
+                                        aria-current={
+                                            active
+                                                ? pathname === href
+                                                    ? 'page'
+                                                    : 'location'
+                                                : undefined
+                                        }
+                                        className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-medium lg:rounded-md ${active ? 'border-primary bg-surface-soft text-primary' : 'border-input bg-white text-ink hover:border-primary hover:bg-surface-soft hover:text-primary lg:border-transparent'}`}
                                     >
-                                        <span
-                                            className={`absolute top-1/2 left-0 hidden h-12 w-1 -translate-y-1/2 lg:block ${
-                                                isActive
-                                                    ? 'bg-[#F58220]'
-                                                    : 'bg-transparent'
-                                            }`}
-                                        />
-                                        <Icon size={26} strokeWidth={1.8} />
-                                        <span>{item.label}</span>
+                                        <Icon size={17} aria-hidden="true" />
+                                        {label}
+                                        {active && (
+                                            <Check
+                                                size={15}
+                                                aria-hidden="true"
+                                                className="lg:ml-auto"
+                                            />
+                                        )}
                                     </Link>
                                 );
-                            })}
-                            <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="relative flex min-w-fit items-center gap-4 border-b border-[#D8D8D8] px-2 py-4 text-base font-medium text-[#1A1A1A] transition-colors hover:text-[#F58220] lg:min-w-0 lg:px-0 lg:pl-7"
-                            >
-                                <LogOut size={26} strokeWidth={1.8} />
-                                <span>Keluar</span>
-                            </Link>
-                        </div>
-                    </aside>
+                            },
+                        )}
+                    </nav>
+                    <Link
+                        href={logout()}
+                        as="button"
+                        className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary hover:bg-surface-soft lg:mt-4 lg:w-full"
+                    >
+                        <LogOut size={17} aria-hidden="true" />
+                        Keluar
+                    </Link>
+                </aside>
 
-                    <section className="min-w-0 px-5 py-7 md:px-12 lg:px-10 lg:py-8">
-                        {children}
-                    </section>
-                </div>
-            </main>
+                <div className="min-w-0">{children}</div>
+            </div>
         </ShopLayout>
     );
 }

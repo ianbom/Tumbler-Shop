@@ -17,13 +17,16 @@ function createCheckoutVoucherCartItem(User $user): void
     $product = Product::query()->create([
         'name' => $name,
         'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
-        'regular_price' => 100000,
-        'weight' => 500,
         'status' => 'published',
     ]);
     $variant = ProductVariant::query()->create([
         'product_id' => $product->id,
         'sku' => 'CHECKOUT-VOUCHER-'.Str::upper(Str::random(8)),
+        'regular_price' => 100000,
+        'weight' => 500,
+        'length' => 10,
+        'width' => 10,
+        'height' => 20,
         'color_name' => 'Black',
         'size' => 'M',
         'stock' => 10,

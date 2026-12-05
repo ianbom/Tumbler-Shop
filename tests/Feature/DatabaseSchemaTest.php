@@ -1,6 +1,8 @@
 <?php
 
+use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
@@ -10,22 +12,28 @@ it('matches the ecommerce database specification', function () {
         'product_collections',
         'voucher_products',
         'voucher_categories',
-        'product_reviews',
     ] as $table) {
         expect(Schema::hasTable($table))->toBeTrue($table.' table is missing');
     }
 
-    expect(Schema::hasColumns('products', [
-        'brand_name',
-        'product_line',
-        'style_name',
-        'regular_price',
-    ]))->toBeTrue();
+    expect(Schema::hasTable('product_reviews'))->toBeFalse()
+        ->and(Schema::hasColumn('products', 'name'))->toBeTrue();
+
+    foreach (['brand_name', 'product_line', 'style_name', 'regular_price', 'sale_price', 'short_description', 'weight', 'length', 'width', 'height'] as $column) {
+        expect(Schema::hasColumn('products', $column))->toBeFalse($column);
+    }
+
+    foreach (['variant_name', 'package_type'] as $column) {
+        expect(Schema::hasColumn('product_variants', $column))->toBeFalse($column);
+    }
 
     expect(Schema::hasColumns('product_variants', [
-        'variant_name',
-        'package_type',
         'regular_price',
+        'sale_price',
+        'weight',
+        'length',
+        'width',
+        'height',
         'stock',
         'reserved_stock',
     ]))->toBeTrue();
@@ -50,11 +58,11 @@ it('matches the ecommerce database specification', function () {
 });
 
 it('preserves configured payment expiry when defaults are seeded again', function () {
-    \Illuminate\Support\Facades\DB::table('site_settings')->insert([
+    DB::table('site_settings')->insert([
         'key' => 'payment_expiry_duration', 'value' => '30', 'type' => 'integer',
     ]);
-    $this->seed(\Database\Seeders\SiteSettingSeeder::class);
-    expect(\Illuminate\Support\Facades\DB::table('site_settings')->where('key', 'payment_expiry_duration')->value('value'))->toBe('30');
+    $this->seed(SiteSettingSeeder::class);
+    expect(DB::table('site_settings')->where('key', 'payment_expiry_duration')->value('value'))->toBe('30');
 });
 
 it('stores DOKU payment identities without legacy gateway columns', function () {

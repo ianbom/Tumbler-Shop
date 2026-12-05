@@ -8,33 +8,32 @@ use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-it('seeds the AxeGear settings without duplicate identities', function () {
+it('opens the store settings from the existing contact settings URL', function () {
+    $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.settings.contact'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/settings/index')
+            ->where('activeSection', 'store'));
+});
+
+it('seeds Tumbler settings without inventing contact or dispatch details', function () {
     $this->seed(SiteSettingSeeder::class);
 
     $values = SiteSetting::query()->pluck('value', 'key')->all();
-    $expected = [
-        'store_name' => 'AxeGear',
-        'store_email' => 'indonesiaaxegear@gmail.com',
-        'store_phone' => '6285780645938',
-        'store_address' => 'Bavva (Samping Erafone atau seberang Solaria), Jl Ciater Raya, Ciater, Serpong, Tangerang Selatan 15310',
-        'origin_province' => 'Banten',
-        'origin_city' => 'Tangerang Selatan',
-        'origin_district' => 'Serpong',
-        'store_postal_code' => '15310',
-        'store_latitude' => '-6.314540',
-        'store_longitude' => '106.699569',
-        'contact_maps_url' => 'https://maps.app.goo.gl/hJaZggaoj14kGQqq5',
-        'shipping_couriers' => 'jnt,jne',
-    ];
 
-    foreach ($expected as $key => $value) {
-        expect($values[$key])->toBe($value);
-    }
-
-    expect(array_keys($values))->not->toContain('shipper_name', 'shipper_phone', 'whatsapp_number', 'contact_phone', 'origin_address', 'contact_address');
+    expect($values['store_name'])->toBe('Tumbler')
+        ->and($values['shipping_couriers'])->toBe('jnt,jne')
+        ->and(array_keys($values))->not->toContain(
+            'store_email', 'store_phone', 'store_address', 'store_latitude', 'store_longitude',
+            'shipper_name', 'shipper_phone', 'whatsapp_number', 'contact_phone', 'origin_address', 'contact_address',
+        );
 });
 
 it('resolves legacy identities with canonical values taking precedence', function (string $alias, string $canonical) {

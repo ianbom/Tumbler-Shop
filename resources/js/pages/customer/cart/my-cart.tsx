@@ -1,13 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    BadgeCheck,
-    ChevronLeft,
-    Minus,
-    Plus,
-    RotateCcw,
-    ShieldCheck,
-    Trash2,
-} from 'lucide-react';
+import { ChevronLeft, Minus, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -50,7 +42,7 @@ type SuggestedProduct = {
     id: number;
     slug: string;
     title: string;
-    price: number;
+    price: number | null;
     image: string | null;
     available_stock: number;
 };
@@ -69,19 +61,20 @@ const fallbackImages = [
     'https://www.100percent.com/cdn/shop/files/FA25_LS_OS_TEE_REGION__2020142-10002_F-002.jpg?v=1764633155&width=1100',
 ];
 
-const formatPrice = (price: number) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    })
-        .format(price)
-        .replace('Rp', 'Rp ');
+const formatPrice = (price: number | null) =>
+    price === null
+        ? 'Belum tersedia'
+        : new Intl.NumberFormat('id-ID', {
+              style: 'currency',
+              currency: 'IDR',
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+          })
+              .format(price)
+              .replace('Rp', 'Rp ');
 
 const itemMeta = (item: CartItem) =>
-    [item.color, item.size].filter(Boolean).join(' / ') ||
-    'AxeGear Performance';
+    [item.color, item.size].filter(Boolean).join(' / ') || 'Tumbler';
 
 export default function MyCart({
     cartItems,
@@ -175,15 +168,15 @@ export default function MyCart({
 
     return (
         <ShopLayout>
-            <Head title="My Cart - AxeGear" />
+            <Head title="My Cart - Tumbler" />
 
-            <main className="bg-white px-4 py-5 text-[#1A1A1A] md:px-9 md:py-7">
+            <main className="bg-white px-4 py-5 text-ink md:px-9 md:py-7">
                 <div className="mx-auto max-w-[1760px]">
                     <div className="mb-8 flex items-center gap-2 text-sm font-medium">
-                        <Link href="/" className="hover:text-[#F58220]">
+                        <Link href="/" className="hover:text-primary">
                             Home
                         </Link>
-                        <span className="text-[#707070]">/</span>
+                        <span className="text-muted-foreground">/</span>
                         <span className="font-extrabold">My Cart</span>
                     </div>
 
@@ -191,19 +184,19 @@ export default function MyCart({
                         <>
                             <div className="mb-8 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:items-end">
                                 <div>
-                                    <h1 className="text-[36px] leading-none font-black tracking-normal md:text-[46px]">
+                                    <h1 className="shop-page-title text-[36px] leading-none tracking-normal md:text-[46px]">
                                         My Cart
                                     </h1>
-                                    <p className="mt-3 text-base font-medium text-[#2E2E2E]">
+                                    <p className="mt-3 text-base font-medium text-ink">
                                         Review your items before checkout.
                                     </p>
                                     <Link
                                         href={list.url()}
-                                        className="mt-2 inline-flex items-center gap-1 text-sm font-extrabold hover:text-[#F58220]"
+                                        className="mt-2 inline-flex items-center gap-1 text-sm font-extrabold hover:text-primary"
                                     >
                                         <ChevronLeft
                                             size={18}
-                                            className="text-[#F58220]"
+                                            className="text-primary"
                                         />
                                         Continue Shopping
                                     </Link>
@@ -211,7 +204,7 @@ export default function MyCart({
                             </div>
 
                             {(errorMessage || hasStockIssues) && (
-                                <div className="mb-8 border border-[#F7B06A] bg-[#FFF3E8] px-4 py-3 text-sm font-bold text-[#1A1A1A]">
+                                <div className="mb-8 border border-primary bg-surface-soft px-4 py-3 text-sm font-bold text-ink">
                                     {errorMessage ||
                                         'Some items are out of stock or unavailable. Update your cart before checkout.'}
                                 </div>
@@ -219,8 +212,8 @@ export default function MyCart({
 
                             <div className="mb-12 grid gap-9 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:items-start">
                                 <section className="min-w-0">
-                                    <div className="@container min-w-0 border border-[#CFCFCF]">
-                                        <div className="hidden grid-cols-[minmax(0,3fr)_minmax(112px,1fr)_128px_minmax(112px,1fr)_40px] gap-4 border-b border-[#CFCFCF] bg-white px-6 py-4 text-xs font-black tracking-[0.04em] uppercase @min-[720px]:grid">
+                                    <div className="@container min-w-0 border border-input">
+                                        <div className="hidden grid-cols-[minmax(0,3fr)_minmax(112px,1fr)_128px_minmax(112px,1fr)_40px] gap-4 border-b border-input bg-white px-6 py-4 text-xs font-black tracking-[0.04em] uppercase @min-[720px]:grid">
                                             <span>Product</span>
                                             <span className="text-center">
                                                 Price
@@ -269,7 +262,7 @@ export default function MyCart({
                                             return (
                                                 <article
                                                     key={item.id}
-                                                    className="grid min-w-0 gap-4 border-b border-[#D8D8D8] bg-white p-4 last:border-b-0 @min-[720px]:grid-cols-[minmax(0,3fr)_minmax(112px,1fr)_128px_minmax(112px,1fr)_40px] @min-[720px]:items-center @min-[720px]:px-6 @min-[720px]:py-3"
+                                                    className="grid min-w-0 gap-4 border-b border-hairline bg-white p-4 last:border-b-0 @min-[720px]:grid-cols-[minmax(0,3fr)_minmax(112px,1fr)_128px_minmax(112px,1fr)_40px] @min-[720px]:items-center @min-[720px]:px-6 @min-[720px]:py-3"
                                                 >
                                                     <div className="flex min-w-0 flex-col items-start gap-3">
                                                         {productHref ? (
@@ -277,7 +270,7 @@ export default function MyCart({
                                                                 href={
                                                                     productHref
                                                                 }
-                                                                className="flex h-24 w-40 max-w-full shrink-0 items-center justify-center bg-[#F8F8F8] p-2 sm:h-32 sm:w-52"
+                                                                className="flex h-24 w-40 max-w-full shrink-0 items-center justify-center bg-surface-soft p-2 sm:h-32 sm:w-52"
                                                             >
                                                                 <img
                                                                     src={image}
@@ -290,7 +283,7 @@ export default function MyCart({
                                                                 />
                                                             </Link>
                                                         ) : (
-                                                            <div className="h-24 w-40 max-w-full shrink-0 bg-[#F8F8F8] p-2 sm:h-32 sm:w-52">
+                                                            <div className="h-24 w-40 max-w-full shrink-0 bg-surface-soft p-2 sm:h-32 sm:w-52">
                                                                 <img
                                                                     src={image}
                                                                     alt={
@@ -311,9 +304,13 @@ export default function MyCart({
                                                                     title={
                                                                         item.title
                                                                     }
-                                                                    className="block w-full truncate text-base font-black tracking-normal uppercase hover:text-[#F58220]"
+                                                                    className="block w-full truncate text-base font-black tracking-normal uppercase hover:text-primary"
                                                                 >
-                                                                    {item.title.length > 23 ? `${item.title.slice(0, 23)}...` : item.title}
+                                                                    {item.title
+                                                                        .length >
+                                                                    23
+                                                                        ? `${item.title.slice(0, 23)}...`
+                                                                        : item.title}
                                                                 </Link>
                                                             ) : (
                                                                 <h2
@@ -322,19 +319,23 @@ export default function MyCart({
                                                                     }
                                                                     className="w-full truncate text-base font-black tracking-normal uppercase"
                                                                 >
-                                                                    {item.title.length > 23 ? `${item.title.slice(0, 23)}...` : item.title}
+                                                                    {item.title
+                                                                        .length >
+                                                                    23
+                                                                        ? `${item.title.slice(0, 23)}...`
+                                                                        : item.title}
                                                                 </h2>
                                                             )}
-                                                            <p className="mt-2 text-sm font-medium text-[#2E2E2E]">
+                                                            <p className="mt-2 text-sm font-medium text-ink">
                                                                 {itemMeta(item)}
                                                             </p>
-                                                            <p className="mt-1 text-sm font-medium text-[#2E2E2E]">
+                                                            <p className="mt-1 text-sm font-medium text-ink">
                                                                 {item.variant
                                                                     .sku ??
-                                                                    'AxeGear'}
+                                                                    'Tumbler'}
                                                             </p>
                                                             {!item.is_available && (
-                                                                <p className="mt-2 text-xs font-extrabold text-[#C81E1E]">
+                                                                <p className="mt-2 text-xs font-extrabold text-destructive">
                                                                     {stockIssueMessage(
                                                                         item,
                                                                     )}
@@ -344,7 +345,7 @@ export default function MyCart({
                                                     </div>
 
                                                     <div className="flex min-w-0 items-center justify-between gap-2 @min-[720px]:justify-center">
-                                                        <span className="text-xs font-black text-[#707070] uppercase @min-[720px]:hidden">
+                                                        <span className="text-xs font-black text-muted-foreground uppercase @min-[720px]:hidden">
                                                             Price
                                                         </span>
                                                         <span className="min-w-0 text-right font-black [overflow-wrap:anywhere] tabular-nums @min-[720px]:text-center">
@@ -355,7 +356,7 @@ export default function MyCart({
                                                     </div>
 
                                                     <div className="flex items-center justify-between gap-2 @min-[720px]:justify-center">
-                                                        <span className="text-xs font-black text-[#707070] uppercase @min-[720px]:hidden">
+                                                        <span className="text-xs font-black text-muted-foreground uppercase @min-[720px]:hidden">
                                                             Quantity
                                                         </span>
                                                         <QuantityControl
@@ -386,7 +387,7 @@ export default function MyCart({
                                                     </div>
 
                                                     <div className="flex min-w-0 items-center justify-between gap-2 @min-[720px]:justify-center">
-                                                        <span className="text-xs font-black text-[#707070] uppercase @min-[720px]:hidden">
+                                                        <span className="text-xs font-black text-muted-foreground uppercase @min-[720px]:hidden">
                                                             Subtotal
                                                         </span>
                                                         <span className="min-w-0 text-right font-black [overflow-wrap:anywhere] tabular-nums @min-[720px]:text-center">
@@ -402,7 +403,7 @@ export default function MyCart({
                                                             removeItem(item)
                                                         }
                                                         disabled={itemDisabled}
-                                                        className="flex h-10 w-10 items-center justify-center justify-self-end text-[#1A1A1A] transition-colors hover:text-[#F58220] disabled:opacity-40"
+                                                        className="flex h-10 w-10 items-center justify-center justify-self-end text-ink transition-colors hover:text-primary disabled:opacity-40"
                                                         aria-label="Remove item"
                                                     >
                                                         <Trash2
@@ -452,12 +453,12 @@ function QuantityControl({
     onIncrease: () => void;
 }) {
     return (
-        <div className="inline-grid h-10 grid-cols-3 border border-[#CFCFCF] bg-white text-sm font-black">
+        <div className="inline-grid h-10 grid-cols-3 border border-input bg-white text-sm font-black">
             <button
                 type="button"
                 onClick={onDecrease}
                 disabled={disabled || quantity <= 1}
-                className="flex w-10 items-center justify-center transition-colors hover:bg-[#F8F8F8] disabled:opacity-35"
+                className="flex w-10 items-center justify-center transition-colors hover:bg-surface-soft disabled:opacity-35"
                 aria-label="Decrease quantity"
             >
                 <Minus size={16} strokeWidth={2} />
@@ -469,7 +470,7 @@ function QuantityControl({
                 type="button"
                 onClick={onIncrease}
                 disabled={disabled || !canIncrease}
-                className="flex w-10 items-center justify-center text-[#F58220] transition-colors hover:bg-[#FFF3E8] disabled:opacity-35"
+                className="flex w-10 items-center justify-center text-primary transition-colors hover:bg-surface-soft disabled:opacity-35"
                 aria-label="Increase quantity"
             >
                 <Plus size={17} strokeWidth={2.4} />
@@ -488,7 +489,7 @@ function OrderSummary({
     onCheckout: () => void;
 }) {
     return (
-        <aside className="min-w-0 border border-[#CFCFCF] bg-white p-6 lg:p-7">
+        <aside className="min-w-0 rounded-lg border border-hairline bg-surface-soft p-6 lg:p-7">
             <h2 className="mb-5 text-2xl font-black tracking-normal uppercase">
                 Order Summary
             </h2>
@@ -498,28 +499,26 @@ function OrderSummary({
                     value={formatPrice(summary.subtotal)}
                 />
             </div>
-            <div className="my-6 border-t border-[#CFCFCF]" />
+            <div className="my-6 border-t border-input" />
             <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <span className="text-2xl font-black uppercase">Total</span>
-                <span className="max-w-full text-2xl leading-none font-black break-words text-[#F58220] tabular-nums sm:text-[30px]">
+                <span className="max-w-full text-2xl leading-none font-black break-words text-primary tabular-nums sm:text-[30px]">
                     {formatPrice(summary.total)}
                 </span>
             </div>
-            <p className="mb-7 text-sm font-medium text-[#2E2E2E]">
+            <p className="mb-7 text-sm font-medium text-ink">
                 Taxes and shipping calculated at checkout.
             </p>
             <button
                 type="button"
                 onClick={onCheckout}
                 disabled={hasStockIssues}
-                className="h-12 w-full bg-[#F58220] text-sm font-black tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#E67312] disabled:bg-[#CFCFCF] disabled:text-[#707070]"
+                className="h-12 w-full bg-primary text-sm font-black tracking-[0.06em] text-white uppercase transition-colors hover:bg-primary-hover disabled:bg-surface-soft disabled:text-muted-foreground"
             >
                 Proceed to Checkout
             </button>
             <div className="mt-8 grid grid-cols-3 gap-3 text-center text-xs font-medium">
                 <TrustItem icon={ShieldCheck} label="Secure Checkout" />
-                <TrustItem icon={RotateCcw} label="30-Day Returns" />
-                <TrustItem icon={BadgeCheck} label="1-Year Warranty" />
             </div>
         </aside>
     );
@@ -538,7 +537,7 @@ function SummaryRow({
 }) {
     return (
         <div
-            className={`flex items-start justify-between gap-4 ${accent ? 'font-black text-[#F58220]' : ''}`}
+            className={`flex items-start justify-between gap-4 ${accent ? 'font-black text-primary' : ''}`}
         >
             <span className="flex min-w-0 items-center gap-2">
                 {label}
@@ -575,9 +574,9 @@ function SuggestedProducts({ products }: { products: SuggestedProduct[] }) {
                     <Link
                         key={product.id}
                         href={detail.url({ query: { product: product.slug } })}
-                        className="flex min-w-0 flex-col gap-3 border border-[#E5E5E5] bg-white p-4 transition-colors hover:border-[#1A1A1A]"
+                        className="flex min-w-0 flex-col gap-3 border border-hairline bg-white p-4 transition-colors hover:border-primary"
                     >
-                        <div className="flex h-48 w-full items-center justify-center bg-[#F8F8F8] p-2 sm:h-56">
+                        <div className="flex h-48 w-full items-center justify-center bg-surface-soft p-2 sm:h-56">
                             <img
                                 src={
                                     product.image ??
@@ -598,13 +597,13 @@ function SuggestedProducts({ products }: { products: SuggestedProduct[] }) {
                             >
                                 {product.title}
                             </h3>
-                            <p className="mt-1 text-sm font-medium text-[#2E2E2E]">
-                                AxeGear Performance
+                            <p className="mt-1 text-sm font-medium text-ink">
+                                Tumbler
                             </p>
                             <p className="mt-1 text-sm font-black">
                                 {formatPrice(product.price)}
                             </p>
-                            <span className="mt-auto flex h-8 items-center justify-center border border-[#F58220] text-xs font-black tracking-[0.05em] text-[#F58220] uppercase hover:bg-[#F58220] hover:text-white">
+                            <span className="mt-auto flex h-8 items-center justify-center border border-primary text-xs font-black tracking-[0.05em] text-primary uppercase hover:bg-primary hover:text-white">
                                 View Product
                             </span>
                         </div>
@@ -617,17 +616,16 @@ function SuggestedProducts({ products }: { products: SuggestedProduct[] }) {
 
 function EmptyCart() {
     return (
-        <section className="flex min-h-[520px] flex-col items-center justify-center border border-[#CFCFCF] bg-white px-6 py-20 text-center">
-            <h1 className="text-[40px] leading-none font-black uppercase md:text-[56px]">
+        <section className="flex min-h-[520px] flex-col items-center justify-center border border-input bg-white px-6 py-20 text-center">
+            <h1 className="shop-page-title text-[40px] leading-none uppercase md:text-[56px]">
                 Your cart is empty
             </h1>
-            <p className="mt-4 max-w-md text-base font-medium text-[#707070]">
-                Add performance eyewear, goggles, and race-day essentials before
-                checkout.
+            <p className="mt-4 max-w-md text-base font-medium text-muted-foreground">
+                Pilih model dan varian tumbler dari katalog.
             </p>
             <Link
                 href={list.url()}
-                className="mt-8 inline-flex h-12 items-center justify-center bg-[#F58220] px-8 text-sm font-black tracking-[0.06em] text-white uppercase hover:bg-[#E67312]"
+                className="mt-8 inline-flex h-12 items-center justify-center bg-primary px-8 text-sm font-black tracking-[0.06em] text-white uppercase hover:bg-primary-hover"
             >
                 Continue Shopping
             </Link>

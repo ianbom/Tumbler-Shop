@@ -73,6 +73,7 @@ it('does not show archived products on the customer wishlist page', function () 
             ->component('customer/wishlist/my-wishlist')
             ->has('wishlistItems', 1)
             ->where('wishlistItems.0.title', 'Published Product')
+            ->where('wishlistItems.0.price', 100000)
             ->where('summary.item_count', 1));
 });
 
@@ -83,13 +84,15 @@ function createWishlistProduct(array $overrides = []): Product
 {
     $name = (string) ($overrides['name'] ?? 'Product '.Str::random(8));
 
-    return Product::query()->create([
+    $product = Product::query()->create([
         ...[
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
-            'regular_price' => 100000,
             'status' => 'published',
         ],
         ...$overrides,
     ]);
+    $product->variants()->create(['sku' => 'WISHLIST-'.$product->id, 'regular_price' => 100000]);
+
+    return $product;
 }

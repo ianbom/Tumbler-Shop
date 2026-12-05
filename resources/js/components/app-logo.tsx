@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 export default function AppLogo({ className }: { className?: string }) {
     return (
         <img
-            src="/logo-shay/axegear-logo.webp"
-            alt="Shayda"
+            src="/img/tumbler/mark.png"
+            alt="Tumbler"
             className={cn(
-                'h-8 w-auto object-contain brightness-0 invert',
+                'h-8 w-auto object-contain',
                 className,
             )}
         />

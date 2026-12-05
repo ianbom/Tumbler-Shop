@@ -6,112 +6,57 @@ import { home } from '@/routes';
 type AuthLayoutProps = {
     title?: string;
     description?: string;
-    breadcrumbs?: Array<{ label: string; href?: string }>;
-    heroImage?: { src: string; alt: string };
-    heroOverlay?: ReactNode;
-    contentClassName?: string;
     children: ReactNode;
 };
 
 export default function AuthLayout({
     title,
     description,
-    breadcrumbs,
-    heroImage,
-    heroOverlay,
-    contentClassName,
     children,
 }: AuthLayoutProps) {
-    const resolvedHeroImage =
-        heroImage ?? {
-            src: '/img/login-image.webp',
-            alt: 'AxeGear athlete wearing mirrored performance eyewear',
-        };
-
     return (
-        <div className="min-h-svh bg-white text-[#1A1A1A]">
-            <div className="grid min-h-svh bg-white lg:grid-cols-[minmax(0,1.16fr)_minmax(420px,0.84fr)]">
-                <div className="relative order-2 hidden min-h-[320px] overflow-hidden bg-[#1A1A1A] lg:order-1 lg:block lg:min-h-full">
-                    <img
-                        src={resolvedHeroImage.src}
-                        alt={resolvedHeroImage.alt}
-                        className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/38 via-black/16 to-transparent" />
-                </div>
+        <main className="shop-surface grid min-h-svh lg:grid-cols-2">
+            <div className="flex min-w-0 items-center justify-center px-5 py-8 sm:px-10 sm:py-12">
+                <div className="w-full max-w-[460px]">
+                    <Link
+                        href={home.url()}
+                        className="mb-8 inline-flex min-h-11 items-center gap-3 rounded-md text-ink"
+                        aria-label="Beranda Tumbler"
+                    >
+                        <AppLogo className="size-9" />
+                        <span className="shop-page-title text-2xl">
+                            Tumbler
+                        </span>
+                    </Link>
 
-                <div className="order-1 flex min-h-svh flex-col bg-white lg:order-2 lg:min-h-full">
-
-
-                    <div className="flex flex-1 items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-10 xl:px-12">
-                        <div
-                            className={[
-                                'w-full max-w-[460px]',
-                                contentClassName ?? '',
-                            ].join(' ')}
-                        >
-                            {breadcrumbs && breadcrumbs.length > 0 && (
-                                <nav
-                                    aria-label="Breadcrumb"
-                                    className="mb-6 flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.16em] uppercase text-[#707070]"
-                                >
-                                    {breadcrumbs.map((crumb, index) => (
-                                        <div
-                                            key={`${crumb.label}-${index}`}
-                                            className="flex items-center gap-2"
-                                        >
-                                            {crumb.href ? (
-                                                <Link
-                                                    href={crumb.href}
-                                                    className="transition-colors hover:text-[#F58220]"
-                                                >
-                                                    {crumb.label}
-                                                </Link>
-                                            ) : (
-                                                <span
-                                                    className={
-                                                        index ===
-                                                        breadcrumbs.length - 1
-                                                            ? 'text-[#1A1A1A]'
-                                                            : undefined
-                                                    }
-                                                >
-                                                    {crumb.label}
-                                                </span>
-                                            )}
-
-                                            {index <
-                                                breadcrumbs.length - 1 && (
-                                                <span aria-hidden="true">/</span>
-                                            )}
-                                        </div>
-                                    ))}
-                                </nav>
+                    {(title || description) && (
+                        <header className="mb-7 space-y-2">
+                            {title && (
+                                <h1 className="shop-page-title text-4xl leading-tight text-ink sm:text-5xl">
+                                    {title}
+                                </h1>
                             )}
-
-                            {(title || description) && (
-                                <div className="mb-7 space-y-3">
-                                    {title && (
-                                        <h1 className="text-[38px] leading-[0.94] font-black tracking-normal text-[#1A1A1A] uppercase sm:text-[44px]">
-                                            {title}
-                                        </h1>
-                                    )}
-                                    {description && (
-                                        <p className="max-w-[34ch] text-sm leading-6 font-medium text-[#707070] sm:text-[15px]">
-                                            {description}
-                                        </p>
-                                    )}
-                                </div>
+                            {description && (
+                                <p className="text-sm leading-6 text-muted-foreground">
+                                    {description}
+                                </p>
                             )}
+                        </header>
+                    )}
 
-                            {children}
-                        </div>
-                    </div>
+                    {children}
                 </div>
             </div>
-        </div>
+
+            <div className="relative hidden bg-surface-soft lg:block">
+                <div className="absolute inset-0 grid place-items-center p-8 xl:p-12">
+                    <img
+                        src="/img/tumbler/hero.webp"
+                        alt=""
+                        className="max-h-full w-full object-contain"
+                    />
+                </div>
+            </div>
+        </main>
     );
 }
-
-
-

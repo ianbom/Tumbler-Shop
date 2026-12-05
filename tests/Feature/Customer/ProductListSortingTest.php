@@ -12,13 +12,19 @@ it('sorts the catalog with stable ties and discounted prices', function (array $
         ['name' => 'Alpha', 'regular_price' => 100000, 'created_at' => '2025-01-01'],
         ['name' => 'Charlie', 'regular_price' => 200000, 'created_at' => '2026-01-01'],
         ['name' => 'Alpha', 'regular_price' => 100000, 'created_at' => '2025-01-01'],
-    ])->map(fn (array $attributes, int $index) => Product::query()->forceCreate([
-        ...$attributes,
-        'slug' => "sorting-product-{$index}",
-        'status' => 'published',
-        'is_featured' => $index === 0,
-        'is_new_arrival' => $index === 0,
-    ]));
+    ])->map(function (array $attributes, int $index) {
+        $prices = array_intersect_key($attributes, array_flip(['regular_price', 'sale_price']));
+        $product = Product::query()->forceCreate([
+            ...array_diff_key($attributes, $prices),
+            'slug' => "sorting-product-{$index}",
+            'status' => 'published',
+            'is_featured' => $index === 0,
+            'is_new_arrival' => $index === 0,
+        ]);
+        $product->variants()->create(['sku' => "SORTING-{$index}", ...$prices]);
+
+        return $product;
+    });
 
     $this->get(route('list', $query))
         ->assertOk()
@@ -48,17 +54,16 @@ it('falls back to newest first for invalid sorting parameters', function () {
 
 it('sorts filtered products before pagination and preserves query parameters', function () {
     foreach (range(1, 10) as $index) {
-        Product::query()->create([
+        $product = Product::query()->create([
             'name' => sprintf('Matching %02d', $index),
             'slug' => "matching-{$index}",
-            'regular_price' => $index * 10000,
             'status' => 'published',
         ]);
+        $product->variants()->create(['sku' => "MATCHING-{$index}", 'regular_price' => $index * 10000]);
     }
     Product::query()->create([
         'name' => 'Excluded',
         'slug' => 'excluded',
-        'regular_price' => 999999,
         'status' => 'published',
     ]);
 
@@ -81,13 +86,13 @@ it('filters inclusive effective prices and counts availability across the filter
         $product = Product::query()->create([
             'name' => "Gear {$index}",
             'slug' => "gear-{$index}",
-            'regular_price' => 300000,
-            'sale_price' => $index < 14 ? 100000 : null,
             'status' => 'published',
         ]);
 
         $product->variants()->create([
             'sku' => "GEAR-{$index}",
+            'regular_price' => 300000,
+            'sale_price' => $index < 14 ? 100000 : null,
             'stock' => 3,
             'reserved_stock' => $index === 1 ? 3 : 0,
             'is_active' => $index !== 2,
@@ -96,15 +101,15 @@ it('filters inclusive effective prices and counts availability across the filter
 
     $range = ['min_price' => 100000, 'max_price' => 100000];
 
-    $this->get(route('list', [...$range, 'availability' => 'promo', 'page' => 2]))
+    $this->get(route('list', [...$range, 'availability' => 'promo', 'per_page' => 11, 'page' => 2]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('filters.min_price', 100000)
             ->where('filters.max_price', 100000)
-            ->where('availabilityCounts.all', 13)
+            ->where('availabilityCounts.all', 12)
             ->where('availabilityCounts.in_stock', 11)
-            ->where('availabilityCounts.promo', 13)
-            ->where('products.total', 13)
+            ->where('availabilityCounts.promo', 12)
+            ->where('products.total', 12)
             ->where('products.current_page', 2)
             ->has('products.data', 1)
             ->where('products.prev_page_url', fn ($url) => str_contains($url, 'min_price=100000') && str_contains($url, 'availability=promo')));
@@ -122,3 +127,35 @@ it('rejects malformed or inverted price bounds', function (array $query, string 
     'fractional' => [['max_price' => '3.5'], 'max_price'],
     'inverted' => [['min_price' => 100, 'max_price' => 99], 'max_price'],
 ]);
+
+it('uses the cheapest active SKU and requires combined filters to match one SKU', function () {
+    $product = Product::create(['name' => 'Tumbler', 'slug' => 'mixed-skus', 'status' => 'published']);
+    $product->variants()->createMany([
+        ['sku' => 'PINK-500', 'color_hex' => '#ffaaaa', 'size' => '500 mL', 'regular_price' => 100000, 'sale_price' => 100000],
+        ['sku' => 'PINK-750', 'color_hex' => '#ffaaaa', 'size' => '750 mL', 'regular_price' => 150000, 'sale_price' => 120000],
+        ['sku' => 'RED-750', 'color_hex' => '#ff0000', 'size' => '750 mL', 'regular_price' => 170000, 'sale_price' => 90000],
+        ['sku' => 'INACTIVE', 'color_hex' => '#ffaaaa', 'size' => '750 mL', 'regular_price' => 0, 'is_active' => false],
+    ]);
+    Product::create(['name' => 'Tumbler tanpa harga', 'slug' => 'unpriced', 'status' => 'published'])
+        ->variants()->create(['sku' => 'UNPRICED']);
+
+    $this->get(route('list', ['sort' => 'price']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('products.data.0.price', 170000)
+            ->where('products.data.0.sale_price', 90000)
+            ->where('products.data.1.price', null));
+
+    $filters = ['color' => '#ffaaaa', 'size' => '750 mL', 'availability' => 'promo'];
+    $this->get(route('list', [...$filters, 'max_price' => 119999]))
+        ->assertInertia(fn (Assert $page) => $page->has('products.data', 0));
+    $this->get(route('list', [...$filters, 'max_price' => 120000]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('products.data', 1)
+            ->where('products.data.0.price', 150000)
+            ->where('products.data.0.sale_price', 120000));
+    $this->get(route('list', ['color' => '#ffaaaa', 'size' => '500 mL']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('products.data.0.price', 100000)
+            ->where('products.data.0.sale_price', null)
+            ->where('products.data.0.badge', null));
+});

@@ -50,7 +50,7 @@ function renderCell(value: string | number | boolean | null) {
     }
 
     if (value === null || value === undefined || value === '') {
-        return <span className="text-stone-300">—</span>;
+        return <span className="text-muted-foreground">—</span>;
     }
 
     if (typeof value === 'number') {
@@ -132,20 +132,19 @@ export default function ResourceIndex({
 
             <div className="flex flex-col gap-6 px-4 py-6 lg:px-6">
                 {/* ── Hero header ── */}
-                <div className="anim-fadeinup relative overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-700 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.18)] lg:p-8">
-                    {/* decorative orbs */}
-                    <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
-                    <div className="pointer-events-none absolute -bottom-8 left-1/3 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl" />
+                <div className="anim-fadeinup relative overflow-hidden rounded-2xl border border-hairline bg-surface-soft p-6 lg:p-8">
+
+
 
                     <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
                         <div>
-                            <p className="text-xs font-semibold tracking-widest text-stone-400 uppercase">
+                            <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
                                 {definition.group}
                             </p>
-                            <h1 className="mt-2 text-3xl font-bold text-white lg:text-4xl">
+                            <h1 className="mt-2 text-3xl text-ink lg:text-4xl">
                                 {definition.title}
                             </h1>
-                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-300">
+                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
                                 {definition.description}
                             </p>
                         </div>
@@ -228,19 +227,19 @@ export default function ResourceIndex({
                         <form onSubmit={submit} className="flex max-w-lg gap-3">
                             <div className="relative flex-1">
                                 <Search
-                                    className="absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
+                                    className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
                                     size={16}
                                 />
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder={`Search ${definition.title.toLowerCase()}…`}
-                                    className="h-10 w-full rounded-xl border border-stone-200 bg-white pr-3 pl-10 text-sm text-stone-900 transition-all duration-200 outline-none placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200"
+                                    className="h-10 w-full rounded-xl border border-stone-200 bg-white pr-3 pl-10 text-sm text-stone-900 transition-all duration-200 outline-none placeholder:text-muted-foreground focus:border-stone-400 focus:ring-2 focus:ring-stone-200"
                                 />
                             </div>
                             <button
                                 type="submit"
-                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-white transition-all duration-200 hover:bg-stone-700"
+                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-all duration-200 hover:bg-primary-hover"
                             >
                                 Search
                             </button>
@@ -295,13 +294,13 @@ export default function ResourceIndex({
                                             className="px-5 py-16 text-center"
                                         >
                                             <div className="flex flex-col items-center gap-3">
-                                                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-100 text-stone-400">
+                                                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-100 text-muted-foreground">
                                                     <DatabaseZap size={24} />
                                                 </div>
                                                 <p className="font-semibold text-stone-500">
                                                     No records found
                                                 </p>
-                                                <p className="text-xs text-stone-400">
+                                                <p className="text-xs text-muted-foreground">
                                                     {search
                                                         ? 'Try a different search term.'
                                                         : 'Create the first one to get started.'}
@@ -315,7 +314,7 @@ export default function ResourceIndex({
                                             key={String(row.id ?? idx)}
                                             className="group transition-colors duration-150 hover:bg-stone-50/80"
                                         >
-                                            <td className="px-5 py-4 text-xs font-medium text-stone-400">
+                                            <td className="px-5 py-4 text-xs font-medium text-muted-foreground">
                                                 {idx + 1}
                                             </td>
                                             {definition.columns.map((col) => (
@@ -330,13 +329,13 @@ export default function ResourceIndex({
                                                 {row.id ? (
                                                     <Link
                                                         href={`/admin/${definition.key}/${row.id}`}
-                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:border-stone-900 hover:bg-stone-900 hover:text-white"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:border-stone-900 hover:bg-primary hover:text-white"
                                                     >
                                                         View
                                                         <ArrowRight size={13} />
                                                     </Link>
                                                 ) : (
-                                                    <span className="text-stone-300">
+                                                    <span className="text-muted-foreground">
                                                         —
                                                     </span>
                                                 )}

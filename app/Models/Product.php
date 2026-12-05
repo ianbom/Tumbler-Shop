@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -15,17 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'name',
     'slug',
     'sku',
-    'brand_name',
-    'product_line',
-    'style_name',
-    'regular_price',
-    'sale_price',
-    'short_description',
     'description',
-    'weight',
-    'length',
-    'width',
-    'height',
     'status',
     'is_featured',
     'is_new_arrival',
@@ -70,9 +62,24 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
-    public function reviews(): HasMany
+    public function scopeWithCatalogPrices(Builder $query, ?Closure $filter = null): Builder
     {
-        return $this->hasMany(ProductReview::class);
+        $variant = ProductVariant::query()
+            ->catalogPriced()
+            ->whereColumn('product_variants.product_id', 'products.id')
+            ->orderByRaw(ProductVariant::EFFECTIVE_PRICE_SQL)
+            ->orderBy('product_variants.id')
+            ->limit(1);
+
+        if ($filter !== null) {
+            $filter($variant);
+        }
+
+        return $query->addSelect([
+            'catalog_price' => (clone $variant)->selectRaw(ProductVariant::EFFECTIVE_PRICE_SQL),
+            'catalog_regular_price' => (clone $variant)->select('regular_price'),
+            'catalog_sale_price' => (clone $variant)->selectRaw(ProductVariant::SALE_PRICE_SQL),
+        ]);
     }
 
     public function wishlists(): HasMany
@@ -83,15 +90,11 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'height' => 'integer',
             'is_best_seller' => 'boolean',
             'is_featured' => 'boolean',
             'is_new_arrival' => 'boolean',
-            'length' => 'integer',
-            'regular_price' => 'decimal:2',
-            'sale_price' => 'decimal:2',
-            'weight' => 'integer',
-            'width' => 'integer',
+            'catalog_regular_price' => 'float',
+            'catalog_sale_price' => 'float',
         ];
     }
 }

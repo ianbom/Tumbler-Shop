@@ -185,7 +185,7 @@ it('shows inactive QRIS configuration errors without losing the cart or reservin
 
 it('uses one rounded IDR total in checkout and DOKU', function () {
     [$customer, $address, $products] = createCheckoutShippingCart([1]);
-    $products[0]->update(['regular_price' => 100001]);
+    $products[0]->variants()->sole()->update(['regular_price' => 100001]);
     Cart::query()->sole()->items()->update(['price_snapshot' => 100001]);
     Voucher::query()->create(['code' => 'ROUND10', 'name' => 'Round test', 'discount_type' => 'percentage', 'discount_value' => 10, 'is_active' => true]);
     $this->actingAs($customer)->postJson(route('checkout.voucher.apply'), ['voucher_code' => 'ROUND10'])->assertOk()->assertJsonPath('summary.total', 90001);
@@ -329,15 +329,10 @@ function createCheckoutShippingCart(array $quantities = [4], bool $withDimension
         $product = Product::query()->create([
             'name' => 'Shipping product '.$index,
             'slug' => 'shipping-'.Str::uuid(),
-            'regular_price' => 100000,
-            'weight' => 9999,
-            'length' => 99,
-            'width' => 99,
-            'height' => 99,
             'status' => 'published',
         ]);
         $variant = $product->variants()->create([
-            'sku' => 'SHIP-'.Str::uuid(), 'stock' => 10, 'reserved_stock' => 0, 'is_active' => true,
+            'sku' => 'SHIP-'.Str::uuid(), 'regular_price' => 100000, 'stock' => 10, 'reserved_stock' => 0, 'is_active' => true,
             'weight' => 100 + $index * 150,
             'length' => $withDimensions ? 10 : null,
             'width' => $withDimensions ? 5 : null,
@@ -436,7 +431,6 @@ it('quotes and books matching unit weights and dimensions from the order snapsho
 
     foreach ($products as $index => $product) {
         expect($order->items()->where('product_id', $product->id)->firstOrFail()->weight)->toBe((100 + $index * 150) * $quantities[$index]);
-        $product->update(['weight' => 8888, 'length' => 88, 'width' => 88, 'height' => 88]);
         $product->variants()->update(['weight' => 7777, 'length' => 77, 'width' => 77, 'height' => 77]);
     }
 
@@ -500,7 +494,7 @@ it('rejects a selected rate when variant shipping attributes change', function (
     'height' => [['height' => 9]],
 ]);
 
-it('rejects invalid variant dimensions before requesting rates without falling back to product dimensions', function (string $field, ?int $value) {
+it('rejects invalid variant dimensions before requesting rates', function (string $field, ?int $value) {
     [$customer, $address, $products] = createCheckoutShippingCart();
     $variant = $products[0]->variants()->sole();
     $variant->update([$field => $value]);
@@ -528,11 +522,11 @@ it('rejects invalid variant dimensions after selecting a rate without creating a
     Http::assertSentCount(1);
 })->with(['weight', 'length', 'width', 'height'])->with([null, 0, -1]);
 
-it('does not invalidate a shipping quote when only product dimensions change', function () {
+it('does not invalidate a shipping quote when the product description changes', function () {
     [$customer, $address, $products] = createCheckoutShippingCart();
     $rate = $this->actingAs($customer)->postJson(route('checkout.shipping-rates'), ['customer_address_id' => $address->id])->assertOk()->json('rates.0');
     $this->postJson(route('checkout.shipping-rate'), ['shipping_rate_id' => $rate['id']])->assertOk();
-    $products[0]->update(['weight' => 1, 'length' => 1, 'width' => 1, 'height' => 1]);
+    $products[0]->update(['description' => 'Deskripsi diperbarui']);
 
     $this->postJson(route('checkout.place-order'), [
         'customer_address_id' => $address->id, 'shipping_rate_id' => $rate['id'],
@@ -546,12 +540,12 @@ it('does not invalidate a shipping quote when only product dimensions change', f
 it('uses distinct sizes for two variants of the same product', function () {
     [$customer, $address, $products] = createCheckoutShippingCart([4]);
     $variant = $products[0]->variants()->create([
-        'sku' => 'SECOND-VARIANT', 'stock' => 10, 'is_active' => true,
+        'sku' => 'SECOND-VARIANT', 'regular_price' => 165000, 'sale_price' => 150000, 'stock' => 10, 'is_active' => true,
         'weight' => 350, 'length' => 20, 'width' => 15, 'height' => 12,
     ]);
     Cart::query()->sole()->items()->create([
         'product_id' => $products[0]->id, 'product_variant_id' => $variant->id,
-        'quantity' => 2, 'price_snapshot' => 100000,
+        'quantity' => 2, 'price_snapshot' => 150000,
     ]);
     expect(collect(app(CheckoutService::class)->pageData($customer)['cartItems'])->sum('weight'))->toBe(1100);
     $rate = $this->actingAs($customer)->postJson(route('checkout.shipping-rates'), ['customer_address_id' => $address->id])->assertOk()->json('rates.0');
@@ -563,6 +557,7 @@ it('uses distinct sizes for two variants of the same product', function () {
 
     $item = Order::query()->sole()->items()->where('product_variant_id', $variant->id)->sole();
     expect($item->weight)->toBe(700)->and($item->length)->toBe(20)->and($item->width)->toBe(15)->and($item->height)->toBe(12);
+    expect((float) $item->price)->toBe(150000.0);
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/rates/couriers')
         && collect($request['items'])->firstWhere('description', 'SECOND-VARIANT')['weight'] === 350);
 

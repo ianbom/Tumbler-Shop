@@ -26,8 +26,8 @@ export default function AuthCardLayout({
                     className="flex items-center gap-2 self-center font-medium"
                 >
                     <img
-                        src="/logo-shay/shayda-logo-text-hitam.png"
-                        alt="Shayda"
+                        src="/img/tumbler/mark.png"
+                        alt="Tumbler"
                         className="h-9 w-auto object-contain brightness-0 invert"
                     />
                 </Link>

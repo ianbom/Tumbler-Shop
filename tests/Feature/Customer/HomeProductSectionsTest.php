@@ -104,13 +104,13 @@ function createHomeProduct(array $overrides = []): Product
 {
     $name = (string) ($overrides['name'] ?? 'Home Product '.Str::random(8));
     $timestamps = array_intersect_key($overrides, array_flip(['created_at', 'updated_at']));
-    $attributes = array_diff_key($overrides, $timestamps);
+    $prices = array_intersect_key($overrides, array_flip(['regular_price', 'sale_price']));
+    $attributes = array_diff_key($overrides, $timestamps, $prices);
 
     $product = Product::query()->create([
         ...[
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
-            'regular_price' => 100000,
             'status' => 'published',
         ],
         ...$attributes,
@@ -122,6 +122,8 @@ function createHomeProduct(array $overrides = []): Product
             'updated_at' => $timestamps['updated_at'] ?? $timestamps['created_at'],
         ])->save();
     }
+
+    $product->variants()->create(['sku' => 'HOME-'.$product->id, 'regular_price' => 100000, ...$prices]);
 
     return $product;
 }

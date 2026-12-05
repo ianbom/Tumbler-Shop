@@ -10,7 +10,7 @@ type WishlistItem = {
     slug: string;
     title: string;
     category: string | null;
-    price: number;
+    price: number | null;
     sale_price: number | null;
     image: string | null;
     badge: string | null;
@@ -39,15 +39,17 @@ const fallbackImages = [
     '/img/ike-ellyana-2F70bGqQVa4-unsplash.webp',
 ];
 
-const formatPrice = (value: number) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0,
-    })
-        .format(value)
-        .replace('IDR', 'Rp')
-        .trim();
+const formatPrice = (value: number | null) =>
+    value === null
+        ? 'Belum tersedia'
+        : new Intl.NumberFormat('id-ID', {
+              style: 'currency',
+              currency: 'IDR',
+              maximumFractionDigits: 0,
+          })
+              .format(value)
+              .replace('IDR', 'Rp')
+              .trim();
 
 export default function MyWishlist({ wishlistItems, summary }: Props) {
     const visibleWishlistItems = wishlistItems.filter(
@@ -93,7 +95,7 @@ export default function MyWishlist({ wishlistItems, summary }: Props) {
                         ))}
                     </div>
                 ) : (
-                    <div className="flex min-h-[360px] flex-col items-center justify-center border border-hairline-strong bg-white px-6 text-center">
+                    <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-hairline bg-surface-soft px-6 text-center">
                         <p className="text-sm font-semibold text-ink uppercase">
                             Wishlist masih kosong
                         </p>
@@ -103,7 +105,7 @@ export default function MyWishlist({ wishlistItems, summary }: Props) {
                         </p>
                         <Link
                             href={list.url()}
-                            className="mt-5 inline-flex h-10 items-center justify-center bg-primary px-5 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition hover:bg-[#E67312]"
+                            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition hover:bg-primary-hover"
                         >
                             Lihat Produk
                         </Link>
@@ -130,7 +132,10 @@ function WishlistTile({ item, index }: { item: WishlistItem; index: number }) {
         <Link href={productHref} className="group flex h-full flex-col">
             <div className="relative aspect-square overflow-hidden border border-hairline bg-white p-5 sm:p-6">
                 <img
-                    src={item.image ?? fallbackImages[index % fallbackImages.length]}
+                    src={
+                        item.image ??
+                        fallbackImages[index % fallbackImages.length]
+                    }
                     alt={item.title}
                     loading="lazy"
                     decoding="async"
@@ -138,7 +143,7 @@ function WishlistTile({ item, index }: { item: WishlistItem; index: number }) {
                 />
 
                 {item.badge && (
-                    <div className="absolute top-0 left-0 z-10 flex min-h-24 w-9 items-center justify-center bg-primary px-1 py-2 text-[10px] font-semibold tracking-[0.08em] text-white uppercase [writing-mode:vertical-rl] [text-orientation:mixed] [transform:rotate(180deg)] sm:w-10 sm:text-[11px]">
+                    <div className="absolute top-0 left-0 z-10 flex min-h-24 w-9 [transform:rotate(180deg)] items-center justify-center bg-primary px-1 py-2 text-[10px] font-semibold tracking-[0.08em] text-white uppercase [text-orientation:mixed] [writing-mode:vertical-rl] sm:w-10 sm:text-[11px]">
                         {item.badge}
                     </div>
                 )}
@@ -175,11 +180,13 @@ function WishlistTile({ item, index }: { item: WishlistItem; index: number }) {
 
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-body">
                 <span>{formatPrice(item.sale_price ?? item.price)}</span>
-                {item.sale_price !== null && (
-                    <span className="text-muted-foreground line-through">
-                        {formatPrice(item.price)}
-                    </span>
-                )}
+                {item.sale_price !== null &&
+                    item.price !== null &&
+                    item.sale_price < item.price && (
+                        <span className="text-muted-foreground line-through">
+                            {formatPrice(item.price)}
+                        </span>
+                    )}
             </div>
         </Link>
     );

@@ -6,7 +6,7 @@ Inventaris perilaku dari kode storefront AxeGear yang menjadi dasar Tumbler. Unt
 
 - **Cakupan.** 95 pola rute GET/HEAD menuju 80 komponen Inertia unik. Kutipan path menunjukkan pola rute yang didaftarkan. Parameter seperti `{slug}` diisi dengan data yang cocok. Setiap nama komponen menaut ke TSX. Props yang disebut adalah props utama yang dipakai layar. Data yang dibagikan global berlaku lintas tabel.
 - **Render.** Laravel merender nama komponen dan props. Blade `app` memasang Inertia. `resources/js/app.tsx` memuat default export dari `pages/{nama}.tsx`. Proses resolver memilih layout dari awalan nama. Storefront memasang layout toko dari halaman.
-- **Props bersama.** `auth.user`, flash dan toast, `shop`, serta `sidebarOpen`. `shop` memasok jumlah keranjang dan koleksi unggulan. Kategori, jumlah wishlist, dan kontak ditambahkan pada nama rute di luar `admin.*`. Panel keranjang meminta `shopCart` melalui partial reload saat dibuka.
+- **Props bersama.** `auth.user`, flash dan toast, `shop`, serta `sidebarOpen`. `shop` memasok jumlah keranjang dan koleksi unggulan. Kategori dan kontak ditambahkan pada nama rute di luar `admin.*`. Panel keranjang meminta `shopCart` melalui partial reload saat dibuka.
 - **Daftar dan form.** Filter yang didukung diambil dari query dan dinormalisasi backend. Paginasi mempertahankan query sesuai layanan. Tabel menampilkan keadaan kosong dan badge teks. Form menampilkan error validasi dan keadaan proses. Middleware, otorisasi objek, dan validasi Laravel menentukan hasil setiap tindakan.
 - **Media dan konten.** Sumber gambar mencakup aset lokal, unggahan, dan beberapa URL eksternal. Validasi URL, file, slug, status, dan jadwal berlaku sesuai form. Dokumentasi ini mencatat struktur layar tanpa menyalin data toko atau payload pelanggan.
 
@@ -21,7 +21,7 @@ Layout `ShopLayout`. Kebijakan dirender langsung dari route Inertia dan memakai 
 | Beranda | `/` | [`welcome`](../../resources/js/pages/welcome.tsx) · `heroBanners`, `ctaBanner`, `mostLoved`, `homeCategories`, `homePromoCount`, `homeProducts`, `homeSort` | Banner desktop/seluler atau aset cadangan. Bagian kategori, produk terlaris, dan rel katalog mengikuti data yang tersedia. Carousel sumber punya jeda dan pilihan slide. |
 | Katalog | `/list` | [`customer/products/list-product`](../../resources/js/pages/customer/products/list-product.tsx) · `products`, `filters`, `options`, `availabilityCounts` | Pencarian, tipe, kategori, koleksi, ketersediaan, batas harga, urutan, dan paginasi. Hitungan dan hasil kosong mengikuti filter. Query lama `price`, `color`, dan `size` masih diproses backend. |
 | Detail produk | `/detail` | [`customer/products/detail-product`](../../resources/js/pages/customer/products/detail-product.tsx) · `product`, `relatedProducts`, `recentProducts` | Query `product={slug}`. Tanpa slug, pilih produk terbit menurut unggulan lalu terbaru. Slug yang tidak cocok menghasilkan 404. Galeri, harga SKU, swatch warna, wishlist, jumlah, stok, keranjang, dan aksi beli. |
-| Tentang | `/about` | [`about/index`](../../resources/js/pages/about/index.tsx) | Konten merek AxeGear, galeri editorial, dan tautan ke katalog. |
+| Tentang | `/about` | [`about/index`](../../resources/js/pages/about/index.tsx) | Profil Tumbler, ilustrasi demo, serta tautan ke katalog dan jurnal. |
 | Galeri | `/gallery` | [`gallery/index`](../../resources/js/pages/gallery/index.tsx) · `categories`, `images` | Hero dan kategori editorial. Gambar dan kategori berasal dari galeri aktif. Konten dapat memakai aset lokal atau foto eksternal. |
 | Jurnal | `/blog` | [`blog/index`](../../resources/js/pages/blog/index.tsx) · `articles`, `categories`, `filters` | Filter `search`, `category`, dan `sort`, lalu paginasi artikel yang terbit. Tampilkan hasil kosong saat filter tidak cocok. |
 | Artikel | `/blog/{slug}` | [`blog/show`](../../resources/js/pages/blog/show.tsx) · `article`, `relatedArticles` | Artikel terbit berdasarkan slug dan artikel terkait. Tampilkan metadata artikel, gambar, isi, dan tautan kembali. Artikel yang tidak cocok menghasilkan 404. |
@@ -34,7 +34,7 @@ Layout `ShopLayout`. Kebijakan dirender langsung dari route Inertia dan memakai 
 
 ## Akun pembeli
 
-Seluruh rute memakai `auth` dan `verified`. Keranjang dan checkout memasang `ShopLayout`. Layar lain memakai `ProfileLayout` di dalam shell toko.
+Seluruh rute memakai `auth` dan `verified`. Keranjang dan checkout memasang `ShopLayout`. Enam layar akun memakai `ProfileLayout` dengan header ringkas dan navigasi akun. Dialog alamat memakai fokus modal dan mengembalikan fokus ke kontrol pembuka setelah ditutup.
 
 | Layar | Rute GET | Komponen dan props khusus | Kontrol dan keadaan |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Seluruh rute memakai `auth` dan `verified`. Keranjang dan checkout memasang `Sho
 
 ## Autentikasi Fortify
 
-Layout `AuthLayout`. Masuk, daftar, lupa/reset kata sandi, dan tantangan 2FA berawal dari rute tamu. Verifikasi email dan konfirmasi kata sandi memerlukan sesi autentikasi.
+Ketujuh halaman memakai `AuthLayout` bertema Tumbler. Form satu kolom tampil pada layar kecil. Desktop menampilkan panel ilustrasi di samping form. Masuk, daftar, lupa/reset kata sandi, dan tantangan 2FA berawal dari rute tamu. Verifikasi email dan konfirmasi kata sandi memerlukan sesi autentikasi.
 
 | Layar | Rute GET | Komponen dan props khusus | Kontrol dan keadaan |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Resolver memakai `AppLayout` dan `SettingsLayout`. URL profil dan keamanan beraw
 
 ## Admin · katalog dan stok
 
-Layout `AppLayout`. Rute di bagian admin memakai grup `auth`, `admin`, dan `admin.activity`. Panel/tabel katalog berbagi badge produk, thumbnail, paginasi, dan keadaan kosong.
+Layout `AppLayout` memakai header dan sidebar bertema Tumbler. Rute di bagian admin memakai grup `auth`, `admin`, dan `admin.activity`. Panel/tabel katalog berbagi badge produk, thumbnail, paginasi, dan keadaan kosong.
 
 | Layar | Rute GET | Komponen dan props khusus | Kontrol dan keadaan |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Layout `AppLayout`. Rute di bagian admin memakai grup `auth`, `admin`, dan `admi
 | Form produk | `/admin/products/create`, `/admin/products/{product}/edit` | [`admin/products/form`](../../resources/js/pages/admin/products/form.tsx) · `mode`, `product`, `options` | Mode buat/ubah. Identitas dan slug, harga, kategori/koleksi, editor deskripsi, media, varian, dimensi, serta perkiraan pengiriman. Tampilkan error sesuai bidang dan varian. |
 | Detail produk admin | `/admin/products/{product}` | [`admin/products/show`](../../resources/js/pages/admin/products/show.tsx) · `product` | Tampilkan produk, harga/status, gambar, dan varian. Tautkan tindakan edit dan pengelolaan katalog. |
 | Daftar varian | `/admin/product-variants`, `/admin/products/{product}/variants` | [`admin/product-variants/index`](../../resources/js/pages/admin/product-variants/index.tsx) · `variants`, `product`, `filters`, `stats` | Pencarian dan filter SKU/status. Cakupan global atau per produk berbagi view. Tampilkan stok tersedia dan jalan ke penyesuaian stok. Parameter filter `search`, `status`. |
-| Form varian | `/admin/product-variants/create`, `/admin/product-variants/{productVariant}/edit` | [`admin/product-variants/form`](../../resources/js/pages/admin/product-variants/form.tsx) · `mode`, `variant`, `products`, `selectedProductId` | Produk, SKU, nama/kode warna, `size`, jenis paket, harga, stok atau berat/dimensi sesuai mode, dan gambar. |
+| Form varian | `/admin/product-variants/create`, `/admin/product-variants/{productVariant}/edit` | [`admin/product-variants/form`](../../resources/js/pages/admin/product-variants/form.tsx) · `mode`, `variant`, `products`, `selectedProductId` | Produk, SKU, warna, kapasitas `size`, harga, stok, berat, dimensi, dan gambar. Estimasi ongkir memakai dimensi SKU. |
 | Kategori | `/admin/categories` | [`admin/categories/index`](../../resources/js/pages/admin/categories/index.tsx) · `categories`, `filters`, `stats` | Cari/filter kategori dan tampilkan ringkasan, jumlah produk, dan status aktif. Parameter filter `search`, `status`. |
 | Form kategori | `/admin/categories/create`, `/admin/categories/{category}/edit` | [`admin/categories/form`](../../resources/js/pages/admin/categories/form.tsx) · `mode`, `category` | Nama, slug, gambar, pengurutan, dan status aktif. |
 | Koleksi | `/admin/collections` | [`admin/collections/index`](../../resources/js/pages/admin/collections/index.tsx) · `collections`, `filters`, `stats` | Cari/filter koleksi, status unggulan/aktif, jumlah produk, dan ringkasan. Parameter filter `search`, `status`. |
@@ -135,7 +135,7 @@ Daftar mengikuti query filter masing-masing. Form menggunakan field errors dan i
 | Halaman konten | `/admin/pages` | [`admin/pages/index`](../../resources/js/pages/admin/pages/index.tsx) · `pages`, `filters`, `types` | Cari/filter tipe dan status. Daftar judul, slug, tipe, dan perubahan. Parameter filter `search`, `type`, `is_active`. |
 | Form halaman konten | `/admin/pages/create`, `/admin/pages/{page}/edit` | [`admin/pages/form`](../../resources/js/pages/admin/pages/form.tsx) · `mode`, `page`, `types` | Judul, slug, tipe, isi, metadata, dan status publikasi. |
 | Kampanye produk baru | `/admin/new-product` | [`admin/new-product/form`](../../resources/js/pages/admin/new-product/form.tsx) · `page`, `galleryImages` | Edit hero dan cerita, gambar, spesifikasi, tautan aksi, galeri berurutan, dan status. |
-| Pengaturan toko | `/admin/settings`, `/admin/settings/contact`, `/admin/settings/payment`, `/admin/settings/shipping`, `/admin/settings/store` | [`admin/settings/index`](../../resources/js/pages/admin/settings/index.tsx) · `activeSection`, `sections`, `values` | Seksi toko, kontak, pembayaran, pengiriman. `/admin/settings` dan `/admin/settings/store` memilih seksi toko. Form menyimpan nilai seksi aktif. |
+| Pengaturan toko | `/admin/settings`, `/admin/settings/contact`, `/admin/settings/payment`, `/admin/settings/shipping`, `/admin/settings/store` | [`admin/settings/index`](../../resources/js/pages/admin/settings/index.tsx) · `activeSection`, `sections`, `values` | Seksi toko, pembayaran, dan pengiriman. Kontak ada di seksi toko, termasuk lewat URL `/admin/settings/contact`. Form menyimpan nilai seksi aktif. |
 | Pengguna admin | `/admin/admin-users` | [`admin/admin-users/index`](../../resources/js/pages/admin/admin-users/index.tsx) · `admins`, `filters` | Cari admin, tampilkan status dan tautan buat/ubah. Parameter filter `search`. |
 | Form pengguna admin | `/admin/admin-users/create`, `/admin/admin-users/{adminUser}/edit` | [`admin/admin-users/form`](../../resources/js/pages/admin/admin-users/form.tsx) · `mode`, `adminUser` | Nama, email, kata sandi sesuai mode, dan status akun. |
 | Laporan | `/admin/reports/{type}` | [`admin/reports/index`](../../resources/js/pages/admin/reports/index.tsx) · `type`, `tabs`, `filters`, `options`, `report` | Tab `sales`, `products`, `customers`, `shipments`, `vouchers`. Filter `date_from` dan `date_to`, serta status pembayaran/pesanan atau kategori/koleksi sesuai tipe. Ekspor hasil sebagai CSV. |
@@ -155,7 +155,7 @@ Path mutasi di bawah berasal dari rute Laravel. Gunakan Wayfinder untuk pemanggi
 | Autentikasi | `POST /login`, `POST /logout`, `POST /register`, `POST /forgot-password`, `POST /reset-password`, `POST /user/confirm-password`, `POST /two-factor-challenge` | Fortify mengelola validasi, sesi, status, serta pembatasan permintaan. |
 | Verifikasi dan 2FA | `GET /email/verify/{id}/{hash}`, `POST /email/verification-notification`, `GET /user/confirmed-password-status`, `POST` dan `DELETE /user/two-factor-authentication`, `POST /user/confirmed-two-factor-authentication`, `GET /user/two-factor-qr-code`, `GET /user/two-factor-secret-key`, `GET` dan `POST /user/two-factor-recovery-codes` | Tautan verifikasi bertanda tangan. Pengelolaan 2FA bergantung pada sesi dan persyaratan konfirmasi kata sandi. |
 | Profil dan keamanan | `PATCH` dan `DELETE /settings/profile`, `PUT /settings/password` | Gunakan validasi profil, kata sandi saat dibutuhkan, dan rate limit server untuk update kata sandi. |
-| Produk admin | `POST /admin/products`, `PUT` dan `DELETE /admin/products/{product}`, `POST /admin/products/{product}/publish`, `POST /admin/products/{product}/archive`, `POST /admin/products/{product}/duplicate`, `POST /admin/products/shipping-estimate` | Validasi data produk, gambar, varian, harga, dan dimensi. Estimasi pengiriman mengembalikan data, dikecualikan dari `admin.activity`, dan dibatasi 30 kali per menit. |
+| Produk admin | `POST /admin/products`, `PUT` dan `DELETE /admin/products/{product}`, `POST /admin/products/{product}/publish`, `POST /admin/products/{product}/archive`, `POST /admin/products/{product}/duplicate`, `POST /admin/products/shipping-estimate` | Validasi data produk, gambar, harga, dan dimensi SKU. Estimasi pengiriman dipanggil dari form SKU, dikecualikan dari `admin.activity`, dan dibatasi 30 kali per menit. |
 | Varian dan stok admin | `POST /admin/product-variants`, `PUT` dan `DELETE /admin/product-variants/{productVariant}`, `POST /admin/product-variants/{productVariant}/stock-adjustment` | Validasi SKU, harga, data varian, dan perubahan stok sesuai request/backend. |
 | Katalog admin | `POST /admin/categories`, `PUT` dan `DELETE /admin/categories/{category}`, `POST /admin/collections`, `PUT` dan `DELETE /admin/collections/{collection}` | Validasi identitas, slug, unggahan, pengurutan, dan status. |
 | Operasional admin | `POST /admin/orders/{order}/status`, `POST /admin/orders/{order}/notes`, `POST /admin/orders/{order}/shipments`, `POST /admin/payments/{payment}/sync`, `POST /admin/shipments/{shipment}/status`, `POST /admin/shipments/{shipment}/refresh-tracking` | Validasi transisi, isi catatan, syarat pengiriman, serta respons integrasi. Gunakan keadaan yang dikirim backend untuk tindakan bersyarat. |
@@ -180,6 +180,6 @@ Path mutasi di bawah berasal dari rute Laravel. Gunakan Wayfinder untuk pemanggi
 
 ## Target adaptasi dan verifikasi
 
-Pilih kapasitas dalam ml dan warna pada satu halaman model. SKU, foto cadangan, harga, stok, dan jumlah harus mengikuti kombinasi terpilih. Bedakan kombinasi yang tidak ditawarkan dan SKU aktif yang habis. Sumber kini menyediakan `size` tanpa pemilih aktif, serta memilih varian tersedia pertama per warna. Form admin juga memakai `size`. Simpan pilihan SKU yang sama saat menambah ke keranjang dan mencatat pesanan sesuai [desain](../../design.md#rancangan-pilihan-varian) dan [kriteria penerimaan](../../prd.md#kriteria-penerimaan).
+Pilih warna lalu kapasitas dalam mL pada satu halaman model. SKU, foto cadangan, harga, stok, dan jumlah harus mengikuti kombinasi terpilih. Bedakan kombinasi yang tidak ditawarkan dan SKU aktif yang habis. Pemilih kapasitas dan form admin memakai `size`. Harga kartu katalog dan wishlist mengikuti SKU aktif termurah yang memenuhi filter katalog bila ada. Simpan pilihan SKU yang sama saat menambah ke keranjang dan mencatat pesanan sesuai [desain](../../design.md#rancangan-pilihan-varian) dan [kriteria penerimaan](../../prd.md#kriteria-penerimaan).
 
 Inventaris dicocokkan dengan `route:list --json` pada proses uji terisolasi, pemanggilan render PHP, modul TSX, dan manifest Vite. Pemeriksaan browser dan transaksi memerlukan fixture terisolasi, build sesuai sumber, serta provider yang dipalsukan. Gunakan tes Inertia yang mencakup katalog, checkout, dan rincian pesanan serta ukuran layar dalam rancangan. [Tes katalog](../../tests/Feature/Customer/ProductListSearchTest.php) · [Tes detail](../../tests/Feature/Customer/ProductDetailCartStateTest.php) · [Tes checkout](../../tests/Feature/Customer/CheckoutVoucherShippingTest.php) · [Matriks desain](../../design.md#acuan-visual-dan-verifikasi)

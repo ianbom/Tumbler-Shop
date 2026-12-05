@@ -2,8 +2,8 @@
 
 namespace App\Services\Customer;
 
-use App\Models\ProductVariant;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\Wishlist;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -14,7 +14,7 @@ class WishlistService
     {
         $wishlistItems = Wishlist::query()
             ->with([
-                'product:id,category_id,name,slug,sku,regular_price,sale_price,status,is_new_arrival,is_best_seller,is_featured',
+                'product' => fn ($query) => $query->select('id', 'category_id', 'name', 'slug', 'sku', 'status', 'is_new_arrival', 'is_best_seller', 'is_featured')->withCatalogPrices(),
                 'product.category:id,name,slug',
                 'product.primaryImage:id,product_id,image_url,alt_text',
                 'product.images:id,product_id,image_url,alt_text,sort_order',
@@ -82,8 +82,8 @@ class WishlistService
             'slug' => $product->slug,
             'title' => $product->name,
             'category' => $product->category?->name,
-            'price' => (float) $product->regular_price,
-            'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
+            'price' => $product->catalog_regular_price,
+            'sale_price' => $product->catalog_sale_price,
             'image' => $image,
             'badge' => $this->badge($product),
             'colors' => $variants
@@ -95,14 +95,14 @@ class WishlistService
                     'hex' => $variant->color_hex,
                 ]),
             'available_stock' => $variants->sum(fn (ProductVariant $variant) => max(0, $variant->stock - $variant->reserved_stock)),
-            'is_available' => $product->status === 'published',
+            'is_available' => $product->status === 'published' && $product->catalog_regular_price !== null,
         ];
     }
 
     private function badge($product): ?string
     {
         return match (true) {
-            $product->sale_price !== null => 'Sale',
+            $product->catalog_sale_price !== null && $product->catalog_sale_price < $product->catalog_regular_price => 'Sale',
             (bool) $product->is_new_arrival => 'New',
             (bool) $product->is_best_seller => 'Best',
             (bool) $product->is_featured => 'Featured',

@@ -17,13 +17,13 @@ return new class extends Migration
             $table->text('hero_description');
             $table->string('price_label', 100);
             $table->string('shop_now_text', 100)->default('Shop Now');
-            $table->string('shop_now_url');
+            $table->text('shop_now_url');
             $table->string('specifications_text', 100)->default('View Specifications');
-            $table->string('hero_image_url');
+            $table->text('hero_image_url');
             $table->string('story_eyebrow', 180);
             $table->string('story_title', 255);
             $table->longText('story_body');
-            $table->string('story_image_url');
+            $table->text('story_image_url');
             $table->string('gallery_heading', 180);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

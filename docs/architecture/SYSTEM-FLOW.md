@@ -110,7 +110,7 @@ stateDiagram-v2
     delivered --> completed: admin dan status shipment konsisten
 ```
 
-Diagram status di atas merangkum jalur utama. `shipment_created` tersedia di enum order, tetapi booking pada baseline memakai `synchronizeOrder` yang mempertahankan `ready_to_ship` untuk shipment `confirmed` atau `allocated` pada jalur normal. Kendala dapat dipetakan menjadi `shipment_problem`, `shipment_failed`, `lost`, atau `returned`. Admin hanya dapat menandai `shipment_failed` secara manual ketika kendala terminal memenuhi aturan dan alasan diisi. Status refund dalam enum tidak berarti ada otomatisasi refund. [Order admin](../../app/Services/Admin/OrderManagementService.php) · [Shipment](../../app/Services/Admin/ShipmentManagementService.php) · [Webhook Biteship](../../app/Http/Controllers/Customer/BiteshipWebhookController.php) · [Scheduler](../../routes/console.php)
+Diagram status di atas merangkum jalur utama. `shipment_created` tersedia di enum order. Booking pada baseline memakai `synchronizeOrder` yang mempertahankan `ready_to_ship` untuk shipment `confirmed` atau `allocated` pada jalur normal. Kendala dapat dipetakan menjadi `shipment_problem`, `shipment_failed`, `lost`, atau `returned`. Admin hanya dapat menandai `shipment_failed` secara manual ketika kendala terminal memenuhi aturan dan alasan diisi. Pesanan yang sudah dibayar bersifat final sesuai `BR-308`. [Aturan bisnis](../product/BUSINESS-RULES.md#pembayaran-pengiriman-dan-pesanan) · [Order admin](../../app/Services/Admin/OrderManagementService.php) · [Shipment](../../app/Services/Admin/ShipmentManagementService.php) · [Webhook Biteship](../../app/Http/Controllers/Customer/BiteshipWebhookController.php) · [Scheduler](../../routes/console.php)
 
 ## Bukti dan batas
 

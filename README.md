@@ -28,6 +28,8 @@ Seeder mengisi katalog dan konten demo Tumbler. Untuk mengisi basis data yang su
 
 Pada `APP_ENV=local` atau `testing`, seeder membuat akun `admin@tumbler.example.test` dan `customer@tumbler.example.test` dengan sandi `tumbler-demo-local`. Atur `APP_NAME=Tumbler` pada konfigurasi lama, lalu mulai ulang Vite atau bangun kembali aset untuk memakai identitas terbaru. Kontak, titik asal pengiriman, dan kredensial provider perlu diisi sesuai lingkungan.
 
+Database lama dengan migrasi tertunda perlu menyelesaikan rantai migrasi pada commit `2df3347` sebelum memakai versi gabungan. [Panduan migrasi](docs/database/DATABASE-RULES.md#sumber-dan-cakupan-skema)
+
 ### Konfigurasi integrasi
 
 | Fitur | Variabel yang relevan |

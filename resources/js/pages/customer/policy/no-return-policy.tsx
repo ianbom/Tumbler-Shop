@@ -37,7 +37,7 @@ const sections = [
         id: 'final-sales',
         title: 'Semua Penjualan Final',
         content:
-            'Untuk menjaga standar kebersihan dan kualitas tertinggi bagi semua pelanggan, kami menerapkan kebijakan tanpa retur dan tanpa penukaran. Semua penjualan di situs web kami bersifat final. Periksa pesanan dengan cermat sebelum checkout.',
+            'Untuk menjaga standar kebersihan dan kualitas tertinggi bagi semua pelanggan, kami menerapkan kebijakan tanpa retur dan tanpa penukaran. Semua penjualan di situs web kami bersifat final. Kami tidak menyediakan pengembalian dana (refund). Periksa pesanan dengan cermat sebelum checkout.',
     },
     {
         id: 'defective-items',
@@ -55,7 +55,7 @@ const sections = [
         id: 'cancellations',
         title: 'Pembatalan',
         content:
-            'Pesanan tidak dapat dibatalkan setelah diproses dan dikirim. Jika perlu membatalkan pesanan, hubungi kami segera setelah membuat pesanan. Jika pesanan belum masuk tahap pemenuhan, kami mungkin dapat membantu permintaanmu, tetapi hal ini tidak dijamin.',
+            'Pesanan tidak dapat dibatalkan setelah pembayaran berhasil, meski pesanan belum diproses atau dikirim.',
     },
 ];
 
@@ -173,7 +173,7 @@ export default function NoReturnPolicy() {
                             </p>
                             <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                                 <span className="border-b border-input pb-1">
-                                    Terakhir diperbarui: 15 Mei 2024
+                                    Terakhir diperbarui 5 Desember 2026
                                 </span>
                                 <button
                                     type="button"
@@ -188,7 +188,7 @@ export default function NoReturnPolicy() {
                         <div className="relative hidden min-h-72 md:block lg:min-h-96">
                             <div className="absolute inset-0 flex items-center justify-end">
                                 <img
-                                    src="/images/privacy-hero.png"
+                                    src="/img/tumbler/site/policy.webp"
                                     alt=""
                                     className="h-full max-h-[26rem] w-auto object-contain"
                                     onError={(e) => {

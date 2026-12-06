@@ -145,7 +145,7 @@ type Order = {
 
 type Props = { order: Order; supportPhone: string | null };
 
-const FALLBACK_IMAGE = '/img/hasan-almasi-_X2UAmIcpko-unsplash.webp';
+const FALLBACK_IMAGE = '/img/tumbler/products/harian-01.webp';
 
 const formatPrice = (amount: number) =>
     `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;

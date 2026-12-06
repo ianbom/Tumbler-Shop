@@ -14,7 +14,7 @@ Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kos
 
 ### `users`
 
-Akun pelanggan dan admin. [Migrasi 0001-01-01 000000](../../database/migrations/0001_01_01_000000_create_users_table.php) · [Migrasi 2025-08-14 170933](../../database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php) · [Migrasi 2026-04-30 000000](../../database/migrations/2026_04_30_000000_add_deleted_at_to_users_table.php) · [Migrasi 2026-05-09 140100](../../database/migrations/2026_05_09_140100_add_google_id_to_users_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [User](../../app/Models/User.php) · [ProfileValidationRules](../../app/Concerns/ProfileValidationRules.php)
+Akun pelanggan dan admin. [Migrasi 0001-01-01 000000](../../database/migrations/0001_01_01_000000_create_users_table.php) · [User](../../app/Models/User.php) · [ProfileValidationRules](../../app/Concerns/ProfileValidationRules.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ Aksi `ON DELETE` `user_id` CASCADE.
 
 ### `categories`
 
-Taksonomi produk yang dapat memiliki induk. [Migrasi 2026-04-30 000002](../../database/migrations/2026_04_30_000002_create_categories_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [CategoryRequest](../../app/Http/Requests/Admin/CategoryRequest.php)
+Taksonomi produk yang dapat memiliki induk. [Migrasi 2026-04-30 000002](../../database/migrations/2026_04_30_000002_create_categories_table.php) · [CategoryRequest](../../app/Http/Requests/Admin/CategoryRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Aksi `ON DELETE` `parent_id` SET NULL.
 
 ### `collections`
 
-Kelompok kurasi katalog dengan masa penayangan opsional. [Migrasi 2026-04-30 000003](../../database/migrations/2026_04_30_000003_create_collections_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [CollectionRequest](../../app/Http/Requests/Admin/CollectionRequest.php)
+Kelompok kurasi katalog dengan masa penayangan opsional. [Migrasi 2026-04-30 000003](../../database/migrations/2026_04_30_000003_create_collections_table.php) · [CollectionRequest](../../app/Http/Requests/Admin/CollectionRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -161,7 +161,7 @@ PK `(id)`, UNIQUE `(slug)`, INDEX `(slug)`, INDEX `(is_featured)`, INDEX `(is_ac
 
 ### `products`
 
-Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU. [Penyederhanaan katalog](../../database/migrations/2026_12_03_000002_simplify_tumbler_catalog.php) · [Migrasi 2026-04-30 000004](../../database/migrations/2026_04_30_000004_create_products_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [Product](../../app/Models/Product.php) · [ProductRequest](../../app/Http/Requests/Admin/ProductRequest.php)
+Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU. [Migrasi 2026-04-30 000004](../../database/migrations/2026_04_30_000004_create_products_table.php) · [Product](../../app/Models/Product.php) · [ProductRequest](../../app/Http/Requests/Admin/ProductRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ Aksi `ON DELETE` `category_id` SET NULL.
 
 ### `product_variants`
 
-SKU yang dibeli, dengan harga, persediaan, dan dimensi pengiriman. [Penyederhanaan katalog](../../database/migrations/2026_12_03_000002_simplify_tumbler_catalog.php) · [Migrasi 2026-04-30 000006](../../database/migrations/2026_04_30_000006_create_product_variants_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [ProductVariantRequest](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [StockService](../../app/Services/Stock/StockService.php)
+SKU yang dibeli, dengan harga, persediaan, dan dimensi pengiriman. [Migrasi 2026-04-30 000006](../../database/migrations/2026_04_30_000006_create_product_variants_table.php) · [ProductVariantRequest](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [StockService](../../app/Services/Stock/StockService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -385,7 +385,7 @@ Aksi `ON DELETE` `voucher_id` CASCADE, `category_id` CASCADE.
 
 ### `orders`
 
-Pesanan checkout, nominal, status, dan penanda idempotensi atau reservasi. [Migrasi 2026-04-30 000011](../../database/migrations/2026_04_30_000011_create_orders_table.php) · [Migrasi 2026-05-06 000001](../../database/migrations/2026_05_06_000001_add_critical_flow_constraints.php) · [Migrasi 2026-05-06 000002](../../database/migrations/2026_05_06_000002_tighten_remaining_critical_constraints.php) · [Migrasi 2026-05-06 000003](../../database/migrations/2026_05_06_000003_add_high_priority_checkout_payment_columns.php) · [Order](../../app/Models/Order.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
+Pesanan checkout, nominal, status, dan penanda idempotensi atau reservasi. [Migrasi 2026-04-30 000011](../../database/migrations/2026_04_30_000011_create_orders_table.php) · [Order](../../app/Models/Order.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -429,7 +429,7 @@ Aksi `ON DELETE` `user_id` RESTRICT, `customer_address_id` SET NULL, `voucher_id
 
 ### `order_items`
 
-Snapshot SKU, harga, dan data pengiriman item yang dipesan. [Migrasi 2026-04-30 000012](../../database/migrations/2026_04_30_000012_create_order_items_table.php) · [Migrasi 2026-11-22 105138](../../database/migrations/2026_11_22_105138_widen_product_image_url_on_order_items_table.php) · [OrderItem](../../app/Models/OrderItem.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
+Snapshot SKU, harga, dan data pengiriman item yang dipesan. [Migrasi 2026-04-30 000012](../../database/migrations/2026_04_30_000012_create_order_items_table.php) · [OrderItem](../../app/Models/OrderItem.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -490,7 +490,7 @@ Aksi `ON DELETE` `order_id` CASCADE.
 
 ### `payments`
 
-Transaksi pembayaran QRIS DOKU untuk pesanan. [Migrasi 2026-04-30 000014](../../database/migrations/2026_04_30_000014_create_payments_table.php) · [Migrasi 2026-05-06 000001](../../database/migrations/2026_05_06_000001_add_critical_flow_constraints.php) · [Migrasi 2026-05-06 000003](../../database/migrations/2026_05_06_000003_add_high_priority_checkout_payment_columns.php) · [Payment](../../app/Models/Payment.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php) · [ApplyDokuPaymentStatusAction](../../app/Actions/Payments/ApplyDokuPaymentStatusAction.php)
+Transaksi pembayaran QRIS DOKU untuk pesanan. [Migrasi 2026-04-30 000014](../../database/migrations/2026_04_30_000014_create_payments_table.php) · [Payment](../../app/Models/Payment.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php) · [ApplyDokuPaymentStatusAction](../../app/Actions/Payments/ApplyDokuPaymentStatusAction.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -519,7 +519,7 @@ Aksi `ON DELETE` `order_id` CASCADE.
 
 ### `payment_logs`
 
-Jejak event dan notifikasi pembayaran. [Migrasi 2026-04-30 000015](../../database/migrations/2026_04_30_000015_create_payment_logs_table.php) · [Migrasi 2026-05-06 000001](../../database/migrations/2026_05_06_000001_add_critical_flow_constraints.php) · [PaymentLog](../../app/Models/PaymentLog.php) · [DokuWebhookService](../../app/Services/Customer/DokuWebhookService.php)
+Jejak event dan notifikasi pembayaran. [Migrasi 2026-04-30 000015](../../database/migrations/2026_04_30_000015_create_payment_logs_table.php) · [PaymentLog](../../app/Models/PaymentLog.php) · [DokuWebhookService](../../app/Services/Customer/DokuWebhookService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -542,7 +542,7 @@ Aksi `ON DELETE` `payment_id` SET NULL, `order_id` SET NULL.
 
 ### `shipments`
 
-Pengiriman dan data booking Biteship untuk pesanan. [Migrasi 2026-04-30 000016](../../database/migrations/2026_04_30_000016_create_shipments_table.php) · [Migrasi 2026-04-30 000024](../../database/migrations/2026_04_30_000024_add_label_url_to_shipments_table.php) · [Migrasi 2026-05-06 000001](../../database/migrations/2026_05_06_000001_add_critical_flow_constraints.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [Shipment](../../app/Models/Shipment.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
+Pengiriman dan data booking Biteship untuk pesanan. [Migrasi 2026-04-30 000016](../../database/migrations/2026_04_30_000016_create_shipments_table.php) · [Shipment](../../app/Models/Shipment.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -578,7 +578,7 @@ Aksi `ON DELETE` `order_id` CASCADE.
 
 ### `shipment_trackings`
 
-Riwayat status pengiriman, termasuk event provider yang diterima. [Migrasi 2026-04-30 000017](../../database/migrations/2026_04_30_000017_create_shipment_trackings_table.php) · [Migrasi 2026-05-06 000004](../../database/migrations/2026_05_06_000004_add_shipment_tracking_event_guards.php) · [ShipmentTracking](../../app/Models/ShipmentTracking.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
+Riwayat status pengiriman, termasuk event provider yang diterima. [Migrasi 2026-04-30 000017](../../database/migrations/2026_04_30_000017_create_shipment_trackings_table.php) · [ShipmentTracking](../../app/Models/ShipmentTracking.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -600,7 +600,7 @@ Aksi `ON DELETE` `shipment_id` CASCADE.
 
 ### `biteship_webhook_logs`
 
-Penerimaan webhook Biteship dengan atribut korelasi provider. [Migrasi 2026-04-30 000018](../../database/migrations/2026_04_30_000018_create_biteship_webhook_logs_table.php) · [Migrasi 2026-05-06 000001](../../database/migrations/2026_05_06_000001_add_critical_flow_constraints.php) · [BiteshipWebhookLog](../../app/Models/BiteshipWebhookLog.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
+Penerimaan webhook Biteship dengan atribut korelasi provider. [Migrasi 2026-04-30 000018](../../database/migrations/2026_04_30_000018_create_biteship_webhook_logs_table.php) · [BiteshipWebhookLog](../../app/Models/BiteshipWebhookLog.php) · [ShipmentManagementService](../../app/Services/Admin/ShipmentManagementService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -621,7 +621,7 @@ PK `(id)`, INDEX `(event_type)`, INDEX `(biteship_order_id)`, INDEX `(biteship_t
 
 ### `banners`
 
-Materi promosi visual dan tujuan tombol. [Migrasi 2026-04-30 000021](../../database/migrations/2026_04_30_000021_create_banners_table.php) · [Migrasi 2026-08-15 000001](../../database/migrations/2026_08_15_000001_remove_obsolete_banner_and_catalog_columns.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [BannerRequest](../../app/Http/Requests/Admin/BannerRequest.php)
+Materi promosi visual dan tujuan tombol. [Migrasi 2026-04-30 000021](../../database/migrations/2026_04_30_000021_create_banners_table.php) · [BannerRequest](../../app/Http/Requests/Admin/BannerRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -676,7 +676,7 @@ PK `(id)`, UNIQUE `(key)`.
 
 ### `new_product_pages`
 
-Konten halaman pengenalan produk dengan hero dan bagian cerita. [Migrasi 2026-08-08 000001](../../database/migrations/2026_08_08_000001_create_new_product_pages_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [NewProductPageService](../../app/Services/Customer/NewProductPageService.php) · [NewProductPageRequest](../../app/Http/Requests/Admin/NewProductPageRequest.php)
+Konten halaman pengenalan produk dengan hero dan bagian cerita. [Migrasi 2026-08-08 000001](../../database/migrations/2026_08_08_000001_create_new_product_pages_table.php) · [NewProductPageService](../../app/Services/Customer/NewProductPageService.php) · [NewProductPageRequest](../../app/Http/Requests/Admin/NewProductPageRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -704,7 +704,7 @@ PK `(id)`, INDEX `(is_active)`.
 
 ### `new_product_gallery_images`
 
-Gambar galeri untuk halaman pengenalan produk. [Migrasi 2026-08-08 000003](../../database/migrations/2026_08_08_000003_create_new_product_gallery_images_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [NewProductGalleryImage](../../app/Models/NewProductGalleryImage.php) · [NewProductPageManagementService](../../app/Services/Admin/NewProductPageManagementService.php)
+Gambar galeri untuk halaman pengenalan produk. [Migrasi 2026-08-08 000003](../../database/migrations/2026_08_08_000003_create_new_product_gallery_images_table.php) · [NewProductGalleryImage](../../app/Models/NewProductGalleryImage.php) · [NewProductPageManagementService](../../app/Services/Admin/NewProductPageManagementService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -723,7 +723,7 @@ Aksi `ON DELETE` `new_product_page_id` CASCADE.
 
 ### `blog_articles`
 
-Artikel blog, isi terstruktur, dan status terbit. [Migrasi 2026-08-15 000002](../../database/migrations/2026_08_15_000002_create_blog_articles_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [BlogArticle](../../app/Models/BlogArticle.php) · [BlogArticleRequest](../../app/Http/Requests/Admin/BlogArticleRequest.php)
+Artikel blog, isi terstruktur, dan status terbit. [Migrasi 2026-08-15 000002](../../database/migrations/2026_08_15_000002_create_blog_articles_table.php) · [BlogArticle](../../app/Models/BlogArticle.php) · [BlogArticleRequest](../../app/Http/Requests/Admin/BlogArticleRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -765,7 +765,7 @@ PK `(id)`, UNIQUE `(slug)`, INDEX `(is_active, sort_order)`.
 
 ### `gallery_images`
 
-Gambar galeri situs, yang dapat memiliki beberapa kategori. [Migrasi 2026-08-15 000004](../../database/migrations/2026_08_15_000004_create_gallery_images_table.php) · [Migrasi 2026-11-22 105425](../../database/migrations/2026_11_22_105425_widen_url_columns_to_text.php) · [GalleryImage](../../app/Models/GalleryImage.php) · [GalleryImageRequest](../../app/Http/Requests/Admin/GalleryImageRequest.php)
+Gambar galeri situs, yang dapat memiliki beberapa kategori. [Migrasi 2026-08-15 000004](../../database/migrations/2026_08_15_000004_create_gallery_images_table.php) · [GalleryImage](../../app/Models/GalleryImage.php) · [GalleryImageRequest](../../app/Http/Requests/Admin/GalleryImageRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|

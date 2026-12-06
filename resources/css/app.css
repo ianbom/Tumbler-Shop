@@ -2110,11 +2110,6 @@ a.shop-product-action:hover {
     color: var(--shop-muted);
 }
 
-.shop-home-category-image[data-all] {
-    background: var(--shop-surface);
-    color: var(--shop-red);
-}
-
 .shop-home-category-image img {
     width: 100%;
     height: 100%;
@@ -2134,10 +2129,6 @@ a.shop-product-action:hover {
     font: 600 14px/1.4 var(--shop-font);
     letter-spacing: 0.02em;
     text-transform: uppercase;
-}
-
-.shop-home-category[data-promo] h3 {
-    color: var(--shop-red);
 }
 
 .shop-home-category-label .shop-home-section-link {

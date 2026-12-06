@@ -13,14 +13,14 @@ return new class extends Migration
             $table->string('title', 255);
             $table->string('slug', 255)->unique();
             $table->string('category', 120);
-            $table->string('author_name', 180)->default('AxeGear Editorial');
+            $table->string('author_name', 180)->default('Redaksi Tumbler');
             $table->text('excerpt');
             $table->longText('intro');
             $table->json('sections');
             $table->text('quote')->nullable();
             $table->json('tips')->nullable();
             $table->longText('conclusion')->nullable();
-            $table->string('image_url');
+            $table->text('image_url');
             $table->unsignedSmallInteger('reading_minutes')->default(1);
             $table->date('published_at')->nullable();
             $table->boolean('is_published')->default(false);

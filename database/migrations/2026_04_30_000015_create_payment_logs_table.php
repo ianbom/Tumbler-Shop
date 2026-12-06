@@ -17,6 +17,7 @@ return new class extends Migration
             $table->unique(['provider', 'notification_request_id']);
             $table->string('event_type', 100)->nullable();
             $table->string('transaction_status', 50)->nullable();
+            $table->string('payload_hash', 64)->nullable()->index();
             $table->json('payload');
             $table->timestamp('processed_at')->nullable();
             $table->timestamps();

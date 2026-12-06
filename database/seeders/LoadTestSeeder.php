@@ -120,7 +120,7 @@ class LoadTestSeeder extends Seeder
                 foreach ($products as $offset => $product) {
                     $index = $start + $offset;
                     $productId = $productIds["load-test-{$runId}-{$index}"];
-                    $imageUrl = '/img/tumbler/harian-putih.webp';
+                    $imageUrl = '/img/tumbler/products/harian-01.webp';
                     $collections[] = ['product_id' => $productId, 'collection_id' => $collectionId, 'sort_order' => 1, 'created_at' => $now, 'updated_at' => $now];
 
                     foreach (range(0, ($index % 3) + 1) as $imageIndex) {

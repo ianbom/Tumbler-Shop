@@ -31,14 +31,6 @@ type Props = {
     summary: WishlistSummary;
 };
 
-const fallbackImages = [
-    '/img/abdul-raheem-kannath-aNWfK46QWto-unsplash.webp',
-    '/img/ainur-iman-qcNmigFPTQM-unsplash.webp',
-    '/img/atiyeh-fathi-CvdzGjVX9DA-unsplash.webp',
-    '/img/hasan-almasi-_X2UAmIcpko-unsplash.webp',
-    '/img/ike-ellyana-2F70bGqQVa4-unsplash.webp',
-];
-
 const formatPrice = (value: number | null) =>
     value === null
         ? 'Belum tersedia'
@@ -86,12 +78,8 @@ export default function MyWishlist({ wishlistItems, summary }: Props) {
 
                 {visibleWishlistItems.length > 0 ? (
                     <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-10 xl:grid-cols-4">
-                        {visibleWishlistItems.map((item, index) => (
-                            <WishlistTile
-                                key={item.id}
-                                item={item}
-                                index={index}
-                            />
+                        {visibleWishlistItems.map((item) => (
+                            <WishlistTile key={item.id} item={item} />
                         ))}
                     </div>
                 ) : (
@@ -116,7 +104,7 @@ export default function MyWishlist({ wishlistItems, summary }: Props) {
     );
 }
 
-function WishlistTile({ item, index }: { item: WishlistItem; index: number }) {
+function WishlistTile({ item }: { item: WishlistItem }) {
     const productHref = detail.url({ query: { product: item.slug } });
 
     const removeItem = (event: MouseEvent<HTMLButtonElement>) => {
@@ -132,11 +120,8 @@ function WishlistTile({ item, index }: { item: WishlistItem; index: number }) {
         <Link href={productHref} className="group flex h-full flex-col">
             <div className="relative aspect-square overflow-hidden border border-hairline bg-white p-5 sm:p-6">
                 <img
-                    src={
-                        item.image ??
-                        fallbackImages[index % fallbackImages.length]
-                    }
-                    alt={item.title}
+                    src={item.image ?? '/img/tumbler/products/harian-01.webp'}
+                    alt={item.image ? item.title : ''}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"

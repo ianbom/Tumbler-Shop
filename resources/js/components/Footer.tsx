@@ -118,7 +118,7 @@ export default function Footer({
                         dilindungi.
                     </p>
                     <a href="/img/tumbler/products/credits.txt">
-                        Kredit foto produk
+                        Kredit foto
                     </a>
                 </div>
             </div>

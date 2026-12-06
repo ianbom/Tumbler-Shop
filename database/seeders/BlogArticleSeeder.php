@@ -15,15 +15,17 @@ class BlogArticleSeeder extends Seeder
                 'Bandingkan kapasitas dengan kebutuhan minum dan ruang yang tersedia di tas.',
                 'Cek berat tumbler saat diisi serta tinggi botol sebelum dibawa bepergian.',
                 '/img/tumbler/harian-putih.webp',
+                '/img/tumbler/products/metro-01.webp',
             ],
             'merawat-tumbler' => [
                 'Merawat tumbler setelah digunakan',
                 'Kosongkan dan bersihkan tumbler setelah digunakan.',
                 'Ikuti petunjuk perawatan model, termasuk cara membersihkan tutup dan melepas sedotan.',
                 '/img/tumbler/sedotan-pink.webp',
+                '/img/tumbler/products/sedotan-02.webp',
             ],
-        ] as $slug => [$title, $intro, $tip, $image]) {
-            BlogArticle::firstOrCreate(['slug' => $slug], [
+        ] as $slug => [$title, $intro, $tip, $legacy, $image]) {
+            $article = BlogArticle::firstOrCreate(['slug' => $slug], [
                 'title' => $title,
                 'category' => 'Panduan tumbler',
                 'author_name' => 'Redaksi Tumbler',
@@ -36,6 +38,10 @@ class BlogArticleSeeder extends Seeder
                 'published_at' => today(),
                 'is_published' => true,
             ]);
+
+            if ($article->image_url === $legacy) {
+                $article->update(['image_url' => $image]);
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ use App\Models\BlogArticle;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\GalleryImage;
+use App\Models\NewProductGalleryImage;
 use App\Models\NewProductPage;
 use App\Models\Page;
 use App\Models\Product;
@@ -64,8 +65,18 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
             ->and(is_file(public_path(ltrim($photo, '/'))))->toBeTrue();
     }
 
-    $images = Banner::pluck('image_desktop_url')->merge(GalleryImage::pluck('image_url'))
-        ->merge(BlogArticle::pluck('image_url'))->merge(NewProductPage::pluck('hero_image_url'));
+    $categoryImages = Category::pluck('image_url', 'slug');
+
+    foreach ($categoryImages as $slug => $image) {
+        expect($image)->toBe("/img/tumbler/categories/{$slug}.webp");
+    }
+
+    $images = $categoryImages->values()
+        ->merge(Banner::pluck('image_desktop_url'))->merge(Banner::pluck('image_mobile_url'))
+        ->merge(Collection::pluck('banner_desktop_url'))->merge(Collection::pluck('banner_mobile_url'))
+        ->merge(GalleryImage::pluck('image_url'))->merge(BlogArticle::pluck('image_url'))
+        ->merge(NewProductPage::pluck('hero_image_url'))->merge(NewProductPage::pluck('story_image_url'))
+        ->merge(NewProductGalleryImage::pluck('image_url'));
 
     foreach ($images as $image) {
         expect(is_file(public_path(ltrim($image, '/'))))->toBeTrue();
@@ -83,6 +94,10 @@ it('preserves edits, stock and reservations when rerun', function () {
     $user = User::where('email', 'admin@tumbler.example.test')->firstOrFail();
     $setting = SiteSetting::where('key', 'store_name')->firstOrFail();
     $banner = Banner::where('placement', 'homepage')->firstOrFail();
+    $category = Category::where('slug', 'tumbler-sedotan')->sole();
+    $customCategory = Category::where('slug', 'tumbler-termos')->sole();
+    $galleryImage = GalleryImage::where('image_url', '/img/tumbler/products/harian-01.webp')->sole();
+    $newProductPage = NewProductPage::sole();
     $deletedImage = $product->images()->where('is_primary', false)->firstOrFail();
 
     $product->update(['name' => 'Nama dari admin']);
@@ -92,7 +107,11 @@ it('preserves edits, stock and reservations when rerun', function () {
     $customPhoto->update(['image_url' => '/storage/admin-travel.webp']);
     $user->update(['password' => 'changed-password-test']);
     $setting->update(['value' => 'Nama toko dari admin']);
-    $banner->update(['title' => 'Banner dari admin']);
+    $banner->update(['title' => 'Banner dari admin', 'image_desktop_url' => '/storage/admin-banner.webp', 'image_mobile_url' => '/img/tumbler/hero.webp']);
+    $category->update(['image_url' => null]);
+    $customCategory->update(['image_url' => '/storage/admin-category.webp']);
+    $galleryImage->update(['image_url' => '/img/tumbler/harian-putih.webp', 'alt_text' => 'Foto dari editor']);
+    $newProductPage->update(['hero_image_url' => '/img/tumbler/sedotan-pink.webp', 'story_image_url' => '/storage/admin-story.webp']);
     $deletedImage->update(['image_url' => '/img/tumbler/harian-pink.webp']);
     $deletedImage->delete();
 
@@ -115,6 +134,15 @@ it('preserves edits, stock and reservations when rerun', function () {
         ->and(Hash::check('changed-password-test', $user->refresh()->password))->toBeTrue()
         ->and($setting->refresh()->value)->toBe('Nama toko dari admin')
         ->and($banner->refresh()->title)->toBe('Banner dari admin')
+        ->and($banner->image_desktop_url)->toBe('/storage/admin-banner.webp')
+        ->and($banner->image_mobile_url)->toBe('/img/tumbler/site/hero-mobile.webp')
+        ->and($category->refresh()->image_url)->toBe('/img/tumbler/categories/tumbler-sedotan.webp')
+        ->and($customCategory->refresh()->image_url)->toBe('/storage/admin-category.webp')
+        ->and(GalleryImage::count())->toBe(3)
+        ->and($galleryImage->refresh()->image_url)->toBe('/img/tumbler/products/harian-01.webp')
+        ->and($galleryImage->alt_text)->toBe('Foto dari editor')
+        ->and($newProductPage->refresh()->hero_image_url)->toBe('/img/tumbler/products/sedotan-01.webp')
+        ->and($newProductPage->story_image_url)->toBe('/storage/admin-story.webp')
         ->and($deletedImage->refresh()->trashed())->toBeTrue()
         ->and($deletedImage->image_url)->toBe('/img/tumbler/harian-pink.webp');
 });

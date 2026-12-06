@@ -163,8 +163,8 @@ export default function ContactIndex({
             <div className="bg-white text-[13px] text-ink [&_a]:text-[12px] [&_button]:text-[12px] [&_input]:text-[13px] [&_label]:text-[12px] [&_p]:text-[13px] [&_select]:text-[13px] [&_textarea]:text-[13px]">
                 <section className="relative h-[320px] overflow-hidden sm:h-[340px]">
                     <img
-                        src="/img/tumbler/hero.webp"
-                        alt="Ilustrasi koleksi Tumbler"
+                        src="/img/tumbler/site/contact.webp"
+                        alt="Botol minum dengan irisan lemon"
                         className="absolute inset-0 h-full w-full object-cover object-[65%_45%]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-white via-white/88 to-white/0" />

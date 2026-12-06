@@ -66,7 +66,7 @@ function HeroSection({ page }: { page: Page }) {
                 </div>
                 <div className="relative min-h-[360px] lg:min-h-[500px]">
                     <div className="absolute inset-x-[8%] bottom-[8%] h-[28%] rounded-[50%] bg-primary/10 blur-3xl" />
-                    <img src={page.hero_image_url} alt={page.product_name} className="absolute inset-0 h-full w-full object-cover object-center mix-blend-multiply" />
+                    <img src={page.hero_image_url} alt={page.product_name} className="absolute inset-0 h-full w-full object-cover object-center" />
                 </div>
             </div>
         </section>

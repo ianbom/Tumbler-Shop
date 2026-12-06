@@ -58,7 +58,7 @@ Tujuan utama adalah pembelian. Pengunjung perlu menemukan model yang cocok, mema
 
 Satu model tampil sebagai satu kartu dan satu halaman detail. Setiap kombinasi kapasitas dalam ml dan warna yang ditawarkan memiliki SKU, harga, dan stok tersedia sendiri. Detail menampilkan pemilih warna diikuti kapasitas dari `size` untuk warna yang dipilih.
 
-- Tampilkan pilihan warna lalu kapasitas dalam dua kelompok berlabel. Swatch menyertakan nama warna. Sediakan foto sesuai varian jika tersedia dan pakai foto model sebagai cadangan.
+- Tampilkan pilihan warna lalu kapasitas dalam dua kelompok berlabel. Tampilkan nama warna sebagai tombol teks. Di galeri, tampilkan foto varian jika tersedia atau gunakan foto model sebagai cadangan.
 - Saat kedua pilihan menentukan SKU, tampilkan harga dan stok SKU tersebut. Tampilkan harga awal tercoret hanya ketika ada diskon pada harga yang ditampilkan.
 - Tandai kapasitas yang habis dan nonaktifkan tombol opsinya. Daftar kapasitas hanya menampilkan kombinasi yang dijual untuk warna terpilih. Pertahankan pilihan lain agar pembeli dapat mengganti salah satu opsi dengan sengaja.
 - Batasi jumlah berdasarkan stok yang masih bisa ditambahkan. Bila stok berubah saat menambah barang, beri pesan di dekat tombol, perbarui ketersediaan, dan pertahankan pilihan pembeli. Tampilkan kapasitas dan warna SKU yang sama pada keranjang, checkout, dan rincian pesanan.

@@ -10,7 +10,6 @@ import {
     Package,
     Pause,
     Play,
-    Tag,
     Truck,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -55,7 +54,6 @@ type HomeSort = {
 
 type Props = {
     heroBanners: (Banner | null)[];
-    ctaBanner: Banner | null;
     mostLoved: (Omit<ProductCard, 'title'> & { name: string })[];
     homeCategories: Category[];
     homePromoCount: number;
@@ -68,7 +66,7 @@ const defaultBanner: Banner = {
     title: 'Jelajahi koleksi botol minum Tumbler',
     subtitle: null,
     image_desktop_url: '/img/tumbler/hero.webp',
-    image_mobile_url: null,
+    image_mobile_url: '/img/tumbler/site/hero-mobile.webp',
     button_text: null,
     button_url: null,
 };
@@ -238,32 +236,19 @@ function CategoryTile({
     name,
     label,
     image,
-    promo = false,
-    all = false,
 }: {
     href: string;
     name: string;
     label: string;
     image?: string | null;
-    promo?: boolean;
-    all?: boolean;
 }) {
-    const Icon = promo ? Tag : Grid2X2;
-
     return (
-        <Link
-            className="shop-home-category"
-            href={href}
-            data-promo={promo || undefined}
-        >
-            <div
-                className="shop-home-category-image"
-                data-all={all || undefined}
-            >
+        <Link className="shop-home-category" href={href}>
+            <div className="shop-home-category-image">
                 {image ? (
                     <img src={image} alt="" loading="lazy" decoding="async" />
                 ) : (
-                    <Icon size={40} aria-hidden="true" />
+                    <Grid2X2 size={40} aria-hidden="true" />
                 )}
             </div>
             <div className="shop-home-category-label">
@@ -587,7 +572,6 @@ function HomeInformation({
 
 export default function Welcome({
     heroBanners,
-    ctaBanner,
     mostLoved,
     homeCategories,
     homePromoCount,
@@ -618,32 +602,26 @@ export default function Welcome({
                                 <h2 id="home-categories">Kategori Produk</h2>
                                 <p>Pilihan kategori Tumbler</p>
                             </div>
-                            <Link
-                                href={list.url()}
-                                className="shop-home-section-link"
-                            >
-                                Lihat semua
-                                <ArrowRight size={14} aria-hidden="true" />
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-4">
+                                <Link
+                                    href={list.url({
+                                        query: { type: 'discount' },
+                                    })}
+                                    className="shop-home-section-link"
+                                >
+                                    Promo ({formatCount.format(homePromoCount)})
+                                </Link>
+                                <Link
+                                    href={list.url()}
+                                    className="shop-home-section-link"
+                                >
+                                    Lihat semua
+                                    <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                            </div>
                         </div>
                         <div className="shop-home-grid">
-                            <CategoryTile
-                                href={list.url()}
-                                name="Semua"
-                                label="Lihat semua produk"
-                                all
-                            />
-                            <CategoryTile
-                                href={list.url({ query: { type: 'discount' } })}
-                                name="Promo"
-                                label={
-                                    formatCount.format(homePromoCount) +
-                                    ' produk'
-                                }
-                                image={ctaBanner?.image_desktop_url}
-                                promo
-                            />
-                            {homeCategories.map((category) => (
+                            {homeCategories.slice(0, 4).map((category) => (
                                 <CategoryTile
                                     key={category.id}
                                     href={list.url({

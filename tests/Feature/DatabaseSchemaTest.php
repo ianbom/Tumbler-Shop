@@ -65,6 +65,17 @@ it('preserves configured payment expiry when defaults are seeded again', functio
     expect(DB::table('site_settings')->where('key', 'payment_expiry_duration')->value('value'))->toBe('30');
 });
 
+it('guards consolidation and rollback when the ledger follows the old migration chain', function () {
+    $checkpoint = require database_path('migrations/2026_12_03_000002_simplify_tumbler_catalog.php');
+    DB::table('migrations')->insert([
+        'migration' => '2025_08_14_170933_add_two_factor_columns_to_users_table',
+        'batch' => 1,
+    ]);
+
+    expect(fn () => $checkpoint->up())->toThrow(RuntimeException::class, 'Selesaikan migrasi lama')
+        ->and(fn () => $checkpoint->down())->toThrow(RuntimeException::class, 'Batch migrasi lama');
+});
+
 it('stores DOKU payment identities without legacy gateway columns', function () {
     expect(Schema::hasColumns('payments', [
         'provider_reference', 'create_request_id', 'checkout_url', 'expires_at', 'last_synced_at',

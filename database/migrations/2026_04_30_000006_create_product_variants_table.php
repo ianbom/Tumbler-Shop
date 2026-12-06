@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -12,12 +13,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->string('sku', 100)->unique();
-            $table->string('barcode', 100)->nullable();
-            $table->string('variant_name', 180)->default('Default Title');
             $table->string('color_name', 100)->nullable();
             $table->string('color_hex', 20)->nullable();
             $table->string('size', 100)->nullable();
-            $table->string('package_type', 150)->nullable();
             $table->decimal('regular_price', 15, 2)->nullable();
             $table->decimal('sale_price', 15, 2)->nullable();
             $table->integer('stock')->default(0);
@@ -35,9 +33,14 @@ return new class extends Migration
             $table->index('sku');
             $table->index('color_name');
             $table->index('size');
-            $table->index('package_type');
             $table->index('is_active');
         });
+
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
+            DB::statement('ALTER TABLE product_variants ADD CONSTRAINT product_variants_stock_non_negative CHECK (stock >= 0)');
+            DB::statement('ALTER TABLE product_variants ADD CONSTRAINT product_variants_reserved_stock_non_negative CHECK (reserved_stock >= 0)');
+            DB::statement('ALTER TABLE product_variants ADD CONSTRAINT product_variants_reserved_stock_lte_stock CHECK (reserved_stock <= stock)');
+        }
     }
 
     public function down(): void

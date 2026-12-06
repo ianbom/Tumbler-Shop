@@ -71,8 +71,6 @@ const ProductShoppingInformation = runInNewContext(
         ShieldCheck: 'qa-shield',
         PackageCheck: 'qa-package-check',
         Headphones: 'qa-headphones',
-        Truck: 'qa-truck',
-        Package: 'qa-package',
         MessageCircle: 'qa-message',
         ArrowUpRight: 'qa-arrow',
         Plus: 'qa-plus',
@@ -103,8 +101,6 @@ for (const label of [
     'Secure Shopping',
     'Careful Packaging',
     'Customer Support',
-    'Shipping Information',
-    'Order Processing',
     'Product Care Guide',
     'Shipping & Delivery',
     'Returns & Exchanges',
@@ -113,12 +109,7 @@ for (const label of [
 ]) {
     assert.ok(copy.includes(label), label);
 }
-assert.ok(
-    copy.indexOf('Secure Shopping') < copy.indexOf('Shipping Information'),
-);
-assert.ok(
-    copy.indexOf('Order Processing') < copy.indexOf('Product Care Guide'),
-);
+assert.ok(copy.indexOf('Secure Shopping') < copy.indexOf('Product Care Guide'));
 assert.ok(copy.indexOf('Returns & Exchanges') < copy.indexOf('Need Help?'));
 assert.equal(
     initial.find((element) => element.type === 'a').props.href,
@@ -126,7 +117,7 @@ assert.equal(
 );
 assert.doesNotMatch(
     copy,
-    /Ships within 24 hours|Pick Up In Store|money.back|guaranteed refund/i,
+    /Shipping Information|Order Processing|Ships within 24 hours|Pick Up In Store|money.back|guaranteed refund/i,
 );
 
 roots()[0].props.onOpenChange(true);

@@ -27,7 +27,7 @@ return new class extends Migration
             $table->integer('length')->nullable();
             $table->integer('width')->nullable();
             $table->integer('height')->nullable();
-            $table->string('product_image_url')->nullable();
+            $table->text('product_image_url')->nullable();
             $table->timestamps();
 
             $table->index('order_id');

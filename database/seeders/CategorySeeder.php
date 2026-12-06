@@ -19,7 +19,16 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $slug => $name) {
-            Category::withTrashed()->firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]);
+            $image = "/img/tumbler/categories/{$slug}.webp";
+            $category = Category::withTrashed()->firstOrCreate(['slug' => $slug], [
+                'name' => $name,
+                'image_url' => $image,
+                'is_active' => true,
+            ]);
+
+            if ($category->image_url === null && ! $category->trashed()) {
+                Category::whereKey($category->id)->whereNull('image_url')->update(['image_url' => $image]);
+            }
         }
     }
 }

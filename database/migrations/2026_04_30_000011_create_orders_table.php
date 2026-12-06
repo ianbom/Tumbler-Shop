@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -49,6 +50,12 @@ return new class extends Migration
             $table->index('shipping_status');
             $table->index('source_channel');
         });
+
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
+            DB::statement("ALTER TABLE orders ADD CONSTRAINT orders_payment_status_allowed CHECK (payment_status IN ('pending','paid','failed','cancelled','expired','refunded','partially_refunded'))");
+            DB::statement("ALTER TABLE orders ADD CONSTRAINT orders_order_status_allowed CHECK (order_status IN ('pending_payment','paid','processing','ready_to_ship','shipment_created','shipped','delivered','completed','cancelled','payment_failed','payment_expired','shipment_failed','shipment_problem','lost','returned','refunded'))");
+            DB::statement("ALTER TABLE orders ADD CONSTRAINT orders_shipping_status_allowed CHECK (shipping_status IN ('not_created','creating','confirmed','allocated','picked','in_transit','delivered','cancelled','failed','problem','lost','returned'))");
+        }
     }
 
     public function down(): void

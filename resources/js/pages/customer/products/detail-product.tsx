@@ -1,18 +1,15 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowUpRight,
-    Check,
     ChevronDown,
     ChevronUp,
     Headphones,
     Heart,
     MessageCircle,
     Minus,
-    Package,
     PackageCheck,
     Plus,
     ShieldCheck,
-    Truck,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -664,73 +661,34 @@ function StylePicker({
     return (
         <section className="mt-6">
             <h2 className="mb-3 text-sm font-black uppercase">Warna</h2>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            <div className="flex flex-wrap gap-2">
                 {colorVariants.slice(0, 8).map((variant) => {
-                    const colorAvailable = variants.some(
+                    const color = variantColor(variant);
+                    const availableVariant = variants.find(
                         (candidate) =>
-                            variantColor(candidate) === variantColor(variant) &&
+                            variantColor(candidate) === color &&
                             candidate.available_stock > 0,
                     );
-                    const isSelected = selectedColor === variantColor(variant);
-                    const variantImage = variant.image_url;
+                    const isSelected = selectedColor === color;
 
                     return (
                         <button
-                            key={variantColor(variant)}
+                            key={color}
                             type="button"
-                            disabled={!colorAvailable}
+                            disabled={!availableVariant}
                             aria-pressed={isSelected}
-                            onClick={() => {
-                                const nextVariant = variants.find(
-                                    (candidate) =>
-                                        variantColor(candidate) ===
-                                            variantColor(variant) &&
-                                        candidate.available_stock > 0,
-                                );
-
-                                onSelectVariant(nextVariant?.id ?? variant.id);
-                            }}
-                            className={`border p-2 text-left transition-colors ${
+                            onClick={() =>
+                                onSelectVariant(
+                                    availableVariant?.id ?? variant.id,
+                                )
+                            }
+                            className={`min-h-11 border px-4 text-sm font-black transition-colors ${
                                 isSelected
-                                    ? 'border-primary bg-surface-soft text-primary'
+                                    ? 'border-primary bg-surface-soft text-primary underline underline-offset-4'
                                     : 'border-input bg-white hover:border-primary'
-                            } ${!colorAvailable ? 'cursor-not-allowed opacity-45' : ''}`}
+                            } ${!availableVariant ? 'cursor-not-allowed opacity-45' : ''}`}
                         >
-                            <span className="block aspect-[1.7] bg-surface-soft p-1">
-                                {variantImage ? (
-                                    <img
-                                        src={variantImage}
-                                        alt={variant.color_name ?? ''}
-                                        className="h-full w-full object-contain"
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
-                                ) : (
-                                    <span
-                                        aria-hidden="true"
-                                        className="block h-full w-full border border-input"
-                                        style={{
-                                            backgroundColor:
-                                                variant.color_hex ?? undefined,
-                                        }}
-                                    />
-                                )}
-                            </span>
-                            {(variant.color_name ?? variant.color_hex) && (
-                                <span className="mt-2 flex items-center gap-1.5 text-[11px] font-black uppercase">
-                                    {isSelected && (
-                                        <Check
-                                            size={14}
-                                            aria-hidden="true"
-                                            className="shrink-0"
-                                        />
-                                    )}
-                                    <span className="truncate">
-                                        {variant.color_name ??
-                                            variant.color_hex}
-                                    </span>
-                                </span>
-                            )}
+                            {color}
                         </button>
                     );
                 })}
@@ -828,18 +786,6 @@ function ProductShoppingInformation() {
         { title: 'Careful Packaging', icon: PackageCheck },
         { title: 'Customer Support', icon: Headphones },
     ];
-    const shippingInformation = [
-        {
-            title: 'Shipping Information',
-            body: 'Shipping options and delivery costs are calculated during checkout.',
-            icon: Truck,
-        },
-        {
-            title: 'Order Processing',
-            body: 'Orders are prepared for shipment after payment confirmation.',
-            icon: Package,
-        },
-    ];
     const sections = [
         {
             title: 'Product Care Guide',
@@ -883,27 +829,6 @@ function ProductShoppingInformation() {
                     </li>
                 ))}
             </ul>
-
-            <section
-                aria-label="Shipping and order information"
-                className="divide-y divide-hairline rounded-lg border border-hairline bg-white"
-            >
-                {shippingInformation.map(({ title, body, icon: Icon }) => (
-                    <div key={title} className="flex items-start gap-3 p-4">
-                        <Icon
-                            aria-hidden="true"
-                            className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-                            strokeWidth={1.7}
-                        />
-                        <div className="min-w-0">
-                            <h3 className="text-sm font-semibold">{title}</h3>
-                            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                {body}
-                            </p>
-                        </div>
-                    </div>
-                ))}
-            </section>
 
             <section
                 aria-label="Product information"

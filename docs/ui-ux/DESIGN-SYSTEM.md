@@ -14,7 +14,7 @@ Gunakan nilai dan nama warna dari [palet storefront](../../design.md#warna-dan-t
 | --- | --- |
 | Tombol utama | Latar merah, isi putih. Hover dan saat ditekan memakai merah tua. |
 | Tombol sekunder dan input | Latar putih. Tombol sekunder memakai teks dan garis merah. Input memakai teks gelap dan garis kontrol. |
-| Chip, varian, dan filter | Pilihan aktif memakai latar pink muda, teks dan garis merah, serta tanda centang. Tampilkan nama warna pada swatch. |
+| Chip, varian, dan filter | Pilihan aktif memakai latar pink muda, teks dan garis merah, serta tanda centang. Untuk pemilih warna di detail produk, gunakan tombol teks dan tandai pilihan aktif dengan garis bawah. |
 | Fokus keyboard | Garis fokus 2 px dengan jarak 2 px dari kontrol. Pada chip yang dapat digulir, garis berada di dalam agar tetap terlihat. Gunakan merah di atas putih atau pink muda, dan putih di footer merah tua. Tombol bantuan dan kontrol banner memakai garis putih di dalam garis merah agar fokus terlihat pada beragam latar. |
 | Promo dan ringkasan | Harga promo merah pada latar terang. Pita promo merah berteks putih. Ringkasan keranjang dan checkout memakai pink muda dengan teks gelap. |
 | Kesalahan, berhasil, dan stok habis | Kesalahan memakai teks merah dengan pesan di dekat kontrol. Keberhasilan dan stok habis memakai teks gelap dengan label yang menjelaskan status. Cap stok habis pada foto produk berlatar putih. |
@@ -98,7 +98,7 @@ Google Fonts memasok Poppins, Cormorant Garamond, Inter, dan Jost. Blade juga me
 | Penjualan dan pemasaran | Badge pembayaran/pesanan/pengiriman dan tanda sudah dibaca. Gunakan teks status bersama warna. | [Penjualan](../../resources/js/pages/admin/sales/shared.tsx) · [Pemasaran](../../resources/js/pages/admin/marketing/shared.tsx) |
 | Umpan balik | Pola kesalahan per bidang, toast Sonner, kontrol nonaktif saat mengirim, dan dialog konfirmasi pada tindakan yang memerlukannya. | [Primitif UI](../../resources/js/components/ui) · [Pesan flash](../../resources/js/hooks/use-flash-toast.ts) |
 
-Lucide menyediakan ikon untuk navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Logo, gambar login, hero cadangan, serta aset galeri berasal dari `public/`. Konten juga dapat memakai URL gambar dari backend. Halaman tentang, galeri, dan akun memuat beberapa foto Unsplash. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Logo](../../public/logo-shay) · [Aset toko](../../public/img) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
+Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Foto stok tumbler untuk beranda, kategori, akun, galeri, jurnal, kontak, dan kebijakan disajikan sebagai WebP lokal. Beranda punya crop desktop dan seluler. Konten kelolaan admin mengambil gambar dari backend. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Aset toko](../../public/img/tumbler) · [Kredit foto dan lisensi](../../public/img/tumbler/products/credits.txt) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
 
 ## Aksesibilitas dan selisih yang tercatat
 

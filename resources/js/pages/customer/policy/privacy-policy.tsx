@@ -278,7 +278,7 @@ export default function PrivacyPolicy() {
                             {/* Placeholder for the design image */}
                             <div className="absolute inset-0 flex items-center justify-end">
                                 <img
-                                    src="/images/privacy-hero.png"
+                                    src="/img/tumbler/site/policy.webp"
                                     alt=""
                                     className="h-full max-h-[26rem] w-auto object-contain"
                                     onError={(e) => {

@@ -53,13 +53,7 @@ type PageProps = {
     suggestedProducts: SuggestedProduct[];
 };
 
-const fallbackImages = [
-    'https://www.100percent.com/cdn/shop/files/59057-00001-P_1.jpg?v=1764788225&width=1100',
-    'https://www.100percent.com/cdn/shop/files/SP26_SPEEDCRAFT_SL_60008-00025_3Q.jpg?v=1772487312&width=500',
-    'https://www.100percent.com/cdn/shop/files/2000x2000-eComm_20PDP-Casual_Staple_20Tee_0010_Layer_2015.jpg?v=1764633157&width=1200',
-    'https://www.100percent.com/cdn/shop/files/2000x2000-eComm_20PDP-Casual_Region_20Tee_0001_Layer_2030.jpg?v=1764633177&width=1200',
-    'https://www.100percent.com/cdn/shop/files/FA25_LS_OS_TEE_REGION__2020142-10002_F-002.jpg?v=1764633155&width=1100',
-];
+const fallbackImage = '/img/tumbler/products/harian-01.webp';
 
 const formatPrice = (price: number | null) =>
     price === null
@@ -227,7 +221,7 @@ export default function MyCart({
                                             <span />
                                         </div>
 
-                                        {cartItems.map((item, index) => {
+                                        {cartItems.map((item) => {
                                             const isUpdating =
                                                 processingItemId === item.id &&
                                                 processingAction === 'update';
@@ -253,11 +247,7 @@ export default function MyCart({
                                                         item.available_stock,
                                                     );
                                             const image =
-                                                item.image ??
-                                                fallbackImages[
-                                                    index %
-                                                        fallbackImages.length
-                                                ];
+                                                item.image ?? fallbackImage;
 
                                             return (
                                                 <article
@@ -570,7 +560,7 @@ function SuggestedProducts({ products }: { products: SuggestedProduct[] }) {
                 You May Also Like
             </h2>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                {products.slice(0, 4).map((product, index) => (
+                {products.slice(0, 4).map((product) => (
                     <Link
                         key={product.id}
                         href={detail.url({ query: { product: product.slug } })}
@@ -578,12 +568,7 @@ function SuggestedProducts({ products }: { products: SuggestedProduct[] }) {
                     >
                         <div className="flex h-48 w-full items-center justify-center bg-surface-soft p-2 sm:h-56">
                             <img
-                                src={
-                                    product.image ??
-                                    fallbackImages[
-                                        index % fallbackImages.length
-                                    ]
-                                }
+                                src={product.image ?? fallbackImage}
                                 alt={product.title}
                                 className="h-full w-full object-contain"
                                 loading="lazy"

@@ -28,7 +28,7 @@ type Props = {
     filters: { search: string; category: string; sort: 'latest' | 'oldest' };
 };
 
-const heroImage = '/img/tumbler/hero.webp';
+const heroImage = '/img/tumbler/site/journal.webp';
 
 export default function Blog({ articles, categories, filters }: Props) {
     const { data, setData, get, processing } = useForm({
@@ -46,7 +46,7 @@ export default function Blog({ articles, categories, filters }: Props) {
             <Head title="Jurnal Tumbler"><meta name="description" content="Panduan memilih dan merawat tumbler." /></Head>
             <div className="bg-white text-[14px] text-ink">
                 <section className="relative h-[320px] overflow-hidden sm:h-[340px]">
-                    <img src={heroImage} alt="Ilustrasi koleksi Tumbler" className="absolute inset-0 h-full w-full object-cover object-[65%_45%]" />
+                    <img src={heroImage} alt="Dua gelas tumbler logam dengan sedotan pakai ulang" className="absolute inset-0 h-full w-full object-cover object-[65%_45%]" />
                     <div className="absolute inset-0 bg-gradient-to-r from-white via-white/88 to-white/0" />
                     <div className="relative mx-auto flex h-full max-w-[1640px] items-center px-7 py-9 sm:px-11 lg:px-[76px]"><div className="max-w-[390px]">
                         <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.04em] uppercase"><span className="h-px w-6 bg-primary" />Jurnal Tumbler</p>

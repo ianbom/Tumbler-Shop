@@ -1,4 +1,4 @@
-// Skema fisik dari 52 migrasi Laravel pada MySQL.
+// Skema fisik dari 39 migrasi Laravel gabungan pada MySQL.
 // Referensi polimorfik dan pengenal eksternal dicatat sebagai kolom tanpa FK.
 
 Project Tumbler {

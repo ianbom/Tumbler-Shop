@@ -175,7 +175,7 @@ export default function ShippingPolicy() {
                         <div className="relative hidden min-h-72 md:block lg:min-h-96">
                             <div className="absolute inset-0 flex items-center justify-end">
                                 <img
-                                    src="/images/privacy-hero.png"
+                                    src="/img/tumbler/site/policy.webp"
                                     alt=""
                                     className="h-full max-h-[26rem] w-auto object-contain"
                                     onError={(e) => {

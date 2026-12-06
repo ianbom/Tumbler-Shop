@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -21,11 +22,21 @@ return new class extends Migration
             $table->string('currency', 10)->default('IDR');
             $table->timestamp('paid_at')->nullable();
             $table->timestamp('expired_at')->nullable();
+            $table->timestamp('expires_at')->nullable()->index();
+            $table->timestamp('last_synced_at')->nullable();
+            $table->text('failure_reason')->nullable();
             $table->json('raw_response')->nullable();
             $table->timestamps();
 
+            $table->unique('order_id');
             $table->index(['order_id', 'transaction_status']);
+            $table->index(['transaction_status', 'created_at']);
+            $table->index('last_synced_at');
         });
+
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
+            DB::statement("ALTER TABLE payments ADD CONSTRAINT payments_transaction_status_allowed CHECK (transaction_status IS NULL OR transaction_status IN ('pending','success','expired','failed'))");
+        }
     }
 
     public function down(): void

@@ -29,8 +29,8 @@ export default function AboutPage() {
                     </Link>
                 </section>
                 <img
-                    src="/img/tumbler/hero.webp"
-                    alt="Ilustrasi demo tiga model tumbler"
+                    src="/img/tumbler/site/about.webp"
+                    alt="Wadah minum tembaga dan dua gelas pakai ulang"
                     className="w-full rounded-xl"
                 />
             </div>

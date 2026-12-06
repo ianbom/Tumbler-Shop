@@ -1,4 +1,4 @@
-Kredit foto produk Tumbler
+Kredit foto Tumbler
 
 Foto digunakan sebagai ilustrasi katalog demo. Semua foto dipotong, diubah ukurannya, dan dikonversi ke WebP. Lisensi yang dicatat berlaku untuk setiap foto dan versi olahannya.
 
@@ -106,3 +106,85 @@ camp-01.webp
 John Beans · Flickr
 https://www.flickr.com/photos/147592390@N06/46869148484
 CC BY 2.0 · https://creativecommons.org/licenses/by/2.0/
+
+Foto halaman toko dan kategori
+
+hero.webp
+Ser Amantio di Nicolao · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:A_basket_of_pink_tumblers_at_Safeway.jpg
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0
+
+site/hero-mobile.webp
+Ser Amantio di Nicolao · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:A_basket_of_pink_tumblers_at_Safeway.jpg
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0
+
+site/gallery.webp
+No ho posa. · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Ampolles_d%27aigua_reutilitzables_de_materials_diversos.jpg
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+site/about.webp
+Anil Gurung · WordPress Photo Directory
+https://wordpress.org/photos/photo/27167a1eb6/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+site/contact.webp
+Tilak Bahadur Karki · WordPress Photo Directory
+https://wordpress.org/photos/photo/4586a13267/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+site/journal.webp
+Jeremy T. Hetzel · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Kentucky_Derby_in_St._John%27s_-_2_mint_juleps.jpg
+CC BY 2.0 · https://creativecommons.org/licenses/by/2.0
+
+site/auth.webp
+vanshikawadhwa · WordPress Photo Directory
+https://wordpress.org/photos/photo/1046946388/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+site/policy.webp
+Rashed Hossain · WordPress Photo Directory
+https://wordpress.org/photos/photo/9276a1d3e0/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+site/collection-travel.webp
+bfishadow · Flickr
+https://www.flickr.com/photos/61368956@N00/50092126643
+CC BY 2.0 · https://creativecommons.org/licenses/by/2.0/
+
+site/collection-daily.webp
+Sohail Anwar · WordPress Photo Directory
+https://wordpress.org/photos/photo/5256a05c6e/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+categories/tumbler-tutup-putar.webp
+Tanbir Ahmod · WordPress Photo Directory
+https://wordpress.org/photos/photo/69065967a1/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+categories/tumbler-sedotan.webp
+vanshikawadhwa · WordPress Photo Directory
+https://wordpress.org/photos/photo/1046946388/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+categories/tumbler-tutup-flip.webp
+Rashed Hossain · WordPress Photo Directory
+https://wordpress.org/photos/photo/6736a1d3eb/
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+categories/tumbler-olahraga.webp
+Smjdjwkk · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:A_water_bottle.jpg
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0
+
+categories/tumbler-mug.webp
+Helmuts Rudzītis · Flickr
+https://www.flickr.com/photos/62866458@N00/6865998017
+CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0/
+
+categories/tumbler-termos.webp
+Based5290 · Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:18oz_Thermos_hydration_bottle.jpg
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0

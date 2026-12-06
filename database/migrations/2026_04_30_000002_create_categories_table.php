@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('slug', 180)->unique();
             $table->text('description')->nullable();
-            $table->string('image_url')->nullable();
+            $table->text('image_url')->nullable();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->softDeletes();

@@ -71,7 +71,7 @@ type Props = {
     filters: Filters;
 };
 
-const FALLBACK_IMAGE = '/img/hasan-almasi-_X2UAmIcpko-unsplash.webp';
+const FALLBACK_IMAGE = '/img/tumbler/products/harian-01.webp';
 
 const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {

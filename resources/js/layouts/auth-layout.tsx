@@ -51,7 +51,7 @@ export default function AuthLayout({
             <div className="relative hidden bg-surface-soft lg:block">
                 <div className="absolute inset-0 grid place-items-center p-8 xl:p-12">
                     <img
-                        src="/img/tumbler/hero.webp"
+                        src="/img/tumbler/site/auth.webp"
                         alt=""
                         className="max-h-full w-full object-contain"
                     />

@@ -25,7 +25,7 @@ Tumbler adalah nama kerja. Proyek ini mengadaptasi storefront AxeGear yang sudah
 - Storefront mencakup beranda, katalog, pencarian, filter, kategori, koleksi, detail produk, dan konten bantuan toko. Pertahankan dukungan halaman dan tautan marketplace yang sudah tersedia saat konten relevan.
 - Akun pembeli mencakup profil, alamat, wishlist, keranjang, checkout, voucher, riwayat, status pesanan, dan notifikasi sesuai akses yang berlaku.
 - Admin mengelola produk, gambar, varian, kategori/koleksi, stok dan log, promosi, konten, pelanggan, pesanan, pembayaran, serta pengiriman. Pertahankan kontrol akses dan audit yang berlaku.
-- Konversi mencakup konten dan aset toko, data katalog tumbler, serta pemilihan SKU berdasarkan kapasitas dan warna. Penggantian provider, guest checkout, penambahan sistem ulasan, marketplace multi-penjual, dan otomasi refund berada di luar cakupan konversi.
+- Konversi mencakup konten dan aset toko, data katalog tumbler, serta pemilihan SKU berdasarkan kapasitas dan warna. Penggantian provider, guest checkout, penambahan sistem ulasan, dan marketplace multi-penjual berada di luar cakupan konversi.
 
 ## Persyaratan dan dependensi
 
@@ -58,6 +58,7 @@ PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan pro
 - **Varian** adalah kombinasi kapasitas dan warna yang benar-benar dijual. Setiap varian punya SKU unik, stok, dan foto opsional. Harga normal, berat, serta dimensi pengiriman wajib untuk SKU aktif. Kartu memakai harga efektif SKU aktif termurah yang cocok dengan filter. Gunakan SKU terpilih pada penambahan ke keranjang dan pencatatan pesanan.
 - **Ketersediaan** bergantung pada status aktif SKU dan stok setelah reservasi. Pilihan yang tidak valid atau habis dinyatakan di detail produk. Alur keranjang dan checkout memeriksa ulang stok dan harga melalui backend.
 - **Pembayaran dan pengiriman** mengikuti alur yang tersedia. DOKU memproses pembayaran QRIS. Biteship menghitung ongkir serta melacak pengiriman. Permintaan checkout atau webhook yang dikirim ulang harus menjaga konsistensi status, stok, dan pesanan.
+- **Penjualan final.** Tumbler tidak menyediakan refund. Pesanan tidak dapat dibatalkan setelah pembayaran berhasil, meski pesanan belum diproses atau dikirim. [Aturan bisnis](docs/product/BUSINESS-RULES.md#pembayaran-pengiriman-dan-pesanan)
 - **Data toko**. Gunakan informasi produk, foto, merek, kontak, dan kebijakan yang disetujui pemilik. Pertahankan SKU dan snapshot pada riwayat pesanan yang sudah ada. Jalankan penggantian katalog hanya di lingkungan yang sudah ditetapkan untuk pekerjaan tersebut.
 
 ## Perjalanan pengguna

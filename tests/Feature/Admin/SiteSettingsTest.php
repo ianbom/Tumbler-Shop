@@ -23,17 +23,48 @@ it('opens the store settings from the existing contact settings URL', function (
             ->where('activeSection', 'store'));
 });
 
-it('seeds Tumbler settings without inventing contact or dispatch details', function () {
+it('seeds Tumbler demo settings for Keputih, Sukolilo', function () {
     $this->seed(SiteSettingSeeder::class);
 
     $values = SiteSetting::query()->pluck('value', 'key')->all();
 
-    expect($values['store_name'])->toBe('Tumbler')
-        ->and($values['shipping_couriers'])->toBe('jnt,jne')
+    expect($values)->toMatchArray([
+        'store_name' => 'Tumbler',
+        'store_email' => 'halo@tumbler.example.test',
+        'store_phone' => '+6280000000000',
+        'store_address' => 'Keputih, Sukolilo, Surabaya, Jawa Timur 60111',
+        'origin_district' => 'Sukolilo',
+        'store_postal_code' => '60111',
+        'store_latitude' => '-7.2938',
+        'store_longitude' => '112.8056',
+        'shipping_couriers' => 'jnt,jne',
+    ])
         ->and(array_keys($values))->not->toContain(
-            'store_email', 'store_phone', 'store_address', 'store_latitude', 'store_longitude',
             'shipper_name', 'shipper_phone', 'whatsapp_number', 'contact_phone', 'origin_address', 'contact_address',
+            'origin_biteship_area_id',
         );
+});
+
+it('preserves canonical and legacy site settings when seeding demo defaults', function () {
+    SiteSetting::query()->create(['key' => 'whatsapp_number', 'value' => '+6280000000001']);
+    SiteSetting::query()->create(['key' => 'store_latitude', 'value' => '-7.2']);
+
+    $this->seed(SiteSettingSeeder::class);
+
+    $settings = app(SiteSettingService::class);
+
+    expect($settings->get('store_phone'))->toBe('+6280000000001')
+        ->and($settings->get('store_latitude'))->toBe('-7.2');
+});
+
+it('seeds only base site settings outside local and testing', function () {
+    $this->app['env'] = 'production';
+
+    (new SiteSettingSeeder)->run();
+
+    expect(SiteSetting::query()->pluck('key')->all())->toEqualCanonicalizing([
+        'store_name', 'footer_text', 'shipping_couriers', 'payment_expiry_duration', 'payment_service_fee',
+    ]);
 });
 
 it('resolves legacy identities with canonical values taking precedence', function (string $alias, string $canonical) {

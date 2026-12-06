@@ -40,7 +40,7 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
         ->and(ProductVariant::query()->catalogPriced()->count())->toBe(70)
         ->and(ProductVariant::where('is_active', true)->where('stock', 0)->sole()->sku)->toBe('TMB-HARIAN-750-PINK')
         ->and(SiteSetting::where('key', 'store_name')->sole()->value)->toBe('Tumbler')
-        ->and(SiteSetting::whereIn('key', ['store_email', 'store_phone', 'store_latitude'])->exists())->toBeFalse()
+        ->and(SiteSetting::where('key', 'store_postal_code')->sole()->value)->toBe('60111')
         ->and(Page::where('slug', 'care-guide')->exists())->toBeTrue()
         ->and(User::where('email', 'admin@tumbler.example.test')->sole()->role)->toBe('admin');
 

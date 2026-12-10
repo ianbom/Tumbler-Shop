@@ -31,6 +31,7 @@ class ProductBrowsingService
         return [
             'canRegister' => Features::enabled(Features::registration()),
             'heroBanners' => fn () => $this->activeBanners('homepage')->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
+            'heroFilters' => fn () => $this->heroFilters(),
             'promoBanner' => fn () => $this->bannerCard($this->activeBanners('homepage')->skip(1)->first()),
             'ctaBanner' => fn () => $this->bannerCard($this->activeBanners('cta')->first()),
             'collectionBanners' => fn () => $this->activeBanners('collection')->limit(2)->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
@@ -53,6 +54,27 @@ class ProductBrowsingService
 
                 return $products->limit(12)->get()->map(fn (Product $product) => $this->productCard($product));
             },
+        ];
+    }
+
+    private function heroFilters(): array
+    {
+        $variants = ProductVariant::query()
+            ->catalogPriced()
+            ->whereHas('product', fn (Builder $query) => $query->where('status', 'published'))
+            ->distinct()
+            ->orderBy('color_name')->orderBy('color_hex')
+            ->get(['size', 'color_name', 'color_hex']);
+
+        return [
+            'sizes' => $variants->pluck('size')->filter(fn (?string $size) => filled($size))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all(),
+            'colors' => $variants
+                ->filter(fn (ProductVariant $variant) => preg_match('/^#(?:[a-f\d]{3}|[a-f\d]{6})$/iD', $variant->color_hex ?? ''))
+                ->map(fn (ProductVariant $variant) => [
+                    'name' => filled($variant->color_name) ? $variant->color_name : $variant->color_hex,
+                    'hex' => strtoupper($variant->color_hex),
+                ])
+                ->unique('hex')->values()->all(),
         ];
     }
 
@@ -383,7 +405,7 @@ class ProductBrowsingService
             ->when($filters['price'] === '410_830', fn ($query) => $query->whereRaw("{$price} between ? and ?", [410000, 830000]))
             ->when($filters['price'] === '830_1200', fn ($query) => $query->whereRaw("{$price} between ? and ?", [830000, 1200000]))
             ->when($filters['price'] === 'above_1200', fn ($query) => $query->whereRaw("{$price} > ?", [1200000]))
-            ->when($filters['color'] !== '', fn ($query) => $query->where('color_hex', $filters['color']))
+            ->when($filters['color'] !== '', fn ($query) => $query->whereRaw('lower(color_hex) = ?', [strtolower($filters['color'])]))
             ->when($filters['size'] !== '', fn ($query) => $query->where('size', $filters['size']));
     }
 

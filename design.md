@@ -89,12 +89,12 @@ Pratinjau sosial untuk halaman publik memakai judul dan deskripsi halaman. Gunak
 
 ### Warna dan tipografi
 
-Putih mendominasi storefront dan memberi latar netral untuk foto tumbler. Pink muda menandai pengumuman, pilihan aktif, dan ringkasan belanja. Merah mengarahkan pembeli ke tindakan utama. Palet ini berlaku di seluruh halaman dalam bingkai toko, termasuk halaman akun dan checkout.
+Putih mendominasi storefront dan memberi latar netral untuk foto tumbler. Pink muda menandai pilihan aktif dan ringkasan belanja. Merah mengarahkan pembeli ke tindakan utama. Palet ini berlaku di seluruh halaman dalam bingkai toko, termasuk halaman akun dan checkout.
 
 | Peran | Nilai | Pemakaian |
 | --- | --- | --- |
 | Putih | `#FFFFFF` | Halaman, header, kartu, galeri, dan teks di atas merah |
-| Pink muda | `#FFF1F4` | Bar pengumuman, chip terpilih, serta ringkasan keranjang dan checkout |
+| Pink muda | `#FFF1F4` | Chip terpilih serta ringkasan keranjang dan checkout |
 | Merah | `#B91C3C` | Tombol utama, harga promo, tautan, dan fokus pada latar terang |
 | Merah tua | `#8F1730` | Footer dan hover tombol utama |
 | Teks gelap | `#261B20` | Judul dan isi |
@@ -103,13 +103,13 @@ Putih mendominasi storefront dan memberi latar netral untuk foto tumbler. Pink m
 
 Gunakan tombol merah berteks putih untuk **Lihat katalog**, **Tambah ke keranjang**, **Lanjut ke checkout**, dan tindakan pembayaran. Tampilkan harga promo dengan teks merah pada latar terang. Ikuti [aturan warna per komponen](docs/ui-ux/DESIGN-SYSTEM.md#palet-target-storefront-tumbler) untuk fokus, pilihan aktif, dan umpan balik.
 
-- **Cormorant Garamond 500** untuk nama toko dan judul utama halaman. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan ukuran 26–34 px di ponsel. Mulai 768 px gunakan `clamp(34px, 5vw, 52px)`.
-- **Jost** untuk navigasi, kontrol form, filter, chip, harga, kartu katalog, dan footer. Gunakan bobot 400 untuk teks biasa, 500 untuk nama produk dan chip, serta 600–700 untuk label dan tindakan.
-- **Inter** menjadi font dasar bingkai toko. Halaman dengan gaya isi tersendiri mengikuti tipografi halamannya.
+- **Funnel Display** untuk nama toko dan judul utama. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan ukuran 26–34 px di ponsel. Mulai 768 px gunakan `clamp(34px, 5vw, 52px)`.
+- **Funnel Sans** untuk teks isi, navigasi, formulir, filter, dan harga di seluruh aplikasi.
 
 ### Bingkai toko dan katalog
 
-- Kontainer maksimum 1280 px dengan gutter 24 px, naik ke 32 px mulai 1024 px. Bar pengumuman pink muda setinggi 47 px berada di atas header putih. Header melekat saat digulir dengan baris utama minimum 92 px. Home, Shop, Kategori, dan Unggulan berjarak 16–24 px pada desktop. Kategori membuka daftar kategori aktif melalui hover, klik, atau keyboard. Di layar yang lebih kecil, daftar kategori dibuka dari panel menu. Pencarian mengisi sisa ruang di desktop, melebar di tablet, dan memakai baris tersendiri di bawah 768 px.
+- Navbar putih melekat saat digulir. Baris utama setinggi minimal 72 px pada ponsel dan 84 px mulai 768 px. Menu aktif bergaris bawah. Kategori membuka daftar kategori aktif melalui hover, klik, atau keyboard, serta lewat panel menu pada layar lebih kecil. Pencarian berbentuk pil selebar hingga 340 px dan memakai baris tersendiri di bawah 768 px.
+- Hero beranda memakai kontainer hingga 1280 px. Pada desktop, judul dan tindakan berada dalam dua kolom di atas foto. Filter kapasitas dan warna bertumpuk di sisi kiri bawah foto. Pada ponsel, judul, tindakan, foto, dan filter disusun vertikal. Tautan CS tersedia di hero.
 - Menu ponsel muncul dari kiri hingga 320 px. Keranjang muncul dari kanan hingga 420 px, dengan daftar barang atau keadaan kosong di tengah, subtotal dan tindakan di bawah. Footer merah tua berteks putih bertumpuk di ponsel dan memakai empat kolom mulai 768 px. Tombol bantuan merah di kanan bawah mengarah ke WhatsApp bila nomor resmi valid, atau ke kontak toko.
 - Pada lebar di bawah 1024 px, tombol **Filter** membuka panel kiri hingga 340 px. Mulai 1024 px, sidebar melekat selebar 240 px dengan jarak 48 px ke hasil. Kedua tampilan menyusun **Cari**, **Ketersediaan**, **Urutkan**, **Kategori**, lalu batas **Harga** dan tombol **Terapkan**. Dropdown urutan dan tautan kategori langsung memperbarui hasil. Kategori aktif memakai latar pink muda, garis merah, dan tanda centang.
 - Katalog memakai dua kolom di bawah 640 px dan tiga kolom mulai 640 px. Jarak kolom 12 px, naik ke 16 px mulai 768 px dan 24 px mulai 1024 px. Jarak baris desktop 48 px. Foto kartu berasio 1:1,22 dengan potongan `cover` dan radius 10 px, naik ke 12 px mulai 768 px.
@@ -125,7 +125,7 @@ Gunakan tombol merah berteks putih untuk **Lihat katalog**, **Tambah ke keranjan
 
 - Sediakan tautan lompat ke konten, fokus yang terlihat, label untuk ikon, dan penanda pilihan selain warna. Targetkan kontras minimal 4,5:1 untuk teks biasa dan 3:1 untuk teks besar, indikator fokus, dan komponen interaktif.
 - Saat panel dibuka, pindahkan fokus ke dalam panel. Tahan urutan Tab di dalam panel, tutup lewat **Escape**, lalu kembalikan fokus ke pemicu. Pada ponsel, usahakan area sentuh 44 × 44 px untuk tindakan utama. Pastikan tombol bantuan tidak menutupi aksi pembelian.
-- Hormati `prefers-reduced-motion` pada pengumuman, carousel, dan panel. Umumkan perubahan jumlah hasil, stok, harga, serta respons keranjang secara sopan kepada pembaca layar.
+- Hormati `prefers-reduced-motion` pada carousel dan panel. Umumkan perubahan jumlah hasil, stok, harga, serta respons keranjang secara sopan kepada pembaca layar.
 
 ## Acuan visual dan verifikasi
 

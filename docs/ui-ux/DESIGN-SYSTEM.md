@@ -62,21 +62,21 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 
 | Bagian | Aturan di sumber |
 | --- | --- |
-| Dasar | Poppins, Arial, sans-serif untuk `font-sans` dan `font-serif`. Angka tabular dipakai untuk nilai transaksi. |
-| Admin | Cormorant Garamond 500 untuk judul halaman, Jost untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
-| Bingkai toko | Inter pada `.shop-surface`, Poppins pada `.shop-main`. Navigasi, filter, chip, kartu, dan footer memakai Jost. |
-| Judul storefront | Cormorant Garamond 500. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
-| Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Cormorant Garamond. Panel ilustrasi pink muda tampil mulai `lg`. |
+| Dasar | Funnel Sans untuk `font-sans` dan Funnel Display untuk `font-serif`, dengan Arial sebagai cadangan. Angka tabular dipakai untuk nilai transaksi. |
+| Admin | Funnel Display untuk judul halaman. Funnel Sans untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
+| Bingkai toko | Funnel Sans untuk isi dan kontrol pada `.shop-surface` dan `.shop-main`. |
+| Judul storefront | Funnel Display. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
+| Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Funnel Display. Panel ilustrasi pink muda tampil mulai `lg`. |
 | Akun pembeli | Header pink muda dan kontainer toko hingga 1280 px. Chip navigasi membungkus di layar kecil, lalu menjadi sidebar putih 220 px mulai `lg`. Pilihan aktif memakai tanda centang dan status aksesibel. |
 | Radius dan elevasi | Token radius 2/4/6/8/12 px. Bayangan global untuk kontrol ringan, dropdown, dan modal. Kartu katalog beradius 10 px, menjadi 12 px mulai 768 px. |
 
-Google Fonts memasok Poppins, Cormorant Garamond, Inter, dan Jost. Blade juga meminta Jost dan Fraunces dari Bunny Fonts. Font cadangan mengikuti daftar keluarga CSS. [Tipografi CSS](../../resources/css/app.css#L1) · [Blade](../../resources/views/app.blade.php#L15) · [Auth](../../resources/js/layouts/auth-layout.tsx) · [Akun](../../resources/js/layouts/profile-layout.tsx)
+Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](../../resources/css/app.css#L9) · [Blade](../../resources/views/app.blade.php#L18) · [Auth](../../resources/js/layouts/auth-layout.tsx) · [Akun](../../resources/js/layouts/profile-layout.tsx)
 
 ## Tata letak responsif
 
 | Bagian | Perilaku |
 | --- | --- |
-| Kontainer dan header | Lebar hingga 1280 px. Gutter 24 px menjadi 32 px di 1024 px. Baris header sticky minimum 92 px. Pencarian berdiri sendiri di bawah 768 px. Navigasi teks tampil mulai 1024 px. |
+| Kontainer dan header | Lebar hingga 1280 px. Gutter 24 px menjadi 32 px di 1024 px. Baris header sticky minimum 72 px, naik ke 84 px mulai 768 px. Pencarian pil berdiri sendiri di bawah 768 px. Navigasi teks tampil mulai 1024 px. |
 | Filter katalog | Panel filter kiri `min(92vw, 340px)` menjadi sidebar sticky 240 px dengan jarak 48 px ke hasil mulai 1024 px. Dropdown Urutkan selebar kolom mengikuti Ketersediaan. Tautan kategori ditata vertikal di bawahnya, dengan latar pink muda, garis merah, dan tanda centang pada pilihan aktif. |
 | Katalog | Dua kolom di bawah 640 px, tiga mulai 640 px. Gap kolom 12, 16, dan 24 px pada dasar, 768 px, dan 1024 px. Gap baris desktop 48 px. Foto `cover` berasio 1:1,22. |
 | Kartu | Label editorial kiri atas, pita promo kiri, diskon kanan bawah. Wishlist kiri bawah pindah ke kanan atas di 768 px. Tombol aksi selebar kartu pada layar kecil. |
@@ -102,7 +102,7 @@ Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog,
 
 ## Aksesibilitas dan selisih yang tercatat
 
-Storefront memiliki tautan lompat ke `#shop-main`, fokus merah di permukaan terang, label pada kontrol ikon utama, dan media query untuk mengurangi animasi marquee, overlay, dan panel. Beberapa kontrol sekunder seperti wishlist katalog berukuran 34 px pada tablet. Uji urutan Tab, Escape, pengembalian fokus, dan area sentuh 44 × 44 px untuk tindakan utama sesuai [rancangan](../../design.md#aksesibilitas). [Shell toko](../../resources/js/layouts/shop-layout.tsx) · [CSS](../../resources/css/app.css)
+Storefront memiliki tautan lompat ke `#shop-main`, fokus merah di permukaan terang, dan label pada kontrol ikon utama. Carousel, overlay, dan panel mengikuti preferensi gerak berkurang. Beberapa kontrol sekunder seperti wishlist katalog berukuran 34 px pada tablet. Uji urutan Tab, Escape, pengembalian fokus, dan area sentuh 44 × 44 px untuk tindakan utama sesuai [rancangan](../../design.md#aksesibilitas). [Shell toko](../../resources/js/layouts/shop-layout.tsx) · [CSS](../../resources/css/app.css)
 
 | Pasangan solid dari sumber | Rasio luminans relatif | Implikasi terhadap target |
 | --- | ---: | --- |

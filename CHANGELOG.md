@@ -13,6 +13,7 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 
 ### Changed
 
+- 2026-12-10. Menata ulang hero beranda dan navbar mengikuti acuan. Filter kapasitas dan warna memakai SKU katalog. Funnel Display dan Funnel Sans dipakai di seluruh aplikasi. Lulus 19 tes Pest, TypeScript, ESLint terarah, Pint, build Vite, serta pemeriksaan browser pada 390, 768, dan 1440 px. [Desain storefront](design.md) · [Beranda](resources/js/pages/welcome.tsx)
 - 2026-12-06. Melengkapi Site Settings dengan kontak dan asal pengiriman dummy di Keputih, Sukolilo, Surabaya 60111 untuk `local` dan `testing`. Seed ulang mempertahankan pengaturan yang sudah ada. Lulus 89 tes Pest terkait, Pint, dan `git diff --check`. [Seeder pengaturan](database/seeders/SiteSettingSeeder.php)
 - 2026-12-06. Membangun ulang aset produksi frontend. `npm run build` lulus dan 194 entri manifest Vite merujuk ke berkas yang tersedia.
 - 2026-12-06. Menggabungkan perubahan skema ke migrasi pembuat tabel, dari 52 menjadi 39 berkas. Definisi baru menghasilkan 44 tabel, 477 kolom, 196 entri indeks, 36 FK, dan 8 CHECK yang cocok di MySQL. Skema SQLite, seed MySQL, rollback instalasi baru, kompatibilitas riwayat lama, Pint, dan 259 tes Pest terarah lulus. [Aturan database](docs/database/DATABASE-RULES.md) · [DBML](db.dbml)

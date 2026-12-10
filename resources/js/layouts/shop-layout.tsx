@@ -29,7 +29,13 @@ type SharedShopProps = {
     };
 };
 
-export default function ShopLayout({ children }: { children: ReactNode }) {
+export default function ShopLayout({
+    children,
+    showContactWidget = true,
+}: {
+    children: ReactNode;
+    showContactWidget?: boolean;
+}) {
     const { url, props } = usePage<SharedShopProps>();
     const shop = props.shop;
     const isAuthenticated = Boolean(props.auth.user);
@@ -66,7 +72,6 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
                 categories={categories}
                 currentUrl={url}
                 isAuthenticated={isAuthenticated}
-                contactPhone={phone ? '+' + phone : null}
             />
             <main id="shop-main" className="shop-main" tabIndex={-1}>
                 {children}
@@ -84,28 +89,29 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
                 contactHref={contactHref}
                 contactPhone={phone}
             />
-            {phone ? (
-                <a
-                    className="shop-contact-widget shop-button-primary"
-                    href={contactHref}
-                    aria-label="Chat CS WhatsApp"
-                >
-                    <MessageCircle size={33} aria-hidden="true" />
-                    <Phone
-                        className="shop-contact-handset"
-                        size={15}
-                        aria-hidden="true"
-                    />
-                </a>
-            ) : (
-                <Link
-                    className="shop-contact-widget shop-button-primary"
-                    href={contactHref}
-                    aria-label="Hubungi Tumbler"
-                >
-                    <MessageCircle size={30} aria-hidden="true" />
-                </Link>
-            )}
+            {showContactWidget &&
+                (phone ? (
+                    <a
+                        className="shop-contact-widget shop-button-primary"
+                        href={contactHref}
+                        aria-label="Chat CS WhatsApp"
+                    >
+                        <MessageCircle size={33} aria-hidden="true" />
+                        <Phone
+                            className="shop-contact-handset"
+                            size={15}
+                            aria-hidden="true"
+                        />
+                    </a>
+                ) : (
+                    <Link
+                        className="shop-contact-widget shop-button-primary"
+                        href={contactHref}
+                        aria-label="Hubungi Tumbler"
+                    >
+                        <MessageCircle size={30} aria-hidden="true" />
+                    </Link>
+                ))}
             <Toaster />
         </div>
     );

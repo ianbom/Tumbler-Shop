@@ -1,7 +1,15 @@
 import { Link, router } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import {
+    ChevronDown,
+    CupSoda,
+    Menu,
+    Search,
+    ShoppingBag,
+    User,
+    X,
+} from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { cart, checkout, detail, home, list, login, myProfile } from '@/routes';
@@ -27,7 +35,6 @@ type NavbarProps = {
     categories: ShopLink[];
     isAuthenticated: boolean;
     currentUrl: string;
-    contactPhone: string | null;
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
@@ -83,7 +90,7 @@ function ShopSearch({
                 aria-label="Cari produk"
                 name="search"
                 type="search"
-                placeholder="Cari produk..."
+                placeholder="Cari produk…"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
             />
@@ -280,7 +287,6 @@ export default function Navbar({
     categories,
     isAuthenticated,
     currentUrl,
-    contactPhone,
 }: NavbarProps) {
     const [pathname, query] = currentUrl.split('?');
     const params = new URLSearchParams(query);
@@ -292,223 +298,184 @@ export default function Navbar({
     const accountHref = isAuthenticated ? myProfile.url() : login.url();
 
     return (
-        <>
-            <div className="shop-topbar">
-                <div className="shop-marquee">
-                    {[0, 1].map((copy) => (
-                        <div
-                            className="shop-marquee-group"
-                            key={copy}
-                            aria-hidden={copy > 0}
-                        >
-                            {[0, 1, 2, 3].map((index) => (
-                                <span key={index} aria-hidden={index > 0}>
-                                    Botol minum untuk sehari-hari
-                                    <b aria-hidden="true">✦</b>
-                                    {contactPhone
-                                        ? 'CS WhatsApp: ' + contactPhone
-                                        : 'Belanja online Tumbler'}
-                                    <b aria-hidden="true">✦</b>
-                                </span>
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </div>
-            <header className="shop-header">
-                <div className="shop-container shop-header-inner">
-                    <Link
-                        className="shop-brand"
-                        href={home.url()}
-                        aria-label="Beranda Tumbler"
-                    >
-                        <img
-                            className="shop-brand-mark"
-                            src="/img/tumbler/mark.png"
-                            alt=""
-                        />
-                        <span>
-                            <span className="shop-brand-name">Tumbler</span>
-                            <span className="shop-brand-tagline">
-                                Botol minum
-                            </span>
-                        </span>
-                    </Link>
-                    <NavigationMenu.Root
-                        className="shop-nav"
-                        aria-label="Navigasi utama"
-                    >
-                        <NavigationMenu.List className="shop-nav-list">
-                            {navigation.map(({ href, label }) =>
-                                href ? (
-                                    <NavigationMenu.Item key={label}>
-                                        <NavigationMenu.Link
-                                            asChild
-                                            active={href === currentHref}
+        <header className="shop-header">
+            <div className="shop-container shop-header-inner">
+                <Link
+                    className="shop-brand"
+                    href={home.url()}
+                    aria-label="Beranda Tumbler"
+                >
+                    <span className="shop-brand-mark">
+                        <CupSoda size={18} aria-hidden="true" />
+                    </span>
+                    <span>
+                        <span className="shop-brand-name">Tumbler</span>
+                        <span className="shop-brand-tagline">Botol minum</span>
+                    </span>
+                </Link>
+                <NavigationMenu.Root
+                    className="shop-nav"
+                    aria-label="Navigasi utama"
+                >
+                    <NavigationMenu.List className="shop-nav-list">
+                        {navigation.map(({ href, label }) =>
+                            href ? (
+                                <NavigationMenu.Item key={label}>
+                                    <NavigationMenu.Link
+                                        asChild
+                                        active={href === currentHref}
+                                    >
+                                        <Link
+                                            className={
+                                                href === featuredHref
+                                                    ? 'shop-nav-link shop-nav-accent'
+                                                    : 'shop-nav-link'
+                                            }
+                                            href={href}
                                         >
-                                            <Link
-                                                className={
-                                                    href === featuredHref
-                                                        ? 'shop-nav-link shop-nav-accent'
-                                                        : 'shop-nav-link'
-                                                }
-                                                href={href}
-                                            >
-                                                {label}
-                                            </Link>
-                                        </NavigationMenu.Link>
-                                    </NavigationMenu.Item>
-                                ) : (
-                                    categories.length > 0 && (
-                                        <NavigationMenu.Item
-                                            key={label}
-                                            className="shop-nav-category"
-                                        >
-                                            <NavigationMenu.Trigger className="shop-nav-link">
-                                                {label}
-                                                <ChevronDown
-                                                    size={14}
-                                                    aria-hidden="true"
-                                                />
-                                            </NavigationMenu.Trigger>
-                                            <NavigationMenu.Content className="shop-nav-popover">
-                                                <ul className="shop-category-links">
-                                                    {categories.map(
-                                                        (category) => (
-                                                            <li
-                                                                key={
+                                            {label}
+                                        </Link>
+                                    </NavigationMenu.Link>
+                                </NavigationMenu.Item>
+                            ) : (
+                                categories.length > 0 && (
+                                    <NavigationMenu.Item
+                                        key={label}
+                                        className="shop-nav-category"
+                                    >
+                                        <NavigationMenu.Trigger className="shop-nav-link">
+                                            {label}
+                                            <ChevronDown
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                        </NavigationMenu.Trigger>
+                                        <NavigationMenu.Content className="shop-nav-popover">
+                                            <ul className="shop-category-links">
+                                                {categories.map((category) => (
+                                                    <li key={category.href}>
+                                                        <NavigationMenu.Link
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href={
                                                                     category.href
                                                                 }
                                                             >
-                                                                <NavigationMenu.Link
-                                                                    asChild
-                                                                >
-                                                                    <Link
-                                                                        href={
-                                                                            category.href
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            category.label
-                                                                        }
-                                                                    </Link>
-                                                                </NavigationMenu.Link>
-                                                            </li>
-                                                        ),
-                                                    )}
-                                                </ul>
-                                            </NavigationMenu.Content>
-                                        </NavigationMenu.Item>
-                                    )
-                                ),
-                            )}
-                        </NavigationMenu.List>
-                    </NavigationMenu.Root>
-                    <div className="shop-header-actions">
-                        <ShopSearch key={search} initialValue={search} />
-                        <Link
-                            className="shop-icon-button"
-                            href={accountHref}
-                            aria-label={isAuthenticated ? 'Akun saya' : 'Masuk'}
+                                                                {category.label}
+                                                            </Link>
+                                                        </NavigationMenu.Link>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </NavigationMenu.Content>
+                                    </NavigationMenu.Item>
+                                )
+                            ),
+                        )}
+                    </NavigationMenu.List>
+                </NavigationMenu.Root>
+                <div className="shop-header-actions">
+                    <ShopSearch key={search} initialValue={search} />
+                    <Link
+                        className="shop-icon-button"
+                        href={accountHref}
+                        aria-label={isAuthenticated ? 'Akun saya' : 'Masuk'}
+                    >
+                        <User size={20} aria-hidden="true" />
+                    </Link>
+                    <CartDrawer
+                        count={cartCount}
+                        isAuthenticated={isAuthenticated}
+                    />
+                    <Dialog.Root>
+                        <Dialog.Trigger
+                            className="shop-icon-button shop-menu-trigger"
+                            aria-label="Menu"
                         >
-                            <User size={20} aria-hidden="true" />
-                        </Link>
-                        <CartDrawer
-                            count={cartCount}
-                            isAuthenticated={isAuthenticated}
-                        />
-                        <Dialog.Root>
-                            <Dialog.Trigger
-                                className="shop-icon-button shop-menu-trigger"
-                                aria-label="Menu"
+                            <Menu size={20} aria-hidden="true" />
+                        </Dialog.Trigger>
+                        <Dialog.Portal>
+                            <Dialog.Overlay className="shop-overlay" />
+                            <Dialog.Content
+                                className="shop-surface shop-drawer shop-menu"
+                                aria-describedby={undefined}
                             >
-                                <Menu size={20} aria-hidden="true" />
-                            </Dialog.Trigger>
-                            <Dialog.Portal>
-                                <Dialog.Overlay className="shop-overlay" />
-                                <Dialog.Content
-                                    className="shop-surface shop-drawer shop-menu"
-                                    aria-describedby={undefined}
-                                >
-                                    <div className="shop-menu-head">
-                                        <Dialog.Title>Tumbler</Dialog.Title>
-                                        <Dialog.Close
-                                            className="shop-icon-button"
-                                            aria-label="Tutup menu"
-                                        >
-                                            <X size={20} />
-                                        </Dialog.Close>
-                                    </div>
-                                    <nav
-                                        aria-label="Navigasi mobile"
-                                        className="shop-menu-nav"
+                                <div className="shop-menu-head">
+                                    <Dialog.Title>Tumbler</Dialog.Title>
+                                    <Dialog.Close
+                                        className="shop-icon-button"
+                                        aria-label="Tutup menu"
                                     >
-                                        {navigation.map(({ href, label }) =>
-                                            href ? (
-                                                <Dialog.Close
-                                                    asChild
-                                                    key={label}
+                                        <X size={20} />
+                                    </Dialog.Close>
+                                </div>
+                                <nav
+                                    aria-label="Navigasi mobile"
+                                    className="shop-menu-nav"
+                                >
+                                    {navigation.map(({ href, label }) =>
+                                        href ? (
+                                            <Dialog.Close asChild key={label}>
+                                                <Link
+                                                    href={href}
+                                                    aria-current={
+                                                        href === currentHref
+                                                            ? 'page'
+                                                            : undefined
+                                                    }
                                                 >
-                                                    <Link
-                                                        href={href}
-                                                        aria-current={
-                                                            href === currentHref
-                                                                ? 'page'
-                                                                : undefined
-                                                        }
-                                                    >
+                                                    {label}
+                                                </Link>
+                                            </Dialog.Close>
+                                        ) : (
+                                            categories.length > 0 && (
+                                                <details key={label}>
+                                                    <summary>
                                                         {label}
-                                                    </Link>
-                                                </Dialog.Close>
-                                            ) : (
-                                                categories.length > 0 && (
-                                                    <details key={label}>
-                                                        <summary>
-                                                            {label}
-                                                            <ChevronDown
-                                                                size={14}
-                                                                aria-hidden="true"
-                                                            />
-                                                        </summary>
-                                                        <ul className="shop-category-links">
-                                                            {categories.map(
-                                                                (category) => (
-                                                                    <li
-                                                                        key={
-                                                                            category.href
-                                                                        }
+                                                        <ChevronDown
+                                                            size={14}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </summary>
+                                                    <ul className="shop-category-links">
+                                                        {categories.map(
+                                                            (category) => (
+                                                                <li
+                                                                    key={
+                                                                        category.href
+                                                                    }
+                                                                >
+                                                                    <Dialog.Close
+                                                                        asChild
                                                                     >
-                                                                        <Dialog.Close
-                                                                            asChild
+                                                                        <Link
+                                                                            href={
+                                                                                category.href
+                                                                            }
                                                                         >
-                                                                            <Link
-                                                                                href={
-                                                                                    category.href
-                                                                                }
-                                                                            >
-                                                                                {
-                                                                                    category.label
-                                                                                }
-                                                                            </Link>
-                                                                        </Dialog.Close>
-                                                                    </li>
-                                                                ),
-                                                            )}
-                                                        </ul>
-                                                    </details>
-                                                )
-                                            ),
-                                        )}
-                                    </nav>
-                                </Dialog.Content>
-                            </Dialog.Portal>
-                        </Dialog.Root>
-                    </div>
+                                                                            {
+                                                                                category.label
+                                                                            }
+                                                                        </Link>
+                                                                    </Dialog.Close>
+                                                                </li>
+                                                            ),
+                                                        )}
+                                                    </ul>
+                                                </details>
+                                            )
+                                        ),
+                                    )}
+                                </nav>
+                            </Dialog.Content>
+                        </Dialog.Portal>
+                    </Dialog.Root>
                 </div>
-                <div className="shop-container">
-                    <ShopSearch key={search} mobile initialValue={search} />
-                </div>
-            </header>
-        </>
+            </div>
+            <div className="shop-container">
+                <ShopSearch key={search} mobile initialValue={search} />
+            </div>
+        </header>
     );
 }

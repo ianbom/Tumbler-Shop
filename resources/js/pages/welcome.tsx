@@ -54,6 +54,7 @@ type HomeSort = {
 
 type Props = {
     heroBanners: (Banner | null)[];
+    heroFilters: HeroFilters;
     mostLoved: (Omit<ProductCard, 'title'> & { name: string })[];
     homeCategories: Category[];
     homePromoCount: number;
@@ -61,10 +62,15 @@ type Props = {
     homeSort: HomeSort;
 };
 
+type HeroFilters = {
+    sizes: string[];
+    colors: { name: string; hex: string }[];
+};
+
 const defaultBanner: Banner = {
     id: 0,
-    title: 'Jelajahi koleksi botol minum Tumbler',
-    subtitle: null,
+    title: 'Temukan tumbler untuk rutinitasmu',
+    subtitle: 'Jelajahi model, warna, dan kapasitas dalam katalog demo.',
     image_desktop_url: '/img/tumbler/hero.webp',
     image_mobile_url: '/img/tumbler/site/hero-mobile.webp',
     button_text: null,
@@ -103,9 +109,11 @@ function HomeLink({
 function Hero({
     banners,
     contactHref,
+    filters,
 }: {
     banners: (Banner | null)[];
     contactHref: string;
+    filters: HeroFilters;
 }) {
     const slides = banners.filter((banner): banner is Banner =>
         Boolean(banner?.image_desktop_url || banner?.image_mobile_url),
@@ -115,6 +123,8 @@ function Hero({
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const [paused, setPaused] = useState(false);
+    const [size, setSize] = useState('');
+    const [color, setColor] = useState('');
     const banner = total > 0 ? slides[index % total] : defaultBanner;
     const href =
         banner.button_url &&
@@ -144,7 +154,7 @@ function Hero({
     return (
         <section
             className="shop-home-hero"
-            aria-label="Koleksi Tumbler"
+            aria-labelledby="home-hero-title"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setFocused(true)}
@@ -154,6 +164,27 @@ function Hero({
                 }
             }}
         >
+            <div className="shop-home-hero-caption">
+                <h1 id="home-hero-title">{banner.title}</h1>
+                <div className="shop-home-hero-intro">
+                    <p>{banner.subtitle || defaultBanner.subtitle}</p>
+                    <div className="shop-home-hero-actions">
+                        <HomeLink
+                            href={href}
+                            className="shop-home-hero-catalog"
+                        >
+                            {banner.button_text || 'Lihat katalog'}
+                        </HomeLink>
+                        <HomeLink
+                            href={contactHref}
+                            className="shop-home-hero-contact"
+                        >
+                            <MessageCircle size={16} aria-hidden="true" />
+                            <span>Hubungi CS sebelum order</span>
+                        </HomeLink>
+                    </div>
+                </div>
+            </div>
             <div className="shop-home-hero-media">
                 <HomeLink href={href} className="shop-home-hero-link">
                     <picture>
@@ -212,20 +243,74 @@ function Hero({
                     </div>
                 )}
             </div>
-            <div className="shop-home-hero-caption">
-                <h2>{banner.title}</h2>
-                {banner.subtitle && <p>{banner.subtitle}</p>}
-                <div className="shop-home-actions">
-                    <HomeLink
-                        href={href}
-                        className="shop-button shop-button-primary"
+            <div
+                className="shop-home-hero-filters"
+                role="group"
+                aria-label="Filter katalog"
+            >
+                {filters.sizes.length > 0 && (
+                    <div
+                        className="shop-home-hero-filter-group"
+                        role="group"
+                        aria-label="Kapasitas"
                     >
-                        {banner.button_text || 'Jelajahi Koleksi'}
-                    </HomeLink>
-                    <HomeLink href={contactHref} className="shop-button">
-                        Hubungi CS Sebelum Order
-                    </HomeLink>
-                </div>
+                        <span>Kapasitas</span>
+                        {filters.sizes.map((value) => (
+                            <button
+                                key={value}
+                                type="button"
+                                className="shop-home-hero-size"
+                                aria-pressed={size === value}
+                                onClick={() =>
+                                    setSize(size === value ? '' : value)
+                                }
+                            >
+                                {value.replace(/^1000\s*ml$/i, '1 L')}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {filters.colors.length > 0 && (
+                    <div
+                        className="shop-home-hero-filter-group"
+                        role="group"
+                        aria-label="Warna"
+                    >
+                        <span aria-live="polite">
+                            Warna{' '}
+                            <strong>
+                                {filters.colors.find(({ hex }) => hex === color)
+                                    ?.name ?? 'Semua'}
+                            </strong>
+                        </span>
+                        {filters.colors.map(({ name, hex }) => (
+                            <button
+                                key={hex}
+                                type="button"
+                                className="shop-home-hero-swatch"
+                                aria-label={name}
+                                aria-pressed={color === hex}
+                                title={name}
+                                onClick={() =>
+                                    setColor(color === hex ? '' : hex)
+                                }
+                            >
+                                <span style={{ backgroundColor: hex }} />
+                            </button>
+                        ))}
+                    </div>
+                )}
+                <Link
+                    className="shop-home-hero-show"
+                    href={list.url({
+                        query: {
+                            size: size || undefined,
+                            color: color || undefined,
+                        },
+                    })}
+                >
+                    Tampilkan produk
+                </Link>
             </div>
         </section>
     );
@@ -442,7 +527,8 @@ function HomeInformation({
                                 Botol Minum untuk Sehari-hari
                             </h2>
                             <p>
-                                Bandingkan model, warna, dan kapasitas dalam koleksi Tumbler.
+                                Bandingkan model, warna, dan kapasitas dalam
+                                koleksi Tumbler.
                             </p>
                             <div className="shop-home-story-highlights">
                                 <Link href={list.url()}>
@@ -572,6 +658,7 @@ function HomeInformation({
 
 export default function Welcome({
     heroBanners,
+    heroFilters,
     mostLoved,
     homeCategories,
     homePromoCount,
@@ -587,11 +674,14 @@ export default function Welcome({
     const isAuthenticated = Boolean(auth.user);
 
     return (
-        <ShopLayout>
+        <ShopLayout showContactWidget={false}>
             <Head title="Tumbler" />
             <div className="shop-home">
-                <h1 className="sr-only">Tumbler · Botol minum</h1>
-                <Hero banners={heroBanners} contactHref={contactHref} />
+                <Hero
+                    banners={heroBanners}
+                    contactHref={contactHref}
+                    filters={heroFilters}
+                />
                 <section
                     className="shop-home-section shop-home-categories"
                     aria-labelledby="home-categories"

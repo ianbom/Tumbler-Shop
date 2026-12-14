@@ -12,8 +12,8 @@
             }
         </style>
 
-        <link rel="icon" href="/img/tumbler/mark.png" type="image/png">
-        <link rel="apple-touch-icon" href="/img/tumbler/mark.png">
+        <link rel="icon" href="/img/icon.jpg" type="image/jpeg">
+        <link rel="apple-touch-icon" href="/img/icon.jpg">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

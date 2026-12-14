@@ -143,14 +143,9 @@ class ProductBrowsingService
     public function productDetailData(Request $request): array
     {
         $slug = (string) $request->query('product', '');
+        $user = $request->user();
 
-        $product = Product::query()
-            ->with($this->productRelations())
-            ->withCatalogPrices()
-            ->where('status', 'published')
-            ->when($request->user(), fn ($query, $user) => $query->withExists([
-                'wishlists as is_wishlisted' => fn ($query) => $query->where('user_id', $user->id),
-            ]))
+        $product = $this->catalogProducts($user)
             ->when(
                 $slug !== '',
                 fn ($query) => $query->where('slug', $slug),
@@ -159,9 +154,9 @@ class ProductBrowsingService
             ->firstOrFail();
 
         return [
-            'product' => $this->productDetail($product, $request->user()),
-            'relatedProducts' => $this->relatedProducts($product, 8),
-            'recentProducts' => $this->recentProducts($product, 4),
+            'product' => $this->productDetail($product, $user),
+            'relatedProducts' => $this->relatedProducts($product, 8, $user),
+            'recentProducts' => $this->recentProducts($product, 4, $user),
         ];
     }
 
@@ -216,12 +211,9 @@ class ProductBrowsingService
         return $products->map(fn (Product $product) => $this->productCard($product, 'name'))->values();
     }
 
-    private function relatedProducts(Product $product, int $limit)
+    private function relatedProducts(Product $product, int $limit, ?User $user)
     {
-        return Product::query()
-            ->with($this->productRelations())
-            ->withCatalogPrices()
-            ->where('status', 'published')
+        return $this->catalogProducts($user)
             ->where('id', '!=', $product->id)
             ->when($product->category_id, fn ($query) => $query->where('category_id', $product->category_id))
             ->latest()
@@ -230,12 +222,9 @@ class ProductBrowsingService
             ->map(fn (Product $product) => $this->productCard($product));
     }
 
-    private function recentProducts(Product $product, int $limit)
+    private function recentProducts(Product $product, int $limit, ?User $user)
     {
-        return Product::query()
-            ->with($this->productRelations())
-            ->withCatalogPrices()
-            ->where('status', 'published')
+        return $this->catalogProducts($user)
             ->where('id', '!=', $product->id)
             ->latest()
             ->limit($limit)

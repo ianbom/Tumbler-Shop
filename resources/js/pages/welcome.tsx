@@ -77,6 +77,17 @@ const defaultBanner: Banner = {
     button_url: null,
 };
 
+const extraHeroPhotos = [
+    {
+        url: '/img/tumbler/site/collection-daily.webp',
+        alt: 'Botol minum untuk sehari-hari',
+    },
+    {
+        url: '/img/tumbler/site/collection-travel.webp',
+        alt: 'Termos untuk perjalanan',
+    },
+];
+
 const sorts = [
     { label: 'Terbaru', sort: 'latest', order: 'desc' },
     { label: 'Terlaris', sort: 'best_seller', order: 'desc' },
@@ -115,9 +126,33 @@ function Hero({
     contactHref: string;
     filters: HeroFilters;
 }) {
-    const slides = banners.filter((banner): banner is Banner =>
-        Boolean(banner?.image_desktop_url || banner?.image_mobile_url),
+    const slides: (Banner & { imageAlt?: string })[] = banners.filter(
+        (banner): banner is Banner =>
+            Boolean(banner?.image_desktop_url || banner?.image_mobile_url),
     );
+
+    if (slides.length === 0) {
+        slides.push(defaultBanner);
+    }
+
+    if (slides.length === 1) {
+        const primary = slides[0];
+
+        for (const { url, alt } of extraHeroPhotos) {
+            if (
+                url !== primary.image_desktop_url &&
+                url !== primary.image_mobile_url
+            ) {
+                slides.push({
+                    ...primary,
+                    image_desktop_url: url,
+                    image_mobile_url: null,
+                    imageAlt: alt,
+                });
+            }
+        }
+    }
+
     const total = slides.length;
     const [index, setIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
@@ -125,7 +160,7 @@ function Hero({
     const [paused, setPaused] = useState(false);
     const [size, setSize] = useState('');
     const [color, setColor] = useState('');
-    const banner = total > 0 ? slides[index % total] : defaultBanner;
+    const banner = slides[index % total];
     const href =
         banner.button_url &&
         /^(?:\/(?![/\\])|https?:\/\/)/i.test(banner.button_url)
@@ -153,7 +188,7 @@ function Hero({
 
     return (
         <section
-            className="shop-home-hero"
+            className="shop-home-hero max-md:flex max-md:flex-col"
             aria-labelledby="home-hero-title"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
@@ -185,7 +220,7 @@ function Hero({
                     </div>
                 </div>
             </div>
-            <div className="shop-home-hero-media">
+            <div className="shop-home-hero-media max-md:order-first max-md:mb-6">
                 <HomeLink href={href} className="shop-home-hero-link">
                     <picture>
                         {banner.image_mobile_url && (
@@ -201,8 +236,8 @@ function Hero({
                                 defaultBanner.image_desktop_url ??
                                 undefined
                             }
-                            alt={banner.title}
-                            fetchPriority="high"
+                            alt={banner.imageAlt ?? banner.title}
+                            fetchPriority={index === 0 ? 'high' : undefined}
                         />
                     </picture>
                 </HomeLink>

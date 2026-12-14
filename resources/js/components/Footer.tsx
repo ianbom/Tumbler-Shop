@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { MessageCircle } from 'lucide-react';
+import AppLogo from '@/components/app-logo';
 import type { ShopLink } from '@/components/Navbar';
 import { home, list } from '@/routes';
 
@@ -43,7 +44,7 @@ export default function Footer({
                 <div className="shop-footer-grid">
                     <div>
                         <Link className="shop-footer-brand" href={home.url()}>
-                            Tumbler
+                            <AppLogo className="h-20" />
                         </Link>
                         <p>
                             Temukan botol minum sesuai model, warna, dan

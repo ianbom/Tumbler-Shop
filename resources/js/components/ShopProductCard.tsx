@@ -35,11 +35,11 @@ export default function ShopProductCard({
 }: {
     product: ProductCard;
     isAuthenticated: boolean;
-    placement?: 'catalog' | 'home';
+    placement?: 'catalog' | 'home' | 'detail';
 }) {
     const [isWishlisted, setIsWishlisted] = useState(product.is_wishlisted);
     const wishlist = useHttp();
-    const ProductHeading = placement === 'home' ? 'h3' : 'h2';
+    const ProductHeading = placement === 'catalog' ? 'h2' : 'h3';
     const productHref = detail.url({ query: { product: product.slug } });
     const soldOut = product.available_stock <= 0;
     const onSale =
@@ -71,10 +71,15 @@ export default function ShopProductCard({
                     : addWishlistItem(product.id),
             );
             router.reload({
-                only:
-                    placement === 'home'
-                        ? ['shop', 'homeProducts', 'mostLoved']
-                        : ['shop'],
+                only: [
+                    'shop',
+                    ...(placement === 'home'
+                        ? ['homeProducts', 'mostLoved']
+                        : []),
+                    ...(placement === 'detail'
+                        ? ['relatedProducts', 'recentProducts']
+                        : []),
+                ],
             });
         } catch {
             setIsWishlisted(previous);
@@ -99,11 +104,6 @@ export default function ShopProductCard({
                         />
                     ) : (
                         <ShoppingBag size={42} aria-hidden="true" />
-                    )}
-                    {placement === 'home' && (
-                        <span className="shop-home-product-view">
-                            Lihat Detail
-                        </span>
                     )}
                 </Link>
                 {badge && <span className="shop-product-badge">{badge}</span>}

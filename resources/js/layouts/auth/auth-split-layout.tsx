@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import AppLogo from '@/components/app-logo';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -17,11 +18,7 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-20 flex items-center text-lg font-medium"
                 >
-                    <img
-                        src="/img/tumbler/mark.png"
-                        alt="Tumbler"
-                        className="mr-3 h-8 w-auto object-contain brightness-0 invert"
-                    />
+                    <AppLogo className="mr-3 h-8" />
                     {name}
                 </Link>
             </div>
@@ -31,11 +28,7 @@ export default function AuthSplitLayout({
                         href={home()}
                         className="relative z-20 flex items-center justify-center lg:hidden"
                     >
-                        <img
-                            src="/img/tumbler/mark.png"
-                            alt="Tumbler"
-                            className="h-10 w-auto object-contain brightness-0 invert sm:h-12"
-                        />
+                        <AppLogo className="h-10 sm:h-12" />
                     </Link>
                     <div className="flex flex-col items-start gap-2 text-left sm:items-center sm:text-center">
                         <h1 className="text-xl font-medium">{title}</h1>

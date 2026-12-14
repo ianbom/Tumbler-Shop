@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowUpRight,
     ChevronDown,
@@ -21,13 +21,15 @@ import {
     store as addWishlistItem,
 } from '@/actions/App/Http/Controllers/Customer/WishlistController';
 import HTMLRender from '@/components/HTMLRender';
+import ShopProductCard from '@/components/ShopProductCard';
+import type { ProductCard } from '@/components/ShopProductCard';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import ShopLayout from '@/layouts/shop-layout';
-import { cart, contact, detail, list } from '@/routes';
+import { cart, contact, list } from '@/routes';
 
 type Variant = {
     id: number;
@@ -44,35 +46,14 @@ type Variant = {
     image_url: string | null;
 };
 
-type ProductCard = {
-    id: number;
-    slug: string;
-    title: string;
-    sku: string | null;
-    price: number | null;
-    sale_price: number | null;
-    image: string | null;
-    badge: string | null;
-    category: string | null;
-    category_slug: string | null;
-    collection: string | null;
-    collection_slug: string | null;
-    colors: Array<{
-        name: string | null;
-        hex: string;
-    }>;
-    sizes: string[];
-    available_stock: number;
-};
-
 type ProductDetail = ProductCard & {
+    collection: string | null;
     description: string | null;
     images: Array<{
         url: string;
         alt: string;
     }>;
     variants: Variant[];
-    is_wishlisted: boolean;
 };
 
 type Props = {
@@ -942,6 +923,8 @@ function ProductSpecs({
 }
 
 function OtherStyles({ products }: { products: ProductCard[] }) {
+    const { auth } = usePage<{ auth: { user: unknown | null } }>().props;
+
     if (products.length === 0) {
         return null;
     }
@@ -951,37 +934,14 @@ function OtherStyles({ products }: { products: ProductCard[] }) {
             <h2 className="mb-2 text-2xl font-black tracking-normal uppercase">
                 Other Recommendations
             </h2>
-            <div className="grid gap-5 md:grid-cols-3 xl:grid-cols-6">
+            <div className="shop-product-grid">
                 {products.slice(0, 6).map((product) => (
-                    <Link
-                        key={product.id}
-                        href={detail.url({ query: { product: product.slug } })}
-                        className="group border border-hairline bg-white p-4 transition-colors hover:border-primary"
-                    >
-                        <div className="aspect-[1.7] bg-surface-soft p-2">
-                            {product.image && (
-                                <img
-                                    src={product.image}
-                                    alt={product.title}
-                                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            )}
-                        </div>
-                        <div className="mt-4 flex items-end justify-between gap-3">
-                            <h3 className="line-clamp-2 text-sm leading-tight font-black uppercase">
-                                {product.title}
-                            </h3>
-                            <span
-                                className={`shrink-0 text-sm font-black tabular-nums ${product.sale_price != null ? 'text-sale' : ''}`}
-                            >
-                                {formatPrice(
-                                    product.sale_price ?? product.price,
-                                )}
-                            </span>
-                        </div>
-                    </Link>
+                    <ShopProductCard
+                        key={product.id + ':' + product.is_wishlisted}
+                        product={product}
+                        isAuthenticated={Boolean(auth.user)}
+                        placement="detail"
+                    />
                 ))}
             </div>
         </FadeInOnScroll>

@@ -68,7 +68,7 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 | Judul storefront | Funnel Display. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
 | Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Funnel Display. Panel ilustrasi pink muda tampil mulai `lg`. |
 | Akun pembeli | Header pink muda dan kontainer toko hingga 1280 px. Chip navigasi membungkus di layar kecil, lalu menjadi sidebar putih 220 px mulai `lg`. Pilihan aktif memakai tanda centang dan status aksesibel. |
-| Radius dan elevasi | Token radius 2/4/6/8/12 px. Bayangan global untuk kontrol ringan, dropdown, dan modal. Kartu katalog beradius 10 px, menjadi 12 px mulai 768 px. |
+| Radius dan elevasi | Token radius 2/4/6/8/12 px. Bayangan global untuk kontrol ringan, dropdown, dan modal. Bingkai foto pada kartu produk dan kategori beranda beradius 10 px, menjadi 12 px mulai 768 px. |
 
 Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](../../resources/css/app.css#L9) · [Blade](../../resources/views/app.blade.php#L18) · [Auth](../../resources/js/layouts/auth-layout.tsx) · [Akun](../../resources/js/layouts/profile-layout.tsx)
 
@@ -91,7 +91,7 @@ Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](.
 | Komponen | Keadaan yang ditangani | Sumber |
 | --- | --- | --- |
 | Pencarian, menu dan keranjang | Pencarian menuju katalog. Dialog Radix untuk menu dan keranjang. Keranjang punya keadaan memuat, kosong, dan berisi. | [Navbar](../../resources/js/components/Navbar.tsx) |
-| Kartu katalog | Produk biasa, unggulan atau baru, harga promo, gambar kosong, habis, dan wishlist terpilih. Label `Unggulan` berasal dari kartu. Backend masih memasok `NEW` untuk produk baru. Gambar kedua dapat tampil saat hover. | [ShopProductCard](../../resources/js/components/ShopProductCard.tsx) · [Badge katalog](../../app/Services/Customer/ProductBrowsingService.php#L450) |
+| Kartu produk | Katalog, beranda, dan rekomendasi detail memakai kartu yang sama untuk produk biasa, unggulan atau baru, harga promo, gambar kosong, stok habis, dan wishlist terpilih. | [ShopProductCard](../../resources/js/components/ShopProductCard.tsx) |
 | Carousel beranda | Banner dari backend atau aset cadangan. Kontrol sebelumnya, berikutnya, dan jeda saat ada beberapa banner. Putar otomatis berhenti saat fokus, hover, jeda, atau preferensi gerak berkurang. | [Beranda](../../resources/js/pages/welcome.tsx#L107) |
 | Detail produk | Galeri dengan thumbnail dan keadaan tanpa gambar, warna tersedia atau habis, harga diskon, kuantitas, pesan stok keranjang, dan pengiriman form berjalan. | [Detail](../../resources/js/pages/customer/products/detail-product.tsx) |
 | Tabel admin | Batas dan bagian judul bersama, paginasi, ukuran halaman, badge status/aktif, thumbnail tanpa foto, dan baris kosong. | [Katalog admin](../../resources/js/pages/admin/catalog/shared.tsx) · [Paginasi](../../resources/js/pages/admin/pagination.tsx) |
@@ -110,7 +110,7 @@ Storefront memiliki tautan lompat ke `#shop-main`, fokus merah di permukaan tera
 
 Rasio dihitung dari nilai sRGB sumber dengan rumus `(Lterang + 0,05) / (Lgelap + 0,05)`. [Nilai global](../../resources/css/app.css#L84)
 
-Identitas Tumbler dipakai di footer, gambar demo, favicon, dan metadata. Beberapa label detail dan akun memakai bahasa Inggris. Aset dan naskah final mengikuti keputusan pemilik di [desain](../../design.md#keputusan-yang-masih-terbuka). [Footer](../../resources/js/components/Footer.tsx) · [Nama aplikasi](../../resources/js/app.tsx#L9)
+Navbar, footer, autentikasi, admin, dan ikon tab memakai logo Kenkay Drinkware. Beberapa label detail dan akun memakai bahasa Inggris. [Logo](../../public/img/icon.jpg) · [Komponen logo](../../resources/js/components/app-logo.tsx) · [Ikon tab](../../resources/views/app.blade.php#L15)
 
 ## Pemeriksaan visual
 

@@ -92,11 +92,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     Navigation menu
                                 </SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
-                                    <img
-                                        src="/img/tumbler/mark.png"
-                                        alt="Tumbler"
-                                        className="h-6 w-auto object-contain brightness-0 invert"
-                                    />
+                                    <AppLogo className="h-6" />
                                 </SheetHeader>
                                 <div className="flex h-full flex-1 flex-col space-y-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">

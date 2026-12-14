@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
+import AppLogo from '@/components/app-logo';
 import {
     Card,
     CardContent,
@@ -25,11 +26,7 @@ export default function AuthCardLayout({
                     href={home()}
                     className="flex items-center gap-2 self-center font-medium"
                 >
-                    <img
-                        src="/img/tumbler/mark.png"
-                        alt="Tumbler"
-                        className="h-9 w-auto object-contain brightness-0 invert"
-                    />
+                    <AppLogo className="h-9" />
                 </Link>
 
                 <div className="flex flex-col gap-6">

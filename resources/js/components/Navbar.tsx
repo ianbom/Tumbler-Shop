@@ -1,17 +1,10 @@
 import { Link, router } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
-import {
-    ChevronDown,
-    CupSoda,
-    Menu,
-    Search,
-    ShoppingBag,
-    User,
-    X,
-} from 'lucide-react';
+import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import AppLogo from '@/components/app-logo';
 import { cart, checkout, detail, home, list, login, myProfile } from '@/routes';
 
 export type ShopLink = { href: string; label: string };
@@ -303,15 +296,9 @@ export default function Navbar({
                 <Link
                     className="shop-brand"
                     href={home.url()}
-                    aria-label="Beranda Tumbler"
+                    aria-label="Beranda Kenkay Drinkware"
                 >
-                    <span className="shop-brand-mark">
-                        <CupSoda size={18} aria-hidden="true" />
-                    </span>
-                    <span>
-                        <span className="shop-brand-name">Tumbler</span>
-                        <span className="shop-brand-tagline">Botol minum</span>
-                    </span>
+                    <AppLogo className="h-16 md:h-20" />
                 </Link>
                 <NavigationMenu.Root
                     className="shop-nav"

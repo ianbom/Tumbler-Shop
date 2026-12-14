@@ -3,12 +3,11 @@ import { cn } from '@/lib/utils';
 export default function AppLogo({ className }: { className?: string }) {
     return (
         <img
-            src="/img/tumbler/mark.png"
-            alt="Tumbler"
-            className={cn(
-                'h-8 w-auto object-contain',
-                className,
-            )}
+            src="/img/icon.jpg"
+            alt="Kenkay Drinkware"
+            width={1254}
+            height={1254}
+            className={cn('h-8 w-auto object-contain', className)}
         />
     );
 }

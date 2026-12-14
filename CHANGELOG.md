@@ -13,6 +13,10 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 
 ### Changed
 
+- 2026-12-14. Menempatkan teks dan tombol hero di bawah foto pada layar kurang dari 768 px. Memasang logo Kenkay Drinkware di situs dan ikon tab. Dua tes Node, TypeScript, ESLint, build Vite, serta pemeriksaan browser terisolasi pada 320, 390, 767, 768, dan 1440 px lulus. [Beranda](resources/js/pages/welcome.tsx) · [Logo](public/img/icon.jpg)
+- 2026-12-11. Menyamakan bingkai foto Kategori Produk di beranda dengan kartu katalog. Radius 10 px menjadi 12 px mulai 768 px. Pemeriksaan CSS, Prettier, dan `git diff --check` lulus. [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md)
+- 2026-12-11. Menyamakan kartu produk beranda dan rekomendasi detail dengan kartu katalog, termasuk harga, promo, status stok, dan wishlist. Lulus 25 tes Pest, lima tes Node, TypeScript, ESLint, Pint, build Vite, serta pemeriksaan kartu pada 390 dan 1440 px dan alur wishlist di browser. [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md)
+- 2026-12-10. Hero beranda memakai foto koleksi tambahan saat banner bergambar kurang dari dua. Carousel berganti setiap lima detik dengan kontrol sebelumnya, berikutnya, dan jeda. Tes carousel, lima tes Pest, TypeScript, ESLint, Prettier, build Vite, dan pemeriksaan browser desktop serta ponsel lulus. [Beranda](resources/js/pages/welcome.tsx)
 - 2026-12-10. Menata ulang hero beranda dan navbar mengikuti acuan. Filter kapasitas dan warna memakai SKU katalog. Funnel Display dan Funnel Sans dipakai di seluruh aplikasi. Lulus 19 tes Pest, TypeScript, ESLint terarah, Pint, build Vite, serta pemeriksaan browser pada 390, 768, dan 1440 px. [Desain storefront](design.md) · [Beranda](resources/js/pages/welcome.tsx)
 - 2026-12-06. Melengkapi Site Settings dengan kontak dan asal pengiriman dummy di Keputih, Sukolilo, Surabaya 60111 untuk `local` dan `testing`. Seed ulang mempertahankan pengaturan yang sudah ada. Lulus 89 tes Pest terkait, Pint, dan `git diff --check`. [Seeder pengaturan](database/seeders/SiteSettingSeeder.php)
 - 2026-12-06. Membangun ulang aset produksi frontend. `npm run build` lulus dan 194 entri manifest Vite merujuk ke berkas yang tersedia.

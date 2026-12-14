@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import AppLogo from '@/components/app-logo';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -16,11 +17,7 @@ export default function AuthSimpleLayout({
                             href={home()}
                             className="flex flex-col items-center gap-2 font-medium"
                         >
-                            <img
-                                src="/img/tumbler/mark.png"
-                                alt="Tumbler"
-                                className="mb-1 h-32 w-auto object-contain"
-                            />
+                            <AppLogo className="mb-1 h-32" />
                             <span className="sr-only">{title}</span>
                         </Link>
 

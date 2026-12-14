@@ -5,6 +5,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Models\Wishlist;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -80,6 +81,22 @@ it('includes all product and active variant photos without duplicates', function
             ->component('customer/products/detail-product')
             ->has('product.images', 8)
             ->where('product.images', fn ($images) => collect($images)->pluck('url')->all() === $expectedUrls));
+});
+
+it('includes the signed-in wishlist state on both recommendation lists', function () {
+    $user = User::factory()->create();
+    $product = createDetailProduct();
+    $recommendation = createDetailProduct(['is_featured' => true]);
+    Wishlist::query()->create(['user_id' => $user->id, 'product_id' => $recommendation->id]);
+
+    $this->actingAs($user)
+        ->get(route('detail', ['product' => $product->slug]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('relatedProducts.0.id', $recommendation->id)
+            ->where('relatedProducts.0.is_featured', true)
+            ->where('relatedProducts.0.is_wishlisted', true)
+            ->where('recentProducts.0.is_wishlisted', true));
 });
 
 /**

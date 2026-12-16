@@ -22,9 +22,9 @@ Tumbler adalah nama kerja. Proyek ini mengadaptasi storefront AxeGear yang sudah
 
 ## Cakupan
 
-- Storefront mencakup beranda, katalog, pencarian, filter, kategori, koleksi, detail produk, dan konten bantuan toko. Pertahankan dukungan halaman dan tautan marketplace yang sudah tersedia saat konten relevan.
+- Storefront mencakup beranda, katalog, pencarian, filter, kategori, detail produk, dan konten bantuan toko. Pertahankan dukungan halaman dan tautan marketplace yang sudah tersedia saat konten relevan.
 - Akun pembeli mencakup profil, alamat, wishlist, keranjang, checkout, voucher, riwayat, status pesanan, dan notifikasi sesuai akses yang berlaku.
-- Admin mengelola produk, gambar, varian, kategori/koleksi, stok dan log, promosi, konten, pelanggan, pesanan, pembayaran, serta pengiriman. Pertahankan kontrol akses dan audit yang berlaku.
+- Admin mengelola produk, gambar, varian, kategori, stok dan log, promosi, konten, pelanggan, pesanan, pembayaran, serta pengiriman. Pertahankan kontrol akses dan audit yang berlaku.
 - Konversi mencakup konten dan aset toko, data katalog tumbler, serta pemilihan SKU berdasarkan kapasitas dan warna. Penggantian provider, guest checkout, penambahan sistem ulasan, dan marketplace multi-penjual berada di luar cakupan konversi.
 
 ## Persyaratan dan dependensi
@@ -35,13 +35,13 @@ Struktur PRD mengikuti BMad. Skenario penerimaan menghubungkan tindakan pembeli,
 
 | ID | Status | Persyaratan dan penerimaan | Dependensi dan bukti |
 | --- | --- | --- | --- |
-| `FR-001` | VERIFIED | Publik dapat membuka beranda, daftar dan detail produk terbit. Pencarian, saringan kategori/koleksi, pengurutan, dan paginasi memperbarui daftar. Produk tidak terbit tidak masuk browsing publik. | Katalog, konten, data varian. [Browsing](app/Services/Customer/ProductBrowsingService.php) · [Rute](routes/web.php) |
+| `FR-001` | VERIFIED | Publik dapat membuka beranda, daftar dan detail produk terbit. Pencarian, saringan kategori, pengurutan, dan paginasi memperbarui daftar. Produk tidak terbit tidak masuk browsing publik. | Katalog, konten, data varian. [Browsing](app/Services/Customer/ProductBrowsingService.php) · [Rute](routes/web.php) |
 | `FR-002` | PROPOSED | Satu model tumbler punya satu listing. Kombinasi kapasitas dan warna memilih satu SKU yang menentukan harga, foto jika tersedia, dan ketersediaan. Bedakan pasangan yang tidak dijual dari SKU yang habis. | `ProductVariant`, desain, admin, keranjang. [Desain](design.md) · [Model](app/Models/ProductVariant.php) |
 | `FR-003` | VERIFIED | Akun terverifikasi dapat mengelola alamat, wishlist, keranjang, riwayat dan notifikasi miliknya. Keranjang menerima ID varian dan menyimpan pilihan per SKU. | [Otorisasi](docs/security/AUTHORIZATION.md) · [Keranjang](app/Services/Customer/CartService.php) |
 | `FR-004` | VERIFIED | Pembeli memilih alamat milik sendiri, tarif Biteship, dan voucher aktif bila memenuhi syarat. Checkout memvalidasi snapshot ongkir, menghitung ulang total IDR, dan membuat paling banyak satu pesanan per kunci idempotensi pembeli. | [Aturan bisnis](docs/product/BUSINESS-RULES.md) · [Checkout](app/Services/Customer/CheckoutService.php) |
 | `FR-005` | VERIFIED | Pembeli membayar melalui DOKU QRIS. Konfirmasi provider memfinalisasi stok paling banyak sekali. Kedaluwarsa terkonfirmasi melepas reservasi. Jika bukti belum final, status perlu rekonsiliasi. | [Status pembayaran](app/Actions/Payments/ApplyDokuPaymentStatusAction.php) · [Rekonsiliasi](tests/Feature/Customer/DokuReconciliationTest.php) |
 | `FR-006` | VERIFIED | Admin menyiapkan dan memesan pengiriman Biteship bagi pesanan yang memenuhi syarat. Pembeli dapat membaca status dan nomor pelacakan yang tersedia. | [Pemenuhan](app/Services/Admin/ShipmentManagementService.php) · [Tes](tests/Feature/Admin/OrderFulfillmentWorkflowTest.php) |
-| `FR-007` | VERIFIED | Admin mengelola produk, varian, kategori, koleksi, konten, promosi, penyesuaian stok, pengguna admin, dan pekerjaan operasional. Tersedia ringkasan, log dan ekspor laporan sesuai rute. | [Rute admin](routes/web.php) · [Laporan](app/Services/Admin/ReportService.php) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) |
+| `FR-007` | VERIFIED | Admin mengelola produk, varian, kategori, konten, promosi, penyesuaian stok, pengguna admin, dan pekerjaan operasional. Tersedia ringkasan, log dan ekspor laporan sesuai rute. | [Rute admin](routes/web.php) · [Laporan](app/Services/Admin/ReportService.php) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) |
 | `FR-008` | PROPOSED | Saat konversi, ganti materi merek dan katalog dengan data resmi tumbler. Pertahankan riwayat pesanan dan snapshot SKU untuk database yang sudah berisi transaksi. | Persetujuan aset, katalog dan strategi data. [Aturan database](docs/database/DATABASE-RULES.md) |
 | `FR-009` | VERIFIED | Admin memilih produk Flash Sale untuk beranda. Hitung mundur kembali ke 24 jam setiap pukul 00.00 WIB. Harga mengikuti katalog dan hanya admin yang mengubah pilihan. Bagian ini disembunyikan saat kosong. | [Aturan bisnis](docs/product/BUSINESS-RULES.md) · [Tes Flash Sale](tests/Feature/Admin/FlashSaleTest.php) |
 | `NFR-001` | VERIFIED | Batas transaksi memeriksa akses pengguna dan validitas provider di server. Status eksternal yang dikirim ulang tidak boleh menggandakan pesanan, pemakaian voucher, atau finalisasi stok. | [Aturan keamanan](docs/security/SECURITY-RULES.md) · [Alur sistem](docs/architecture/SYSTEM-FLOW.md) |
@@ -66,9 +66,9 @@ PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan pro
 
 | Pengguna | Alur |
 | --- | --- |
-| Pengunjung | Temukan tumbler melalui katalog, kategori, koleksi, pencarian, atau filter. Buka detail, lihat spesifikasi dan opsi, lalu masuk untuk melanjutkan transaksi. |
+| Pengunjung | Temukan tumbler melalui katalog, kategori, pencarian, atau filter. Buka detail, lihat spesifikasi dan opsi, lalu masuk untuk melanjutkan transaksi. |
 | Pembeli | Pilih warna lalu kapasitas, verifikasi harga dan stok, tambahkan SKU ke keranjang, pilih alamat dan ongkir, gunakan voucher bila tersedia, lalu bayar. Lanjutkan dari detail pesanan bila tautan pembayaran masih dapat digunakan. |
-| Admin katalog | Buat produk dan tambahkan foto, kategori, koleksi, spesifikasi, serta SKU untuk kombinasi yang dijual. Publikasikan produk dan kelola stok per varian. |
+| Admin katalog | Buat produk dan tambahkan foto, kategori, spesifikasi, serta SKU untuk kombinasi yang dijual. Publikasikan produk dan kelola stok per varian. |
 | Admin operasional | Pantau pembayaran, tinjau pesanan yang siap dipenuhi, buat pengiriman, dan periksa tracking atau log bila status tertunda. |
 
 ## Kriteria penerimaan
@@ -85,7 +85,7 @@ PRD AxeGear pada `git show 5c58f98:prd.md` menyebut Midtrans Snap dan ulasan pro
 
 | Bagian | Hasil |
 | --- | --- |
-| Katalog dan konten | Produk tumbler, kategori dan koleksi, foto, materi toko, serta default admin sesuai domain baru. |
+| Katalog dan konten | Produk tumbler, kategori, foto, materi toko, serta default admin sesuai domain baru. |
 | Pemilihan varian | Detail, admin, dan keranjang konsisten untuk kapasitas × warna per SKU. |
 | Verifikasi alur belanja | Skenario katalog, stok, checkout, pembayaran, dan pengiriman terhubung dengan acuan implementasi dan tes repo. |
 

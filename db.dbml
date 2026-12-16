@@ -1,9 +1,9 @@
-// Skema fisik dari 40 migrasi Laravel pada MySQL.
+// Skema MySQL dari 30 migrasi Laravel.
 // Referensi polimorfik dan pengenal eksternal dicatat sebagai kolom tanpa FK.
 
 Project Tumbler {
   database_type: 'MySQL'
-  Note: 'Skema setelah migrasi database/migrations, termasuk ledger Laravel. CHECK mengikuti jalur migrasi MySQL.'
+  Note: 'Skema 35 tabel termasuk ledger Laravel. Voucher berlaku untuk semua produk dan diaktifkan secara manual. CHECK mengikuti jalur migrasi MySQL.'
 }
 
 Table "users" {
@@ -128,34 +128,6 @@ Table "categories" {
   Note: 'Taksonomi produk yang dapat memiliki induk.'
 }
 
-Table "collections" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "name" varchar(150) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
-  "slug" varchar(180) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
-  "description" text [null, note: 'Deskripsi yang dapat ditampilkan.']
-  "banner_desktop_url" text [null, note: 'URL gambar komponen koleksi untuk layar desktop.']
-  "banner_mobile_url" text [null, note: 'URL gambar komponen koleksi untuk layar seluler.']
-  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
-  "is_featured" tinyint(1) [not null, default: 0, note: 'Penanda pilihan unggulan.']
-  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
-  "starts_at" timestamp [null, note: 'Awal masa aktif koleksi.']
-  "ends_at" timestamp [null, note: 'Akhir masa aktif koleksi.']
-  "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "ends_at" [name: 'collections_ends_at_index']
-    "is_active" [name: 'collections_is_active_index']
-    "is_featured" [name: 'collections_is_featured_index']
-    "slug" [name: 'collections_slug_index']
-    "slug" [unique, name: 'collections_slug_unique']
-    "starts_at" [name: 'collections_starts_at_index']
-  }
-
-  Note: 'Kelompok kurasi katalog dengan masa penayangan opsional.'
-}
-
 Table "products" {
   "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
   "category_id" "bigint unsigned" [null, note: 'ID kategori katalog. FK ke categories.id.']
@@ -241,23 +213,6 @@ Table "product_images" {
   }
 
   Note: 'Galeri pada tingkat produk.'
-}
-
-Table "product_collections" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
-  "collection_id" "bigint unsigned" [not null, note: 'ID koleksi yang beranggotakan produk. FK ke collections.id.']
-  "sort_order" int [not null, default: 0, note: 'Posisi produk dalam koleksi.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "collection_id" [name: 'product_collections_collection_id_index']
-    ("product_id", "collection_id") [unique, name: 'product_collections_product_id_collection_id_unique']
-    "product_id" [name: 'product_collections_product_id_index']
-  }
-
-  Note: 'Keanggotaan dan urutan produk dalam koleksi.'
 }
 
 Table "stock_logs" {
@@ -358,8 +313,6 @@ Table "vouchers" {
   "min_order_amount" decimal(15,2) [null, note: 'Minimum subtotal yang memenuhi syarat dalam rupiah.']
   "usage_limit" int [null, note: 'Batas total penggunaan yang diizinkan.']
   "used_count" int [not null, default: 0, note: 'Jumlah pemakaian yang dicadangkan atau dipertahankan checkout.']
-  "starts_at" timestamp [null, note: 'Awal periode berlaku.']
-  "ends_at" timestamp [null, note: 'Akhir periode berlaku.']
   "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
   "deleted_at" timestamp [null, note: 'Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak.']
   "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
@@ -367,40 +320,10 @@ Table "vouchers" {
 
   indexes {
     "code" [unique, name: 'vouchers_code_unique']
-    ("is_active", "starts_at", "ends_at") [name: 'vouchers_is_active_starts_at_ends_at_index']
+    "is_active" [name: 'vouchers_is_active_index']
   }
 
-  Note: 'Definisi diskon, periode berlaku, dan batas pemakaian.'
-}
-
-Table "voucher_products" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "voucher_id" "bigint unsigned" [not null, note: 'ID voucher yang dipakai. FK ke vouchers.id.']
-  "product_id" "bigint unsigned" [not null, note: 'ID produk. FK ke products.id.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "product_id" [name: 'voucher_products_product_id_foreign']
-    ("voucher_id", "product_id") [unique, name: 'voucher_products_voucher_id_product_id_unique']
-  }
-
-  Note: 'Pemetaan voucher ke produk. Validasi checkout saat ini tidak memakai pivot ini.'
-}
-
-Table "voucher_categories" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "voucher_id" "bigint unsigned" [not null, note: 'ID voucher yang dipakai. FK ke vouchers.id.']
-  "category_id" "bigint unsigned" [not null, note: 'ID kategori katalog. FK ke categories.id.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "category_id" [name: 'voucher_categories_category_id_foreign']
-    ("voucher_id", "category_id") [unique, name: 'voucher_categories_voucher_id_category_id_unique']
-  }
-
-  Note: 'Pemetaan voucher ke kategori. Validasi checkout saat ini tidak memakai pivot ini.'
+  Note: 'Diskon untuk semua produk dengan status aktif dan batas pemakaian.'
 }
 
 Table "orders" {
@@ -725,124 +648,6 @@ Table "site_settings" {
   Note: 'Pengaturan situs berpasangan kunci dan nilai.'
 }
 
-Table "new_product_pages" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "name" varchar(180) [not null, note: 'Nama internal halaman pengenalan produk.']
-  "hero_eyebrow" varchar(100) [not null, default: 'New Arrival', note: 'Label pendek di atas judul bagian hero.']
-  "hero_title" varchar(255) [not null, note: 'Judul utama di bagian hero.']
-  "product_name" varchar(180) [not null, note: 'Nama produk pada halaman.']
-  "hero_description" text [not null, note: 'Deskripsi produk pada bagian hero.']
-  "price_label" varchar(100) [not null, note: 'Teks harga yang ditampilkan.']
-  "shop_now_text" varchar(100) [not null, default: 'Shop Now', note: 'Label tombol menuju pembelian.']
-  "shop_now_url" text [not null, note: 'Tujuan tombol pembelian.']
-  "specifications_text" varchar(100) [not null, default: 'View Specifications', note: 'Label tombol spesifikasi.']
-  "hero_image_url" text [not null, note: 'URL gambar bagian hero.']
-  "story_eyebrow" varchar(180) [not null, note: 'Label pendek di atas judul bagian cerita.']
-  "story_title" varchar(255) [not null, note: 'Judul bagian cerita.']
-  "story_body" longtext [not null, note: 'Isi bagian cerita.']
-  "story_image_url" text [not null, note: 'URL gambar bagian cerita.']
-  "gallery_heading" varchar(180) [not null, note: 'Judul bagian galeri.']
-  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "is_active" [name: 'new_product_pages_is_active_index']
-  }
-
-  Note: 'Konten halaman pengenalan produk dengan hero dan bagian cerita.'
-}
-
-Table "new_product_gallery_images" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "new_product_page_id" "bigint unsigned" [not null, note: 'ID halaman pengenalan produk. FK ke new_product_pages.id.']
-  "image_url" text [not null, note: 'URL atau path gambar.']
-  "alt_text" varchar(255) [null, note: 'Teks alternatif gambar.']
-  "sort_order" int [not null, default: 0, note: 'Urutan tampilan.']
-  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    ("new_product_page_id", "is_active", "sort_order") [name: 'new_product_gallery_page_active_sort_index']
-  }
-
-  Note: 'Gambar galeri untuk halaman pengenalan produk.'
-}
-
-Table "blog_articles" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "title" varchar(255) [not null, note: 'Judul yang ditampilkan.']
-  "slug" varchar(255) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
-  "category" varchar(120) [not null, note: 'Kategori editorial teks, tanpa FK kategori katalog.']
-  "author_name" varchar(180) [not null, default: 'Redaksi Tumbler', note: 'Nama penulis artikel.']
-  "excerpt" text [not null, note: 'Ringkasan artikel.']
-  "intro" longtext [not null, note: 'Paragraf pembuka artikel.']
-  "sections" json [not null, note: 'Daftar JSON bagian dengan heading dan daftar paragraf.']
-  "quote" text [null, note: 'Kutipan opsional artikel.']
-  "tips" json [null, note: 'Daftar JSON tip dalam teks.']
-  "conclusion" longtext [null, note: 'Bagian penutup artikel.']
-  "image_url" text [not null, note: 'URL atau path gambar.']
-  "reading_minutes" "smallint unsigned" [not null, default: 1, note: 'Estimasi lama membaca dalam menit.']
-  "published_at" date [null, note: 'Tanggal terbit artikel.']
-  "is_published" tinyint(1) [not null, default: 0, note: 'Penanda artikel telah dipublikasikan.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    "category" [name: 'blog_articles_category_index']
-    ("is_published", "published_at") [name: 'blog_articles_is_published_published_at_index']
-    "slug" [unique, name: 'blog_articles_slug_unique']
-  }
-
-  Note: 'Artikel blog, isi terstruktur, dan status terbit.'
-}
-
-Table "gallery_categories" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "name" varchar(120) [not null, note: 'Nama yang ditampilkan atau digunakan untuk mengenali entri.']
-  "slug" varchar(140) [not null, note: 'Pengenal yang dipakai pada URL atau pencarian konten.']
-  "sort_order" "int unsigned" [not null, default: 0, note: 'Urutan tampilan.']
-  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    ("is_active", "sort_order") [name: 'gallery_categories_is_active_sort_order_index']
-    "slug" [unique, name: 'gallery_categories_slug_unique']
-  }
-
-  Note: 'Kategori untuk galeri gambar situs.'
-}
-
-Table "gallery_images" {
-  "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
-  "image_url" text [not null, note: 'URL atau path gambar.']
-  "alt_text" varchar(255) [not null, note: 'Teks alternatif gambar.']
-  "sort_order" "int unsigned" [not null, default: 0, note: 'Urutan tampilan.']
-  "is_active" tinyint(1) [not null, default: 1, note: 'Penanda entri aktif.']
-  "created_at" timestamp [null, note: 'Waktu pembuatan baris.']
-  "updated_at" timestamp [null, note: 'Waktu pembaruan terakhir baris.']
-
-  indexes {
-    ("is_active", "sort_order") [name: 'gallery_images_is_active_sort_order_index']
-  }
-
-  Note: 'Gambar galeri situs, yang dapat memiliki beberapa kategori.'
-}
-
-Table "gallery_category_image" {
-  "gallery_image_id" "bigint unsigned" [not null, note: 'ID gambar galeri. FK ke gallery_images.id.']
-  "gallery_category_id" "bigint unsigned" [not null, note: 'ID kategori galeri. FK ke gallery_categories.id.']
-
-  indexes {
-    "gallery_category_id" [name: 'gallery_category_image_gallery_category_id_foreign']
-    ("gallery_image_id", "gallery_category_id") [pk]
-  }
-
-  Note: 'Pemetaan banyak-ke-banyak gambar dan kategori galeri.'
-}
-
 Table "email_notification" {
   "id" "bigint unsigned" [pk, not null, increment, note: 'Identitas baris. Bertambah otomatis.']
   "email" varchar(254) [not null, note: 'Alamat email penerima notifikasi yang diatur admin.']
@@ -990,11 +795,9 @@ TableGroup akun_dan_audit {
 
 TableGroup katalog_dan_stok {
   "categories"
-  "collections"
   "products"
   "product_variants"
   "product_images"
-  "product_collections"
   "stock_logs"
   "flash_sale"
   "wishlists"
@@ -1004,8 +807,6 @@ TableGroup keranjang_voucher_dan_pesanan {
   "carts"
   "cart_items"
   "vouchers"
-  "voucher_products"
-  "voucher_categories"
   "orders"
   "order_items"
   "order_addresses"
@@ -1023,12 +824,6 @@ TableGroup konten_dan_pengaturan {
   "banners"
   "pages"
   "site_settings"
-  "new_product_pages"
-  "new_product_gallery_images"
-  "blog_articles"
-  "gallery_categories"
-  "gallery_images"
-  "gallery_category_image"
   "email_notification"
 }
 
@@ -1051,9 +846,6 @@ Ref "cart_items_product_variant_id_foreign": "product_variants"."id" < "cart_ite
 Ref "carts_user_id_foreign": "users"."id" - "carts"."user_id" [delete: cascade, update: no action]
 Ref "categories_parent_id_foreign": "categories"."id" < "categories"."parent_id" [delete: set null, update: no action]
 Ref "customer_addresses_user_id_foreign": "users"."id" < "customer_addresses"."user_id" [delete: cascade, update: no action]
-Ref "gallery_category_image_gallery_category_id_foreign": "gallery_categories"."id" < "gallery_category_image"."gallery_category_id" [delete: cascade, update: no action]
-Ref "gallery_category_image_gallery_image_id_foreign": "gallery_images"."id" < "gallery_category_image"."gallery_image_id" [delete: cascade, update: no action]
-Ref "new_product_gallery_images_new_product_page_id_foreign": "new_product_pages"."id" < "new_product_gallery_images"."new_product_page_id" [delete: cascade, update: no action]
 Ref "notifications_user_id_foreign": "users"."id" < "notifications"."user_id" [delete: cascade, update: no action]
 Ref "order_addresses_order_id_foreign": "orders"."id" - "order_addresses"."order_id" [delete: cascade, update: no action]
 Ref "order_items_order_id_foreign": "orders"."id" < "order_items"."order_id" [delete: cascade, update: no action]
@@ -1065,8 +857,6 @@ Ref "orders_voucher_id_foreign": "vouchers"."id" < "orders"."voucher_id" [delete
 Ref "payment_logs_order_id_foreign": "orders"."id" < "payment_logs"."order_id" [delete: set null, update: no action]
 Ref "payment_logs_payment_id_foreign": "payments"."id" < "payment_logs"."payment_id" [delete: set null, update: no action]
 Ref "payments_order_id_foreign": "orders"."id" - "payments"."order_id" [delete: cascade, update: no action]
-Ref "product_collections_collection_id_foreign": "collections"."id" < "product_collections"."collection_id" [delete: cascade, update: no action]
-Ref "product_collections_product_id_foreign": "products"."id" < "product_collections"."product_id" [delete: cascade, update: no action]
 Ref "product_images_product_id_foreign": "products"."id" < "product_images"."product_id" [delete: cascade, update: no action]
 Ref "product_variants_product_id_foreign": "products"."id" < "product_variants"."product_id" [delete: cascade, update: no action]
 Ref "products_category_id_foreign": "categories"."id" < "products"."category_id" [delete: set null, update: no action]
@@ -1074,10 +864,6 @@ Ref "shipment_trackings_shipment_id_foreign": "shipments"."id" < "shipment_track
 Ref "shipments_order_id_foreign": "orders"."id" - "shipments"."order_id" [delete: cascade, update: no action]
 Ref "stock_logs_product_variant_id_foreign": "product_variants"."id" < "stock_logs"."product_variant_id" [delete: cascade, update: no action]
 Ref "stock_logs_user_id_foreign": "users"."id" < "stock_logs"."user_id" [delete: set null, update: no action]
-Ref "voucher_categories_category_id_foreign": "categories"."id" < "voucher_categories"."category_id" [delete: cascade, update: no action]
-Ref "voucher_categories_voucher_id_foreign": "vouchers"."id" < "voucher_categories"."voucher_id" [delete: cascade, update: no action]
-Ref "voucher_products_product_id_foreign": "products"."id" < "voucher_products"."product_id" [delete: cascade, update: no action]
-Ref "voucher_products_voucher_id_foreign": "vouchers"."id" < "voucher_products"."voucher_id" [delete: cascade, update: no action]
 Ref "flash_sale_product_id_foreign": "products"."id" - "flash_sale"."product_id" [delete: cascade, update: no action]
 Ref "wishlists_product_id_foreign": "products"."id" < "wishlists"."product_id" [delete: cascade, update: no action]
 Ref "wishlists_user_id_foreign": "users"."id" < "wishlists"."user_id" [delete: cascade, update: no action]

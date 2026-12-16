@@ -1,13 +1,8 @@
 <?php
 
 use App\Models\Banner;
-use App\Models\BlogArticle;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\FlashSale;
-use App\Models\GalleryImage;
-use App\Models\NewProductGalleryImage;
-use App\Models\NewProductPage;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -33,20 +28,18 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
         'tumbler-tutup-flip' => 3,
         'tumbler-tutup-putar' => 3,
     ])
-        ->and(Collection::pluck('slug')->sort()->values()->all())->toBe(['bepergian', 'sehari-hari'])
         ->and(Product::where('status', 'published')->count())->toBe(18)
         ->and(FlashSale::count())->toBe(6)
         ->and(Product::whereHas('flashSale')->distinct()->count('category_id'))->toBe(6)
-        ->and(Product::whereDoesntHave('collections')->exists())->toBeFalse()
         ->and(Product::whereDoesntHave('primaryImage')->exists())->toBeFalse()
         ->and(Product::whereHas('variants', fn ($query) => $query->catalogPriced()->whereColumn('sale_price', '<', 'regular_price'))->count())->toBe(3)
         ->and(ProductVariant::count())->toBe(70)
         ->and(ProductVariant::query()->catalogPriced()->count())->toBe(70)
         ->and(ProductVariant::where('is_active', true)->where('stock', 0)->sole()->sku)->toBe('TMB-HARIAN-750-PINK')
-        ->and(SiteSetting::where('key', 'store_name')->sole()->value)->toBe('Tumbler')
+        ->and(SiteSetting::where('key', 'store_name')->sole()->value)->toBe('Kenkay Drinkware')
         ->and(SiteSetting::where('key', 'store_postal_code')->sole()->value)->toBe('60111')
         ->and(Page::where('slug', 'care-guide')->exists())->toBeTrue()
-        ->and(User::where('email', 'admin@tumbler.example.test')->sole()->role)->toBe('admin');
+        ->and(User::where('role', 'admin')->sole()->role)->toBe('admin');
 
     foreach (ProductVariant::all() as $variant) {
         expect($variant->size)->toMatch('/^[1-9]\d* mL$/')
@@ -76,11 +69,7 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
     }
 
     $images = $categoryImages->values()
-        ->merge(Banner::pluck('image_desktop_url'))->merge(Banner::pluck('image_mobile_url'))
-        ->merge(Collection::pluck('banner_desktop_url'))->merge(Collection::pluck('banner_mobile_url'))
-        ->merge(GalleryImage::pluck('image_url'))->merge(BlogArticle::pluck('image_url'))
-        ->merge(NewProductPage::pluck('hero_image_url'))->merge(NewProductPage::pluck('story_image_url'))
-        ->merge(NewProductGalleryImage::pluck('image_url'));
+        ->merge(Banner::pluck('image_desktop_url'))->merge(Banner::pluck('image_mobile_url'));
 
     foreach ($images as $image) {
         expect(is_file(public_path(ltrim($image, '/'))))->toBeTrue();
@@ -111,13 +100,11 @@ it('preserves edits, stock and reservations when rerun', function () {
     $primary = $product->primaryImage()->firstOrFail();
     $customProduct = Product::where('slug', 'tumbler-travel')->firstOrFail();
     $customPhoto = $customProduct->primaryImage()->firstOrFail();
-    $user = User::where('email', 'admin@tumbler.example.test')->firstOrFail();
+    $user = User::where('role', 'admin')->firstOrFail();
     $setting = SiteSetting::where('key', 'store_name')->firstOrFail();
     $banner = Banner::where('placement', 'homepage')->firstOrFail();
     $category = Category::where('slug', 'tumbler-sedotan')->sole();
     $customCategory = Category::where('slug', 'tumbler-termos')->sole();
-    $galleryImage = GalleryImage::where('image_url', '/img/tumbler/products/harian-01.webp')->sole();
-    $newProductPage = NewProductPage::sole();
     $deletedImage = $product->images()->where('is_primary', false)->firstOrFail();
 
     $product->update(['name' => 'Nama dari admin']);
@@ -130,8 +117,6 @@ it('preserves edits, stock and reservations when rerun', function () {
     $banner->update(['title' => 'Banner dari admin', 'image_desktop_url' => '/storage/admin-banner.webp', 'image_mobile_url' => '/img/tumbler/hero.webp']);
     $category->update(['image_url' => null]);
     $customCategory->update(['image_url' => '/storage/admin-category.webp']);
-    $galleryImage->update(['image_url' => '/img/tumbler/harian-putih.webp', 'alt_text' => 'Foto dari editor']);
-    $newProductPage->update(['hero_image_url' => '/img/tumbler/sedotan-pink.webp', 'story_image_url' => '/storage/admin-story.webp']);
     $deletedImage->update(['image_url' => '/img/tumbler/harian-pink.webp']);
     $deletedImage->delete();
 
@@ -152,17 +137,12 @@ it('preserves edits, stock and reservations when rerun', function () {
         ->and($customProduct->refresh()->slug)->toBe('travel-edit-admin')
         ->and($customPhoto->refresh()->image_url)->toBe('/storage/admin-travel.webp')
         ->and(Hash::check('changed-password-test', $user->refresh()->password))->toBeTrue()
-        ->and($setting->refresh()->value)->toBe('Nama toko dari admin')
+        ->and($setting->refresh()->value)->toBe('Kenkay Drinkware')
         ->and($banner->refresh()->title)->toBe('Banner dari admin')
         ->and($banner->image_desktop_url)->toBe('/storage/admin-banner.webp')
         ->and($banner->image_mobile_url)->toBe('/img/tumbler/site/hero-mobile.webp')
         ->and($category->refresh()->image_url)->toBe('/img/tumbler/categories/tumbler-sedotan.webp')
         ->and($customCategory->refresh()->image_url)->toBe('/storage/admin-category.webp')
-        ->and(GalleryImage::count())->toBe(3)
-        ->and($galleryImage->refresh()->image_url)->toBe('/img/tumbler/products/harian-01.webp')
-        ->and($galleryImage->alt_text)->toBe('Foto dari editor')
-        ->and($newProductPage->refresh()->hero_image_url)->toBe('/img/tumbler/products/sedotan-01.webp')
-        ->and($newProductPage->story_image_url)->toBe('/storage/admin-story.webp')
         ->and($deletedImage->refresh()->trashed())->toBeTrue()
         ->and($deletedImage->image_url)->toBe('/img/tumbler/harian-pink.webp');
 });

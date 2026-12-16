@@ -113,6 +113,7 @@
         },
         "jsx": "react-jsx"
     },
+    "exclude": ["resources/js/pages/admin-old"],
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",

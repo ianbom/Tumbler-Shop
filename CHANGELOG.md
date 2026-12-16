@@ -8,12 +8,18 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 
 ### Added
 
+- 2026-12-16. [Panel demo Kenkay](docs/ui-ux/admin/DESIGN.md) menyediakan 12 halaman Inggris melalui Inertia, tema terang, DM Sans lokal dan [CSS admin](resources/css/admin.css). Perubahan contoh bertahan saat navigasi panel dan direset saat muat ulang. Lulus 28 tes Pest terarah, Pint, TypeScript, ESLint dan Prettier pada cakupan perubahan, build Vite di direktori sementara, serta pemeriksaan tautan lokal. Chrome memeriksa navigasi, riwayat, data lokal dan layout responsif. Kesamaan visual hingga 2 px belum terverifikasi.
+
 - 2026-12-16. [Seeder Flash Sale](database/seeders/FlashSaleSeeder.php) memilih satu produk demo per kategori pada lingkungan lokal dan pengujian serta menjaga pilihan admin. Dua kali seeding lokal menghasilkan enam kartu unik di data beranda. Delapan tes Pest dan Pint lulus.
 - 2026-12-16. Admin dapat menambahkan beberapa produk Flash Sale, mengganti dan mengeluarkan pilihan lewat [menu Flash Sale](resources/js/pages/admin/flash-sales/index.tsx). [Beranda](resources/js/pages/welcome.tsx) menampilkan carousel saat ada produk yang memenuhi syarat. Timer kembali ke 24 jam setiap pukul 00.00 WIB tanpa mengubah pilihan atau harga katalog. [Migrasi](database/migrations/2026_12_16_030737_create_flash_sale_table.php) SQLite lokal berhasil. Lulus 26 tes Pest terarah, 3 tes Node, TypeScript, ESLint, Prettier, Pint, build Vite, dan pemeriksaan Chromium pada 320–1440 px termasuk CRUD, wishlist serta pergantian hari WIB. Tes pencarian terpisah masih gagal pada `collectionBanner.title`.
 - 2026-12-03. Menambahkan DBML skema MySQL Tumbler dari 51 migrasi. Parser DBML dan penerapan ulang ekspor MySQL cocok untuk 45 tabel, 500 kolom, indeks, 39 foreign key, dan 8 constraint CHECK. [DBML](db.dbml)
 - 2026-12-02. Menambahkan dokumentasi produk, alur, database, keamanan, UI, engineering, dan kontribusi berdasarkan baseline repo. [Indeks](README.md#direktori-dan-dokumentasi)
 
 ### Changed
+
+- 2026-12-16. **Perubahan yang memutus kompatibilitas.** Panel demo menggantikan antarmuka bisnis di `/admin`. Sebanyak 52 berkas halaman dan pendukung dari folder admin lokal beserta layout, navigasi dan gaya terdahulu diarsipkan di [admin-old](resources/js/pages/admin-old). [Rute bisnis lama](routes/admin-old.php) tidak dimuat. Profil dan keamanan asli tersedia di `/settings/profile` dan `/settings/security`. Email pesanan dibayar tidak lagi menautkan pesanan asli ke panel simulasi. Tes lama yang memerlukan rute bisnis atau membaca sumber halaman lama belum dimigrasikan. Suite penuh belum dijalankan.
+
+- 2026-12-16. Branch `dashboard` kembali memakai skema [DBML](db.dbml) revisi `d88722e`. Hapus modul koleksi, blog, galeri konten, kampanye Produk Baru, pemetaan voucher, dan jadwal voucher. Voucher aktif berlaku untuk seluruh katalog. Seeder lokal dan testing menetapkan ulang 19 pengaturan toko di Keputih. Migrasi awal untuk instalasi bersih cocok dengan SQLite uji berisi 35 tabel, 389 kolom, dan 28 FK. Lulus 629 tes Pest. Pengujian browser menggunakan aset sebelum pemindahan halaman admin. Perombakan dashboard berlangsung terpisah.
 
 - 2026-12-14. Menempatkan teks dan tombol hero di bawah foto pada layar kurang dari 768 px. Memasang logo Kenkay Drinkware di situs dan ikon tab. Dua tes Node, TypeScript, ESLint, build Vite, serta pemeriksaan browser terisolasi pada 320, 390, 767, 768, dan 1440 px lulus. [Beranda](resources/js/pages/welcome.tsx) · [Logo](public/img/icon.jpg)
 - 2026-12-11. Menyamakan bingkai foto Kategori Produk di beranda dengan kartu katalog. Radius 10 px menjadi 12 px mulai 768 px. Pemeriksaan CSS, Prettier, dan `git diff --check` lulus. [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md)

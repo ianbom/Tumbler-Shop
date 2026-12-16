@@ -1,0 +1,48 @@
+export const orders = [
+    'Apple MacBook Pro 14”',
+    'Sony WH-1000XM5 Headphones',
+    'Samsung Galaxy S24 Ultra',
+    'Nike Air Max 270',
+    'Apple Watch Series 9',
+    'iPad Pro 12.9” M2',
+    'Google Pixel Buds Pro',
+    'Dell UltraSharp 27” Monitor',
+    'Logitech MX Master 3S',
+    'Kindle Paperwhite 2024',
+].map((product, i) => ({
+    id: 'ORD' + String(i + 1).padStart(4, '0'),
+    product,
+    image: i,
+    date:
+        [
+            '01.10',
+            '30.09',
+            '25.09',
+            '25.09',
+            '20.09',
+            '19.09',
+            '18.09',
+            '11.09',
+            '10.09',
+            '09.09',
+        ][i] + '.2025',
+    price: [
+        1999.49, 349.5, 1199.99, 150, 429.5, 1099.55, 179.45, 599.75, 99,
+        149.99,
+    ][i],
+    amount: [1, 4, 2, 15, 2, 42, 2, 2, 3, 5][i],
+    status: [
+        'Delivered',
+        'Pending',
+        'Delivered',
+        'Delivered',
+        'Pending',
+        'Pending',
+        'Shipped',
+        'Shipped',
+        'Delivered',
+        'Pending',
+    ][i],
+    payment: [1, 4, 5, 9].includes(i) ? 'Unpaid' : 'Paid',
+}));
+export type Order = (typeof orders)[number];

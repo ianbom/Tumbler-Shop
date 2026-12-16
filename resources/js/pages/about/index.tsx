@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import ShopLayout from '@/layouts/shop-layout';
-import { blog, list } from '@/routes';
+import { list } from '@/routes';
 
 export default function AboutPage() {
     return (
@@ -43,12 +43,6 @@ export default function AboutPage() {
                         Bandingkan kapasitas dan jenis tutup, lalu periksa harga
                         dan stok varian sebelum menambahkannya ke keranjang.
                     </p>
-                    <Link
-                        href={blog.url()}
-                        className="mt-4 inline-block text-primary underline"
-                    >
-                        Baca panduan tumbler
-                    </Link>
                 </div>
             </section>
         </ShopLayout>

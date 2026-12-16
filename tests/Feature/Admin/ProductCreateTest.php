@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -27,23 +26,7 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'is_active' => true,
     ]);
 
-    $collection1 = Collection::query()->create([
-        'name' => 'Ramadan Collection',
-        'slug' => 'ramadan-collection',
-        'description' => 'Ramadan collection',
-        'is_featured' => true,
-        'is_active' => true,
-    ]);
-
-    $collection2 = Collection::query()->create([
-        'name' => 'Eid Collection',
-        'slug' => 'eid-collection',
-        'description' => 'Eid collection',
-        'is_featured' => false,
-        'is_active' => true,
-    ]);
-
-    $payload = productPayload($category, $collection1, $collection2);
+    $payload = productPayload($category);
 
     $this->actingAs($admin)
         ->post(route('admin.products.store'), $payload)
@@ -73,16 +56,6 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'is_featured' => true,
         'is_new_arrival' => true,
         'is_best_seller' => false,
-    ]);
-
-    $this->assertDatabaseHas('product_collections', [
-        'product_id' => $product->id,
-        'collection_id' => $collection1->id,
-    ]);
-
-    $this->assertDatabaseHas('product_collections', [
-        'product_id' => $product->id,
-        'collection_id' => $collection2->id,
     ]);
 
     $this->assertDatabaseHas('product_images', [
@@ -151,11 +124,10 @@ it('creates a product with images, variants, and stock logs from the admin form 
 /**
  * @return array<string, mixed>
  */
-function productPayload(Category $category, Collection $collection1, Collection $collection2): array
+function productPayload(Category $category): array
 {
     return [
         'category_id' => $category->id,
-        'collection_ids' => [$collection1->id, $collection2->id],
         'name' => 'Gamis Syar\'i Pita',
         'slug' => 'gamis-syari-pita',
         'sku' => 'GMS-001',

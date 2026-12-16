@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
+import { dashboard } from '@/routes';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
@@ -23,20 +24,17 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { currentUrl, isCurrentUrl } = useCurrentUrl();
-    const isAdmin = currentUrl.startsWith('/admin/');
+    const { isCurrentUrl } = useCurrentUrl();
 
     return (
-        <div className={cn('px-4 py-6', isAdmin && 'sm:px-6 lg:px-8')}>
+        <div className="mx-auto max-w-6xl px-4 py-6">
+            <Link className="mb-6 inline-block underline" href={dashboard()}>
+                Back to dashboard
+            </Link>
             <Heading
-                title={isAdmin ? 'Pengaturan akun' : 'Settings'}
-                description={
-                    isAdmin
-                        ? 'Kelola profil dan keamanan akun admin.'
-                        : 'Manage your profile and account settings'
-                }
+                title="My account"
+                description="Manage your profile and account settings"
             />
-
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">
                     <nav
@@ -76,13 +74,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 <Separator className="my-6 lg:hidden" />
 
                 <div className="flex-1 md:max-w-2xl">
-                    <section
-                        className={cn(
-                            'max-w-xl space-y-12',
-                            isAdmin &&
-                                'rounded-xl border border-hairline bg-white p-4 sm:p-6',
-                        )}
-                    >
+                    <section className="max-w-xl space-y-12">
                         {children}
                     </section>
                 </div>

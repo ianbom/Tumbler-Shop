@@ -7,10 +7,13 @@ test('guests are redirected to the login page', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
+test('the dashboard redirects users to their role landing page', function (string $role, string $destination) {
+    $user = User::factory()->create(['role' => $role, 'is_active' => true]);
     $this->actingAs($user);
 
-    $response = $this->get(route('dashboard'));
-    $response->assertOk();
-});
+    $this->get(route('dashboard'))->assertRedirect(route($destination));
+    $this->get(route($destination))->assertOk();
+})->with([
+    ['admin', 'admin.dashboard'],
+    ['customer', 'my-profile'],
+]);

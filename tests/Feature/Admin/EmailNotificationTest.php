@@ -78,13 +78,14 @@ it('sends the paid order summary to one active recipient per job', function () {
     Mail::assertSentCount(1);
 });
 
-it('renders the purchase summary with its admin order link', function () {
+it('renders the purchase summary without linking to a demo order', function () {
     $order = paidEmailOrder();
     $mail = new PaidOrderNotificationMail($order);
     $mail->assertSeeInHtml('Trail Gloves');
     $mail->assertSeeInHtml('Black');
     $mail->assertSeeInHtml('100.000');
-    $mail->assertSeeInHtml(route('admin.orders.show', $order));
+    $mail->assertSeeInHtml($order->order_number);
+    $mail->assertDontSeeInHtml('/admin/orders/');
 });
 
 it('processes committed database queue jobs and discards rolled back jobs', function () {

@@ -1,812 +1,716 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
-    AlertTriangle,
-    ArrowRight,
     Banknote,
-    Box,
     CalendarDays,
-    PackageCheck,
-    ShoppingBag,
-    Truck,
+    ChartColumn,
+    ChevronDown,
+    ChevronRight,
+    Download,
+    ShoppingCart,
+    Tag,
+    TrendingUp,
+    Users,
+    DollarSign,
+    Crown,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
+    Area,
+    AreaChart,
     Bar,
     BarChart,
     CartesianGrid,
+    Pie,
+    PieChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
-import { Button } from '@/components/ui/button';
-import { dashboard } from '@/routes/admin';
-import { show as customerShow } from '@/routes/admin/customers';
-import { index as ordersIndex, show as orderShow } from '@/routes/admin/orders';
-import { index as paymentsIndex } from '@/routes/admin/payments';
-import { stockAdjustment } from '@/routes/admin/product-variants';
-import { show as productShow } from '@/routes/admin/products';
-import { index as reportsIndex } from '@/routes/admin/reports';
-import { index as shipmentsIndex } from '@/routes/admin/shipments';
-import { index as stockIndex } from '@/routes/admin/stock';
+import { exportRows, useDemo } from '@/components/admin/demo';
+import { Avatar, Item, Menu, Modal, Stars } from '@/components/admin/shared';
+import {
+    best,
+    comments,
+    countries,
+    days,
+    metrics,
+    months,
+    reviewers,
+    stores,
+} from '@/data/admin/dashboard';
+import admin from '@/routes/admin';
+const red = '#b91c3c';
+const grid = 'grid grid-cols-1 gap-4 lg:grid-cols-3';
+function Widget({
+    title,
+    children,
+    actions,
+}: {
+    title: string;
+    children: ReactNode;
+    actions?: ReactNode;
+}) {
+    const [expanded, open] = useState(false);
 
-const currencyFormatter = new Intl.NumberFormat('id-ID', {
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-    style: 'currency',
-});
-
-type SummaryItem = {
-    label: string;
-    value: number;
-    format: 'currency' | 'number';
-};
-
-type ChartPoint = { date: string; revenue: number; orders?: number };
-
-type RecentOrder = {
-    id?: number;
-    user_id?: number | null;
-    order_number: string;
-    customer_name: string;
-    grand_total: number;
-    payment_status: string;
-    order_status: string;
-    shipping_status: string;
-    created_at?: string;
-};
-
-type LowStockVariant = {
-    id?: number;
-    product_id?: number | null;
-    product_name: string | null;
-    sku?: string;
-    color_name?: string | null;
-    size?: string | null;
-    available_stock: number;
-};
-
-type AttentionOrder = {
-    id: number;
-    user_id?: number | null;
-    order_number: string;
-    customer_name: string;
-    payment_status: string;
-    order_status: string;
-    shipping_status: string;
-    action: string;
-};
-
-type SummaryMetric = { label: string; value: number };
-type DashboardFilters = {
-    range: string;
-    date_from: string;
-    date_to: string;
-};
-
-function summaryHref(label: string) {
-    const normalized = label.toLowerCase();
-
-    if (normalized.includes('payment')) {
-        return paymentsIndex.url();
-    }
-
-    if (normalized.includes('shipment') || normalized.includes('delivery')) {
-        return shipmentsIndex.url();
-    }
-
-    return ordersIndex.url();
+    return (
+        <section className="ka-card p-6">
+            <div className="ka-between mb-6 min-h-9">
+                <h2>{title}</h2>
+                <div className="flex items-center gap-2">
+                    {actions}
+                    <Menu label={title + ' options'}>
+                        <button onClick={() => open(true)}>View details</button>
+                        <Link href={admin.analytics.index()}>
+                            View analytics
+                        </Link>
+                    </Menu>
+                </div>
+            </div>
+            {children}
+            {expanded && (
+                <Modal title={title} close={() => open(false)}>
+                    {children}
+                </Modal>
+            )}
+        </section>
+    );
 }
+function AreaGraph({
+    labels,
+    values,
+    small = false,
+}: {
+    labels: string[];
+    values: number[];
+    small?: boolean;
+}) {
+    const name = small ? 'mini' : 'report';
 
-type Props = {
-    filters: DashboardFilters;
-    summary: SummaryItem[];
-    salesChart: ChartPoint[];
-    attentionOrders: AttentionOrder[];
-    recentOrders: RecentOrder[];
-    lowStockVariants: LowStockVariant[];
-    paymentSummary: SummaryMetric[];
-    shippingSummary: SummaryMetric[];
-};
-
-type BadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-
-function formatCurrency(value: number) {
-    return currencyFormatter.format(value).replace('IDR', 'Rp').trim();
+    return (
+        <ResponsiveContainer width="100%" height={small ? 128 : 250}>
+            <AreaChart
+                data={labels.map((label, i) => ({ label, sales: values[i] }))}
+            >
+                <defs>
+                    <linearGradient id={name} x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stopColor={red} stopOpacity={0.25} />
+                        <stop offset="100%" stopColor={red} stopOpacity={0} />
+                    </linearGradient>
+                </defs>
+                {!small && (
+                    <CartesianGrid
+                        vertical={false}
+                        strokeDasharray="4 4"
+                        stroke="#eee"
+                    />
+                )}
+                <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    fontSize={12}
+                />
+                {!small && (
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        fontSize={12}
+                        tickFormatter={(n) => (n ? n + 'h' : '0')}
+                    />
+                )}
+                <Tooltip />
+                <Area
+                    type="monotone"
+                    dataKey="sales"
+                    stroke={red}
+                    strokeWidth={2.5}
+                    fill={'url(#' + name + ')'}
+                    isAnimationActive={false}
+                />
+            </AreaChart>
+        </ResponsiveContainer>
+    );
 }
-
-function formatSummaryValue(item: SummaryItem) {
-    return item.format === 'currency'
-        ? formatCurrency(item.value)
-        : new Intl.NumberFormat('id-ID').format(item.value);
+function day(d: Date) {
+    return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0'),
+    ].join('-');
 }
-
-function dashboardStats(summary: SummaryItem[]) {
-    return summary.slice(0, 4).map((item, index) => ({
-        href:
-            [
-                reportsIndex.url('sales'),
-                ordersIndex.url(),
-                ordersIndex.url(),
-                stockIndex.url(),
-            ][index] ?? dashboard.url(),
-        icon: [Banknote, ShoppingBag, Truck, Box][index] ?? PackageCheck,
-        label: item.label,
-        value: formatSummaryValue(item),
-    }));
+function date(v: string) {
+    return new Date(v + 'T12:00:00').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
 }
+export default function Dashboard() {
+    const now = new Date(),
+        start = new Date(now);
+    start.setDate(now.getDate() - 27);
+    const [range, setRange] = useDemo('dates', [day(start), day(now)]);
+    const [dialog, open] = useState(''),
+        [period, set] = useState('Monthly');
+    const series =
+        period === 'Monthly'
+            ? [2, 4, 3, 6, 5, 7, 4]
+            : period === 'Weekly'
+              ? [1, 5, 3, 4, 7, 2, 3]
+              : [5, 7, 2, 4, 6, 3, 8];
+    const span =
+        Math.round((Date.parse(range[1]) - Date.parse(range[0])) / 86400000) +
+        1;
+    const totals = metrics.map(([label, value, delta]) => [
+        label,
+        span === 28
+            ? value
+            : (value.startsWith('$') ? '$' : '') +
+              Math.round(
+                  (+value.replace(/[$,]/g, '') * span) / 28,
+              ).toLocaleString('en-US'),
+        delta,
+    ]);
+    const countriesList = (n: number) =>
+        countries.slice(0, n).map(([code, name, growth, sales]) => (
+            <div className="flex flex-wrap items-center gap-3" key={code}>
+                <img
+                    className="size-10 shrink-0 rounded-full object-cover"
+                    src={'/img/admin/' + code + '.png'}
+                    alt=""
+                />
+                <div className="min-w-0 flex-1">
+                    <p className="font-medium">{name}</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                        <span
+                            className={
+                                +growth > 0
+                                    ? 'text-emerald-700'
+                                    : 'text-primary'
+                            }
+                        >
+                            {+growth > 0 ? '+' : ''}
+                            {growth}%
+                        </span>{' '}
+                        from last month
+                    </p>
+                </div>
+                <span className="font-medium">+${sales}.00</span>
+            </div>
+        ));
+    const reviews = (n: number) =>
+        reviewers.slice(0, n).map((name, i) => (
+            <div
+                className="flex gap-4 border-b px-2 py-4 last:border-none"
+                key={i}
+            >
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-400 font-bold text-white">
+                    {name[0]}
+                </span>
+                <div className="min-w-0 grow">
+                    <div className="ka-between">
+                        <strong>{name}</strong>
+                        <span className="flex gap-2 text-muted-foreground">
+                            <span className="text-amber-400">
+                                <Stars rating={i % 2 ? 4 : 5} />
+                            </span>
+                            ({i % 2 ? 4 : 5})
+                        </span>
+                    </div>
+                    <p className="mt-1 leading-6 text-muted-foreground">
+                        {comments[i % 3 === 0 && i ? 1 : i % 3]}
+                    </p>
+                </div>
+            </div>
+        ));
 
-function badgeTone(value: string | null | undefined): BadgeTone {
-    const normalized = (value ?? '').toLowerCase();
-
-    if (
-        ['paid', 'delivered', 'completed', 'shipped', 'in transit'].some(
-            (status) => normalized.includes(status),
-        )
-    ) {
-        return 'success';
-    }
-
-    if (
-        ['pending', 'processing', 'waiting', 'need shipment'].some((status) =>
-            normalized.includes(status),
-        )
-    ) {
-        return 'warning';
-    }
-
-    if (
-        ['failed', 'cancelled', 'expired', 'issue', 'return', 'critical'].some(
-            (status) => normalized.includes(status),
-        )
-    ) {
-        return 'danger';
-    }
-
-    if (normalized === '-') {
-        return 'neutral';
-    }
-
-    return 'info';
-}
-
-export default function AdminDashboard({
-    filters,
-    summary,
-    salesChart,
-    attentionOrders,
-    recentOrders,
-    lowStockVariants,
-    paymentSummary,
-    shippingSummary,
-}: Props) {
     return (
         <>
-            <Head title="Dasbor Admin" />
-
-            <div className="flex min-w-0 flex-1 flex-col p-4 text-ink sm:p-6 lg:p-8">
-                <div className="flex w-full min-w-0 flex-col gap-6 lg:gap-8">
-                    <DashboardHeader filters={filters} />
-                    <StatCards stats={dashboardStats(summary)} />
-                    <StatusSummary
-                        paymentSummary={paymentSummary}
-                        shippingSummary={shippingSummary}
-                    />
-
-                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)]">
-                        <div className="flex min-w-0 flex-col gap-6">
-                            <SalesTrendCard data={salesChart} />
-                            <RecentOrdersTable
-                                orders={recentOrders.slice(0, 5)}
-                            />
-                        </div>
-
-                        <aside className="flex min-w-0 flex-col gap-6">
-                            <OrdersNeedAttention orders={attentionOrders} />
-                            <LowStockProductsCard
-                                products={lowStockVariants.slice(0, 4)}
-                            />
-                        </aside>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
-}
-
-function DashboardHeader({ filters }: { filters: DashboardFilters }) {
-    const [range, setRange] = useState(filters.range || '30d');
-    const [dateFrom, setDateFrom] = useState(filters.date_from || '');
-    const [dateTo, setDateTo] = useState(filters.date_to || '');
-
-    const applyRange = (nextRange: string) => {
-        setRange(nextRange);
-
-        if (nextRange !== 'custom') {
-            router.get(
-                dashboard.url(),
-                { range: nextRange },
-                { preserveState: true, replace: true },
-            );
-        }
-    };
-
-    const applyCustomRange = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        router.get(
-            dashboard.url(),
-            {
-                range: 'custom',
-                date_from: dateFrom,
-                date_to: dateTo,
-            },
-            { preserveState: true, replace: true },
-        );
-    };
-
-    const ranges = [
-        { label: 'Hari ini', value: 'today' },
-        { label: '7 hari', value: '7d' },
-        { label: '30 hari', value: '30d' },
-        { label: 'Bulan ini', value: 'month' },
-        { label: 'Rentang', value: 'custom' },
-    ];
-
-    return (
-        <header className="flex flex-col gap-5 rounded-xl border border-hairline bg-surface-soft p-5 xl:flex-row xl:items-end xl:justify-between">
-            <div className="min-w-0">
-                <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-                    Tumbler Admin
-                </p>
-                <h1 className="text-4xl leading-tight text-ink sm:text-5xl">
-                    Dasbor
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    Pantau aktivitas toko hari ini dan tindakan penting.
-                </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto lg:justify-end">
-                <form
-                    onSubmit={applyCustomRange}
-                    className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
-                >
-                    <div className="flex flex-wrap gap-1 rounded-lg border border-input bg-white p-1">
-                        {ranges.map((item) => (
-                            <button
-                                key={item.value}
-                                type="button"
-                                onClick={() => applyRange(item.value)}
-                                aria-pressed={range === item.value}
-                                className={[
-                                    'h-8 rounded-[4px] px-2 text-xs font-semibold transition-colors sm:px-3',
-                                    range === item.value
-                                        ? 'bg-surface-soft text-primary ring-1 ring-primary ring-inset'
-                                        : 'text-muted-foreground hover:bg-surface-soft hover:text-ink',
-                                ].join(' ')}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {range === 'custom' && (
-                        <div className="grid grid-cols-1 gap-2 sm:flex sm:items-end">
-                            <input
-                                type="date"
-                                aria-label="Tanggal awal"
-                                value={dateFrom}
-                                onChange={(event) =>
-                                    setDateFrom(event.target.value)
-                                }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
-                            />
-                            <input
-                                type="date"
-                                aria-label="Tanggal akhir"
-                                value={dateTo}
-                                onChange={(event) =>
-                                    setDateTo(event.target.value)
-                                }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
-                            />
-                            <Button
-                                type="submit"
-                                variant="outline"
-                                className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft hover:text-ink active:scale-[0.98] sm:w-auto"
-                            >
-                                <CalendarDays
-                                    className="size-4"
-                                    strokeWidth={1.7}
-                                />
-                                Terapkan
-                            </Button>
-                        </div>
-                    )}
-                </form>
-                <Button
-                    asChild
-                    className="h-10 w-full rounded-[6px] bg-primary px-5 text-[12px] font-semibold tracking-[0.08em] text-white uppercase shadow-none hover:bg-primary-hover active:scale-[0.98] sm:w-auto"
-                >
-                    <Link href={ordersIndex()}>
-                        Lihat pesanan
-                        <ArrowRight className="size-4" strokeWidth={1.7} />
-                    </Link>
-                </Button>
-            </div>
-        </header>
-    );
-}
-
-function StatCards({ stats }: { stats: ReturnType<typeof dashboardStats> }) {
-    return (
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => {
-                const Icon = stat.icon;
-
-                return (
-                    <Link
-                        key={stat.label}
-                        href={stat.href}
-                        className="block rounded-xl border border-hairline bg-white p-4 transition-colors hover:border-primary hover:bg-primary-soft sm:p-5"
-                    >
-                        <div className="flex size-9 items-center justify-center rounded-md bg-surface-soft text-primary">
-                            <Icon
-                                className="size-5"
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <p className="mt-4 text-sm font-semibold text-body sm:mt-5">
-                            {stat.label}
-                        </p>
-                        <p className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                            {stat.value}
-                        </p>
-                    </Link>
-                );
-            })}
-        </section>
-    );
-}
-
-function StatusSummary({
-    paymentSummary,
-    shippingSummary,
-}: {
-    paymentSummary: SummaryMetric[];
-    shippingSummary: SummaryMetric[];
-}) {
-    return (
-        <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <MiniSummaryCard
-                icon={Banknote}
-                items={paymentSummary}
-                title="Payment Summary"
-            />
-            <MiniSummaryCard
-                icon={Truck}
-                items={shippingSummary}
-                title="Shipping Summary"
-            />
-        </section>
-    );
-}
-
-function MiniSummaryCard({
-    icon: Icon,
-    items,
-    title,
-}: {
-    icon: typeof Banknote;
-    items: SummaryMetric[];
-    title: string;
-}) {
-    return (
-        <article className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="mb-4 flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
-                    <Icon className="size-4" strokeWidth={1.7} />
-                </div>
-                <h2 className="text-sm font-semibold text-ink">{title}</h2>
-            </div>
-            <div className="grid grid-cols-2 gap-y-3 border-t border-hairline-strong pt-3 sm:grid-cols-4 sm:divide-x sm:divide-hairline-strong">
-                {items.map((item) => (
-                    <Link
-                        key={item.label}
-                        href={summaryHref(item.label)}
-                        className="block px-2 transition-colors first:pl-0 hover:bg-primary-soft sm:px-4 sm:last:pr-0"
-                    >
-                        <p className="text-xs text-muted-foreground">
-                            {item.label}
-                        </p>
-                        <p className="mt-1 text-xl font-bold tracking-tight text-ink">
-                            {item.value}
-                        </p>
-                    </Link>
-                ))}
-            </div>
-        </article>
-    );
-}
-
-function SalesTrendCard({ data }: { data: ChartPoint[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <SectionHeader
-                subtitle="Pendapatan pesanan dibayar pada periode terpilih."
-                title="Tren penjualan"
-            />
-
-            <div className="mt-5 h-[240px] border-y border-hairline-strong bg-surface-soft py-4 sm:h-[310px] sm:py-5">
-                <ResponsiveContainer height="100%" width="100%">
-                    <BarChart
-                        data={data}
-                        margin={{ left: 6, right: 8, top: 12 }}
-                    >
-                        <CartesianGrid
-                            stroke="var(--hairline)"
-                            strokeDasharray="3 3"
-                            vertical={false}
-                        />
-                        <XAxis
-                            axisLine={false}
-                            dataKey="date"
-                            tick={{
-                                fill: 'var(--muted-foreground)',
-                                fontSize: 11,
-                            }}
-                            tickLine={false}
-                        />
-                        <YAxis
-                            axisLine={false}
-                            tick={{
-                                fill: 'var(--muted-foreground)',
-                                fontSize: 11,
-                            }}
-                            tickFormatter={(value) =>
-                                `Rp ${Number(value) / 1000000}m`
-                            }
-                            tickLine={false}
-                            width={58}
-                        />
-                        <Tooltip
-                            contentStyle={{
-                                background: 'var(--popover)',
-                                border: '1px solid var(--input)',
-                                borderRadius: 8,
-                                boxShadow: '0 10px 20px -16px rgba(0,0,0,0.3)',
-                                color: 'var(--ink)',
-                            }}
-                            formatter={(value) => [
-                                formatCurrency(Number(value)),
-                                'Revenue',
-                            ]}
-                            labelStyle={{ color: 'var(--muted-foreground)' }}
-                        />
-                        <Bar
-                            dataKey="revenue"
-                            fill="var(--chart-1)"
-                            radius={[12, 12, 4, 4]}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-            </div>
-        </section>
-    );
-}
-
-function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <SectionHeader
-                icon={AlertTriangle}
-                subtitle="Admin actions with highest priority"
-                title="Orders Need Attention"
-            />
-
-            <div className="mt-5 divide-y divide-hairline-strong border-y border-hairline-strong">
-                {orders.map((order) => (
-                    <article
-                        key={order.id}
-                        className="-mx-3 px-3 py-4 transition-colors hover:bg-primary-soft"
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <Link
-                                    href={orderShow(order.id)}
-                                    className="text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                >
-                                    {order.order_number}
-                                </Link>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Customer:{' '}
-                                    {order.user_id ? (
-                                        <Link
-                                            href={customerShow(order.user_id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.customer_name}
-                                        </Link>
-                                    ) : (
-                                        order.customer_name
-                                    )}
-                                </p>
-                            </div>
-                            <StatusBadge label={order.payment_status} />
-                        </div>
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                            <StatusBadge label={order.shipping_status} />
-                            <Button
-                                asChild
-                                variant="outline"
-                                className="h-8 rounded-[6px] border-hairline-strong bg-white px-3 text-xs text-body shadow-none hover:bg-surface-soft active:scale-[0.98]"
-                            >
-                                <Link href={orderShow(order.id)}>
-                                    {order.action}
-                                </Link>
-                            </Button>
-                        </div>
-                    </article>
-                ))}
-                {orders.length === 0 && (
-                    <p className="py-5 text-sm text-muted-foreground">
-                        No orders need action right now.
+            <div className="ka-title min-h-14">
+                <div>
+                    <h1>Welcome Toby</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        {now.toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            month: 'long',
+                            day: 'numeric',
+                        })}{' '}
+                        — Here's what's happening at Kenkay today.
                     </p>
-                )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <button
+                        className="ka-btn"
+                        onClick={() => open('Date range')}
+                    >
+                        <CalendarDays />
+                        <span className="sr-only sm:not-sr-only">
+                            {date(range[0])} - {date(range[1])}
+                        </span>
+                    </button>
+                    <button
+                        className="ka-btn"
+                        onClick={() =>
+                            exportRows('sales', [
+                                ['Metric', 'Total', 'Change'],
+                                ...totals,
+                            ])
+                        }
+                    >
+                        <Download />
+                        Export
+                    </button>
+                </div>
             </div>
-        </section>
-    );
-}
-
-function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <SectionHeader
-                    subtitle="Latest activity from checkout"
-                    title="Recent Orders"
-                />
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
-                >
-                    <Link href={ordersIndex()}>Lihat pesanan</Link>
-                </Button>
-            </div>
-
-            <div
-                role="region"
-                aria-label="Tabel pesanan terbaru"
-                tabIndex={0}
-                className="mt-5 overflow-x-auto rounded-lg border border-hairline"
-            >
-                <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="border-b border-hairline-strong bg-surface-soft text-xs tracking-wider text-muted-foreground uppercase">
-                        <tr>
-                            {[
-                                'Order',
-                                'Customer',
-                                'Payment',
-                                'Order Status',
-                                'Shipping',
-                                'Total',
-                                'Date',
-                            ].map((heading) => (
-                                <th
-                                    key={heading}
-                                    className="py-4 pr-5 font-semibold first:pl-4"
-                                >
-                                    {heading}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-hairline-strong">
-                        {orders.map((order, index) => (
-                            <tr
-                                key={`${order.order_number}-${index}`}
-                                className="transition-colors hover:bg-primary-soft"
-                            >
-                                <td className="py-4 pr-5 pl-4 font-semibold text-ink">
-                                    {order.id ? (
-                                        <Link
-                                            href={orderShow(order.id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.order_number}
-                                        </Link>
-                                    ) : (
-                                        order.order_number
-                                    )}
-                                </td>
-                                <td className="py-4 pr-5 text-body">
-                                    {order.user_id ? (
-                                        <Link
-                                            href={customerShow(order.user_id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.customer_name}
-                                        </Link>
-                                    ) : (
-                                        order.customer_name
-                                    )}
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge label={order.payment_status} />
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge label={order.order_status} />
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge
-                                        label={order.shipping_status}
-                                    />
-                                </td>
-                                <td className="py-4 pr-5 font-semibold text-ink">
-                                    {formatCurrency(order.grand_total)}
-                                </td>
-                                <td className="py-4 text-muted-foreground">
-                                    {order.created_at ?? 'Today'}
-                                </td>
-                            </tr>
-                        ))}
-                        {orders.length === 0 && (
-                            <tr>
-                                <td
-                                    className="px-4 py-8 text-center text-sm text-muted-foreground"
-                                    colSpan={7}
-                                >
-                                    No recent orders found.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    );
-}
-
-function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <SectionHeader
-                    icon={Box}
-                    subtitle="Products that need restock soon"
-                    title="Low Stock Products"
-                />
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
-                >
-                    <Link href={stockIndex()}>Kelola stok</Link>
-                </Button>
-            </div>
-
-            <div className="mt-5 divide-y divide-hairline-strong border-y border-hairline-strong">
-                {products.map((product, index) => {
-                    const status = stockStatus(product.available_stock);
+            <div className="ka-card grid divide-y lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+                {totals.map(([label, value, growth], i) => {
+                    const Icon = [ChartColumn, Tag, Banknote, Banknote][i];
 
                     return (
-                        <article
-                            key={`${product.product_name}-${index}`}
-                            className="-mx-3 flex flex-col gap-3 px-3 py-4 transition-colors hover:bg-primary-soft sm:flex-row sm:items-center sm:gap-4"
-                        >
-                            <div className="flex size-10 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
-                                <PackageCheck
-                                    className="size-5"
-                                    strokeWidth={1.7}
+                        <div key={label} className="space-y-3 px-6 py-5">
+                            <div className="flex items-center gap-2 font-medium">
+                                <Icon
+                                    size={16}
+                                    className="text-muted-foreground"
                                 />
+                                {label}
                             </div>
-                            <div className="min-w-0 flex-1">
-                                {product.product_id ? (
-                                    <Link
-                                        href={productShow(product.product_id)}
-                                        className="block truncate text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                    >
-                                        {product.product_name ??
-                                            'Unnamed Product'}
-                                    </Link>
-                                ) : (
-                                    <p className="truncate text-sm font-semibold text-ink">
-                                        {product.product_name ??
-                                            'Unnamed Product'}
-                                    </p>
-                                )}
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    {[
-                                        product.color_name,
-                                        product.size && `Size ${product.size}`,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ') || 'Standard variant'}
-                                </p>
+                            <div className="flex flex-wrap items-baseline gap-x-1 gap-y-1 xl:flex-nowrap">
+                                <strong className="text-3xl font-bold tracking-tight tabular-nums">
+                                    {value}
+                                </strong>
+                                <span
+                                    className={
+                                        (i === 3
+                                            ? 'text-primary'
+                                            : 'text-emerald-700') +
+                                        ' whitespace-nowrap'
+                                    }
+                                >
+                                    {i === 3 ? '↘' : '↗'} {growth}
+                                </span>
+                                <span className="text-muted-foreground">
+                                    vs last month
+                                </span>
                             </div>
-                            <div className="w-full text-left sm:w-auto sm:text-right">
-                                {product.id ? (
-                                    <Link
-                                        href={stockAdjustment(product.id)}
-                                        className="text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                    >
-                                        Stock: {product.available_stock}
-                                    </Link>
-                                ) : (
-                                    <p className="text-sm font-semibold text-ink">
-                                        Stock: {product.available_stock}
-                                    </p>
-                                )}
-                                <div className="mt-1">
-                                    <StatusBadge label={status} />
-                                </div>
-                            </div>
-                        </article>
+                        </div>
                     );
                 })}
-                {products.length === 0 && (
-                    <p className="py-5 text-sm text-muted-foreground">
-                        No low stock products right now.
-                    </p>
-                )}
             </div>
-        </section>
-    );
-}
-
-function SectionHeader({
-    icon: Icon,
-    subtitle,
-    title,
-}: {
-    icon?: typeof AlertTriangle;
-    subtitle: string;
-    title: string;
-}) {
-    return (
-        <div>
-            <div className="flex items-center gap-2">
-                {Icon && (
-                    <Icon className="size-4 text-primary" strokeWidth={1.7} />
-                )}
-                <h2 className="text-lg font-semibold tracking-tight text-ink">
-                    {title}
-                </h2>
+            <div className={grid}>
+                <Widget title="Performance Goal">
+                    <div className="relative mx-auto grid h-[250px] max-w-[250px] place-items-center">
+                        <ResponsiveContainer width="100%" height={250}>
+                            <PieChart>
+                                <Pie
+                                    data={[
+                                        {
+                                            name: 'Visitors',
+                                            value: 1125,
+                                            fill: red,
+                                        },
+                                        {
+                                            name: 'Remaining',
+                                            value: 375,
+                                            fill: '#fff1f4',
+                                        },
+                                    ]}
+                                    dataKey="value"
+                                    innerRadius="80%"
+                                    outerRadius="98%"
+                                    startAngle={90}
+                                    endAngle={-270}
+                                    cornerRadius={14}
+                                    isAnimationActive={false}
+                                />
+                                <Tooltip />
+                            </PieChart>
+                        </ResponsiveContainer>
+                        <div className="pointer-events-none absolute text-center">
+                            <strong className="block text-3xl">1,125</strong>
+                            Visitors
+                        </div>
+                    </div>
+                    <div className="space-y-1 text-center">
+                        <span className="text-muted-foreground">Sales</span>
+                        <p className="text-2xl font-bold">$5.65K</p>
+                        <Link
+                            className="ka-btn primary mt-4 w-full"
+                            href={admin.analytics.index()}
+                        >
+                            View Reports
+                        </Link>
+                    </div>
+                </Widget>
+                <Widget title="Monthly Earning">
+                    <div className="mb-5 flex items-center gap-3">
+                        <strong className="text-2xl">32.46K</strong>
+                        <span className="rounded-full bg-emerald-50 px-2 text-emerald-700">
+                            +12.4%
+                        </span>
+                    </div>
+                    <ResponsiveContainer width="100%" height={320}>
+                        <BarChart
+                            data={[186, 305, 237, 73, 209, 214, 150].map(
+                                (value, i) => ({ value, month: months[i] }),
+                            )}
+                        >
+                            <CartesianGrid
+                                horizontal={false}
+                                stroke="#f3e8eb"
+                            />
+                            <XAxis dataKey="month" hide />
+                            <Tooltip />
+                            <Bar
+                                isAnimationActive={false}
+                                dataKey="value"
+                                radius={24}
+                                fill={red}
+                                background={{ fill: '#fff1f4', radius: 24 }}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </Widget>
+                <section className="ka-card p-6">
+                    <div className="ka-between">
+                        <h2>Sales by Countries</h2>
+                        <button
+                            className="ka-btn"
+                            onClick={() => open('Sales by Countries')}
+                        >
+                            View All
+                            <ChevronRight />
+                        </button>
+                    </div>
+                    <p className="text-muted-foreground">Last {span} days</p>
+                    <div className="mt-5 grid gap-6">{countriesList(6)}</div>
+                </section>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-        </div>
+            <div className={grid}>
+                <div className="min-w-0 lg:col-span-2">
+                    <Widget
+                        title="Sales Report"
+                        actions={
+                            <Menu
+                                label="Report period"
+                                className="ka-btn"
+                                trigger={
+                                    <>
+                                        <CalendarDays />
+                                        {period}
+                                        <ChevronDown />
+                                    </>
+                                }
+                            >
+                                {['Weekly', 'Monthly', 'Yearly'].map((p) => (
+                                    <button key={p} onClick={() => set(p)}>
+                                        {p}
+                                    </button>
+                                ))}
+                            </Menu>
+                        }
+                    >
+                        <div className="mb-4 flex items-center gap-3">
+                            <strong className="text-2xl">$84,994.80</strong>
+                            <span className="text-emerald-700">↗ 16%</span>from
+                            last period
+                        </div>
+                        <AreaGraph labels={days} values={series} />
+                    </Widget>
+                </div>
+                <Widget title="Store Overview">
+                    {['Store Sales', 'Visits', 'Avg Earnings', 'Refunds'].map(
+                        (s, i) => {
+                            const Icon = [
+                                ShoppingCart,
+                                Users,
+                                DollarSign,
+                                Banknote,
+                            ][i];
+
+                            return (
+                                <Link
+                                    href={admin.analytics.index()}
+                                    key={s}
+                                    className="mb-6 flex items-center gap-4"
+                                >
+                                    <span
+                                        className={
+                                            'grid size-10 place-items-center rounded-lg ' +
+                                            [
+                                                'bg-orange-50 text-orange-600',
+                                                'bg-orange-50 text-orange-600',
+                                                'bg-emerald-50 text-emerald-700',
+                                                'bg-rose-50 text-primary',
+                                            ][i]
+                                        }
+                                    >
+                                        <Icon size={20} />
+                                    </span>
+                                    <div className="flex-1">
+                                        <strong>
+                                            {
+                                                [
+                                                    '$89,585',
+                                                    '$42,455',
+                                                    '$38,625',
+                                                    '$1,245',
+                                                ][i]
+                                            }
+                                        </strong>
+                                        <p className="text-muted-foreground">
+                                            {s}
+                                        </p>
+                                    </div>
+                                    <ChevronRight size={16} />
+                                </Link>
+                            );
+                        },
+                    )}
+                </Widget>
+            </div>
+            <div className={grid}>
+                <Widget title="Weekly Stats">
+                    <ResponsiveContainer width="100%" height={256}>
+                        <BarChart
+                            data={days.map((label, i) => ({
+                                label,
+                                sales: series[i],
+                            }))}
+                        >
+                            <Bar
+                                dataKey="sales"
+                                fill={red}
+                                radius={12}
+                                isAnimationActive={false}
+                            />
+                            <Tooltip />
+                        </BarChart>
+                    </ResponsiveContainer>
+                    {[ShoppingCart, TrendingUp].map((Icon, i) => (
+                        <div className="mt-5 flex items-center gap-4" key={i}>
+                            <Icon className="size-10 rounded-lg bg-accent p-2 text-primary" />
+                            <div className="grow">
+                                {i ? 'Total Revenue' : 'Total Sales'}
+                                <p className="text-muted-foreground">
+                                    {i ? 'Revenue target' : '2,458 Today'}
+                                </p>
+                            </div>
+                            <strong className="text-lg">
+                                {i ? '$4,958' : '$5,258'}
+                            </strong>
+                        </div>
+                    ))}
+                </Widget>
+                <Widget title="Sales History">
+                    <AreaGraph
+                        small
+                        labels={months}
+                        values={[4, 8, 6, 10, 5, 7, 12, 14, 10, 12, 9, 13]}
+                    />
+                    {[
+                        'Timothy Boyd',
+                        'Adrian Monino',
+                        'Socrates Ituray',
+                        'Althea Cabardo',
+                    ].map((t, i) => (
+                        <div key={t} className="mt-4 flex items-center gap-4">
+                            <Avatar size={40} id={i} />
+                            <div className="flex-1">
+                                {t}
+                                <p className="text-muted-foreground">
+                                    {[14, 23, 24, 1][i]} Dec, 2023
+                                </p>
+                            </div>
+                            <strong>${[750, 820, 180, 190][i]}.00</strong>
+                        </div>
+                    ))}
+                </Widget>
+                <Widget title="Best Selling">
+                    {best.map((t, i) => (
+                        <div
+                            key={t}
+                            className="mt-4 flex flex-wrap items-center gap-3"
+                        >
+                            <Item id={[1, 4, 6, 2, 8, 10][i]} size={48} />
+                            <div className="flex-1">
+                                {t}
+                                <p className="text-muted-foreground">
+                                    RWL-H-00{i + 1}
+                                </p>
+                            </div>
+                            <div className="text-right">
+                                <span className="text-amber-400">
+                                    <Stars />
+                                </span>
+                                <p className="text-muted-foreground">
+                                    {[380, 750, 420, 543, 467, 350][i]} Reviews
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </Widget>
+            </div>
+            <div className={grid}>
+                <section className="ka-card p-6">
+                    <div className="ka-between mb-5">
+                        <h2>Recent Reviews</h2>
+                        <button
+                            className="ka-icon w-auto"
+                            onClick={() => open('Recent Reviews')}
+                        >
+                            View All
+                        </button>
+                    </div>
+                    {reviews(4)}
+                </section>
+                <section className="ka-card overflow-hidden lg:col-span-2">
+                    <div className="p-6">
+                        <h2>Top Selling Stores</h2>
+                        <p className="text-muted-foreground">
+                            Performance ranking based on sales, revenue, and
+                            growth metrics
+                        </p>
+                    </div>
+                    <div className="overflow-auto">
+                        <table className="ka-table">
+                            <thead>
+                                <tr>
+                                    {[
+                                        'Rank',
+                                        'Store',
+                                        'Score',
+                                        'Revenue',
+                                        'Sales',
+                                        'Orders',
+                                        'Growth',
+                                    ].map((t) => (
+                                        <th key={t}>{t}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {stores.map((s, i) => (
+                                    <tr key={s}>
+                                        <td>
+                                            {i < 3 ? (
+                                                <Crown
+                                                    size={18}
+                                                    className="text-amber-500"
+                                                />
+                                            ) : (
+                                                '#' + (i + 1)
+                                            )}
+                                        </td>
+                                        <td className="flex items-center gap-2">
+                                            <Item id={i} size={32} />
+                                            {s}
+                                        </td>
+                                        <td>
+                                            <div
+                                                className="h-3 w-12 rounded-full bg-primary"
+                                                style={{
+                                                    opacity: 1 - i * 0.12,
+                                                }}
+                                            />
+                                        </td>
+                                        <td>
+                                            {
+                                                [
+                                                    '$2,340,000',
+                                                    '$1,890,000',
+                                                    '$1,560,000',
+                                                    '$1,340,000',
+                                                    '$1,120,000',
+                                                ][i]
+                                            }
+                                        </td>
+                                        <td>
+                                            {[
+                                                156789, 134567, 98765, 87654,
+                                                76543,
+                                            ][i].toLocaleString('en-US')}
+                                        </td>
+                                        <td>{[1234, 987, 756, 654, 543][i]}</td>
+                                        <td
+                                            className={
+                                                i === 2
+                                                    ? 'text-primary'
+                                                    : 'text-emerald-700'
+                                            }
+                                        >
+                                            {
+                                                [
+                                                    '+12.5',
+                                                    '+8.3',
+                                                    '-2.1',
+                                                    '+15.7',
+                                                    '+6.9',
+                                                ][i]
+                                            }
+                                            %
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            {dialog && (
+                <Modal title={dialog} close={() => open('')}>
+                    {dialog === 'Recent Reviews' ? (
+                        reviews(5)
+                    ) : dialog === 'Sales by Countries' ? (
+                        countriesList(8)
+                    ) : (
+                        <form
+                            className="grid gap-4"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                const d = new FormData(e.currentTarget);
+                                const dates = [
+                                    String(d.get('From')),
+                                    String(d.get('To')),
+                                ];
+
+                                if (dates[0] > dates[1]) {
+                                    return;
+                                }
+
+                                setRange(dates);
+                                open('');
+                            }}
+                        >
+                            {['From', 'To'].map((k, i) => (
+                                <label className="grid gap-2" key={k}>
+                                    {k}
+                                    <input
+                                        required
+                                        name={k}
+                                        type="date"
+                                        max={day(now)}
+                                        defaultValue={range[i]}
+                                        className="ka-input"
+                                        onChange={(e) => {
+                                            if (!i) {
+                                                (
+                                                    e.target.form!.elements.namedItem(
+                                                        'To',
+                                                    ) as HTMLInputElement
+                                                ).min = e.target.value;
+                                            }
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                            <button className="ka-btn primary">Apply</button>
+                        </form>
+                    )}
+                </Modal>
+            )}
+        </>
     );
-}
-
-function StatusBadge({ label }: { label: string }) {
-    const tone = badgeTone(label);
-    const toneClasses: Record<BadgeTone, string> = {
-        danger: 'border-red-100 bg-red-50 text-red-600',
-        info: 'border-blue-200 bg-blue-50 text-blue-700',
-        neutral: 'border-hairline-strong bg-surface-soft text-muted-foreground',
-        success: 'border-emerald-100 bg-emerald-50 text-emerald-700',
-        warning: 'border-amber-200 bg-amber-50 text-amber-700',
-    };
-
-    return (
-        <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneClasses[tone]}`}
-        >
-            {label}
-        </span>
-    );
-}
-
-function stockStatus(stock: number) {
-    if (stock === 0) {
-        return 'Out of Stock';
-    }
-
-    if (stock <= 1) {
-        return 'Critical';
-    }
-
-    return 'Low Stock';
 }

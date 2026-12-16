@@ -20,7 +20,7 @@ class AdminPageController extends Controller
             'group' => 'Catalog Management',
             'table' => 'products',
             'description' => 'Manage catalog products, prices, publication status, labels, and SEO metadata.',
-            'columns' => ['name', 'sku', 'category', 'collection', 'catalog_regular_price', 'catalog_sale_price', 'stock', 'status', 'created_at'],
+            'columns' => ['name', 'sku', 'category', 'catalog_regular_price', 'catalog_sale_price', 'stock', 'status', 'created_at'],
         ],
         'product-variants' => [
             'title' => 'Product Variants',
@@ -35,13 +35,6 @@ class AdminPageController extends Controller
             'table' => 'categories',
             'description' => 'Organize customer-facing product categories.',
             'columns' => ['name', 'slug', 'products_count', 'is_active', 'created_at'],
-        ],
-        'collections' => [
-            'title' => 'Collections',
-            'group' => 'Catalog Management',
-            'table' => 'collections',
-            'description' => 'Manage campaign collections and featured homepage groupings.',
-            'columns' => ['name', 'slug', 'products_count', 'is_featured', 'is_active', 'created_at'],
         ],
         'stock' => [
             'title' => 'Stock',
@@ -95,8 +88,8 @@ class AdminPageController extends Controller
             'title' => 'Vouchers',
             'group' => 'Sales Management',
             'table' => 'vouchers',
-            'description' => 'Create and manage promotion codes, limits, and active periods.',
-            'columns' => ['code', 'name', 'discount_type', 'discount_value', 'used_count', 'is_active', 'ends_at'],
+            'description' => 'Create and manage promotion codes, usage limits, and activation.',
+            'columns' => ['code', 'name', 'discount_type', 'discount_value', 'used_count', 'is_active'],
         ],
         'customers' => [
             'title' => 'Customers',
@@ -244,7 +237,6 @@ class AdminPageController extends Controller
             'products' => $this->products($request),
             'product-variants', 'stock' => $this->variants($request),
             'categories' => $this->categories($request),
-            'collections' => $this->collections($request),
             'stock-logs' => $this->stockLogs($request),
             'orders' => $this->orders($request),
             'payments' => $this->payments($request),
@@ -261,8 +253,6 @@ class AdminPageController extends Controller
     {
         $query = Product::query()
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
-            ->leftJoin('product_collections', 'product_collections.product_id', '=', 'products.id')
-            ->leftJoin('collections', 'collections.id', '=', 'product_collections.collection_id')
             ->select([
                 'products.id',
                 'products.name',
@@ -273,7 +263,6 @@ class AdminPageController extends Controller
                 'products.is_best_seller',
                 'products.created_at',
                 DB::raw('categories.name as category'),
-                DB::raw('max(collections.name) as collection'),
                 DB::raw('(select coalesce(sum(stock), 0) from product_variants where product_variants.product_id = products.id and product_variants.deleted_at is null) as stock'),
             ])
             ->whereNull('products.deleted_at')
@@ -321,24 +310,6 @@ class AdminPageController extends Controller
             ->latest('categories.created_at');
 
         return $this->search($query, $request, $this->definition('categories'), ['categories.name', 'categories.slug'])->limit(50)->get();
-    }
-
-    private function collections(Request $request): Collection
-    {
-        $query = DB::table('collections')
-            ->select([
-                'collections.id',
-                'collections.name',
-                'collections.slug',
-                'collections.is_featured',
-                'collections.is_active',
-                'collections.created_at',
-                DB::raw('(select count(*) from product_collections join products on products.id = product_collections.product_id where product_collections.collection_id = collections.id and products.deleted_at is null) as products_count'),
-            ])
-            ->whereNull('collections.deleted_at')
-            ->latest('collections.created_at');
-
-        return $this->search($query, $request, $this->definition('collections'), ['collections.name', 'collections.slug'])->limit(50)->get();
     }
 
     private function stockLogs(Request $request): Collection

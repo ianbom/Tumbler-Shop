@@ -4,7 +4,6 @@ namespace App\Services\Admin;
 
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\Stock\StockLogService;
@@ -28,7 +27,6 @@ class ProductManagementService
         $filters = [
             'search' => $request->string('search')->toString(),
             'category_id' => $request->string('category_id')->toString(),
-            'collection_id' => $request->string('collection_id')->toString(),
             'status' => $request->string('status')->toString(),
             'availability' => $request->string('availability')->toString(),
             'is_featured' => $request->string('is_featured')->toString(),
@@ -45,7 +43,7 @@ class ProductManagementService
         return [
             'products' => Product::query()
                 ->withCatalogPrices()
-                ->with(['category:id,name', 'collections:id,name', 'primaryImage:id,product_id,image_url,alt_text'])
+                ->with(['category:id,name', 'primaryImage:id,product_id,image_url,alt_text'])
                 ->withSum('variants as total_stock', 'stock')
                 ->withSum('variants as total_reserved_stock', 'reserved_stock')
                 ->withCount('variants')
@@ -53,7 +51,6 @@ class ProductManagementService
                     ->where('name', 'like', "%{$filters['search']}%")
                     ->orWhere('sku', 'like', "%{$filters['search']}%")))
                 ->when($filters['category_id'] !== '', fn ($query) => $query->where('category_id', $filters['category_id']))
-                ->when($filters['collection_id'] !== '', fn ($query) => $query->whereHas('collections', fn ($query) => $query->whereKey($filters['collection_id'])))
                 ->when($filters['status'] !== '', fn ($query) => $query->where('status', $filters['status']))
                 ->when($filters['is_featured'] !== '', fn ($query) => $query->where('is_featured', $filters['is_featured'] === '1'))
                 ->when($filters['is_new_arrival'] !== '', fn ($query) => $query->where('is_new_arrival', $filters['is_new_arrival'] === '1'))
@@ -88,7 +85,6 @@ class ProductManagementService
 
         return DB::transaction(function () use ($request, $validated): Product {
             $product = Product::query()->create($this->payload($request, $validated));
-            $this->syncCollections($product, $validated['collection_ids'] ?? []);
             $this->images->sync($request, $product, $validated['images'] ?? []);
             $this->syncVariants($request, $product, $validated['variants'] ?? [], $request->user()->id);
 
@@ -103,7 +99,6 @@ class ProductManagementService
 
         DB::transaction(function () use ($request, $product, $validated): void {
             $product->update($this->payload($request, $validated));
-            $this->syncCollections($product, $validated['collection_ids'] ?? []);
             $this->images->sync($request, $product, $validated['images'] ?? []);
             $this->syncVariants($request, $product, $validated['variants'] ?? [], $request->user()->id);
         });
@@ -179,7 +174,6 @@ class ProductManagementService
     {
         $product->load([
             'category:id,name',
-            'collections:id,name',
             'images',
             'variants' => fn ($query) => $query->withCount('orderItems')->latest(),
             'variants.stockLogs' => fn ($query) => $query->latest()->limit(10),
@@ -195,14 +189,13 @@ class ProductManagementService
 
     public function formData(Product $product): array
     {
-        $product->loadMissing(['collections', 'images', 'variants']);
+        $product->loadMissing(['images', 'variants']);
 
         return [
             ...$product->only([
                 'id', 'category_id', 'name', 'slug', 'sku', 'description',
                 'status', 'is_featured', 'is_new_arrival', 'is_best_seller',
             ]),
-            'collection_ids' => $product->collections->pluck('id')->values()->all(),
             'images' => $product->images->map->only(['id', 'image_url', 'alt_text', 'sort_order', 'is_primary'])->values(),
             'variants' => $product->variants->map->only(['id', 'sku', 'color_name', 'color_hex', 'size', 'regular_price', 'sale_price', 'stock', 'reserved_stock', 'weight', 'length', 'width', 'height', 'image_url', 'is_active'])->values(),
         ];
@@ -212,7 +205,6 @@ class ProductManagementService
     {
         return [
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
-            'collections' => Collection::query()->orderBy('name')->get(['id', 'name']),
             'statuses' => ['draft', 'published', 'archived'],
         ];
     }
@@ -220,7 +212,7 @@ class ProductManagementService
     private function payload(Request $request, array $validated): array
     {
         return [
-            ...collect($validated)->except(['images', 'variants', 'collection_ids'])->all(),
+            ...collect($validated)->except(['images', 'variants'])->all(),
             'is_featured' => $request->boolean('is_featured'),
             'is_new_arrival' => $request->boolean('is_new_arrival'),
             'is_best_seller' => $request->boolean('is_best_seller'),
@@ -291,11 +283,6 @@ class ProductManagementService
             $this->images->deleteStoredImage($variant->image_url);
             $variant->delete();
         });
-    }
-
-    private function syncCollections(Product $product, ?array $collectionIds): void
-    {
-        $product->collections()->sync($collectionIds ?: []);
     }
 
     private function makeVariantFilename(string $sku, int $index, string $extension): string
@@ -378,7 +365,6 @@ class ProductManagementService
             'name' => $product->name,
             'sku' => $product->sku,
             'category' => $product->category?->name,
-            'collection' => $product->collections->first()?->name,
             'thumbnail' => $product->primaryImage?->image_url,
             'regular_price' => $product->catalog_regular_price,
             'sale_price' => $product->catalog_sale_price,
@@ -398,7 +384,6 @@ class ProductManagementService
         return [
             ...$this->formData($product),
             'category' => $product->category?->name,
-            'collection' => $product->collections->first()?->name,
             'orders' => $product->orderItems->map(fn ($item): array => [
                 'id' => $item->id,
                 'order_id' => $item->order_id,

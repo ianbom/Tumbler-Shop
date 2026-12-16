@@ -47,7 +47,6 @@ type Variant = {
 };
 
 type ProductDetail = ProductCard & {
-    collection: string | null;
     description: string | null;
     images: Array<{
         url: string;
@@ -440,7 +439,7 @@ function Breadcrumb({ product }: { product: ProductDetail }) {
                     <span className="text-muted-foreground">/</span>
                 </>
             )}
-            <span>{product.collection ?? product.title}</span>
+            <span>{product.title}</span>
         </nav>
     );
 }
@@ -586,9 +585,9 @@ function ProductHeader({
 
     return (
         <header className="relative pr-14">
-            {(product.collection ?? product.category) && (
+            {product.category && (
                 <p className="mb-3 text-xs font-black tracking-[0.08em] text-primary uppercase">
-                    {product.collection ?? product.category}
+                    {product.category}
                 </p>
             )}
             <h1 className="shop-page-title max-w-[720px] text-[30px] leading-[0.98] tracking-normal text-ink uppercase md:text-[38px]">

@@ -30,8 +30,6 @@ class ProductRequest extends FormRequest
 
         return [
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'collection_ids' => ['nullable', 'array'],
-            'collection_ids.*' => ['nullable', 'integer', 'exists:collections,id'],
             'name' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'string', 'max:220', Rule::unique('products', 'slug')->ignore($product)],
             'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product)],
@@ -98,7 +96,7 @@ class ProductRequest extends FormRequest
     public function attributes(): array
     {
         $attributes = [
-            'category_id' => 'Kategori', 'collection_ids' => 'Koleksi', 'collection_ids.*' => 'Koleksi',
+            'category_id' => 'Kategori',
             'name' => 'Nama produk', 'slug' => 'URL slug', 'sku' => 'SKU produk',
             'description' => 'Deskripsi', 'status' => 'Status produk',
             'is_featured' => 'Produk unggulan', 'is_new_arrival' => 'Produk baru', 'is_best_seller' => 'Produk terlaris',

@@ -55,7 +55,6 @@ const productFieldLabels: Record<string, string> = {
     slug: 'URL slug',
     sku: 'SKU',
     category_id: 'Kategori',
-    collection_ids: 'Koleksi',
     description: 'Deskripsi',
     regular_price: 'Harga normal',
     sale_price: 'Harga diskon',
@@ -189,7 +188,6 @@ type ProductVariantRow = ProductVariantPayload & {
 };
 type ProductFormData = {
     category_id: string | number;
-    collection_ids: Array<string | number>;
     name: string;
     slug: string;
     sku: string;
@@ -212,7 +210,6 @@ type Props = {
     product: Product | null;
     options: {
         categories: Option[];
-        collections: Option[];
         statuses: string[];
     };
 };
@@ -701,7 +698,6 @@ export default function ProductForm({ mode, product, options }: Props) {
     const { data, setData, post, processing, errors, transform } =
         useForm<ProductFormData>({
             category_id: product?.category_id ?? '',
-            collection_ids: product?.collection_ids ?? [],
             name: product?.name ?? '',
             slug: product?.slug ?? '',
             sku: product?.sku ?? '',
@@ -1199,125 +1195,34 @@ export default function ProductForm({ mode, product, options }: Props) {
                                             </div>
                                         </FieldGroup>
 
-                                        <FieldRow cols={2}>
-                                            <FieldGroup
-                                                field="category_id"
-                                                label="Category"
-                                                error={errors.category_id}
+                                        <FieldGroup
+                                            field="category_id"
+                                            label="Category"
+                                            error={errors.category_id}
+                                        >
+                                            <select
+                                                value={data.category_id}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'category_id',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-primary focus:ring-1 focus:ring-ring focus:outline-none"
                                             >
-                                                <select
-                                                    value={data.category_id}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'category_id',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-primary focus:ring-1 focus:ring-ring focus:outline-none"
-                                                >
-                                                    <option value="">
-                                                        No category
+                                                <option value="">
+                                                    No category
+                                                </option>
+                                                {options.categories.map((c) => (
+                                                    <option
+                                                        key={c.id}
+                                                        value={c.id}
+                                                    >
+                                                        {c.name}
                                                     </option>
-                                                    {options.categories.map(
-                                                        (c) => (
-                                                            <option
-                                                                key={c.id}
-                                                                value={c.id}
-                                                            >
-                                                                {c.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </FieldGroup>
-                                            <FieldGroup
-                                                field="collection_ids"
-                                                label="Collections"
-                                                error={errorEntries
-                                                    .filter(
-                                                        ([key]) =>
-                                                            key ===
-                                                                'collection_ids' ||
-                                                            key.startsWith(
-                                                                'collection_ids.',
-                                                            ),
-                                                    )
-                                                    .map(
-                                                        ([, message]) =>
-                                                            message,
-                                                    )
-                                                    .join(' ')}
-                                            >
-                                                <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto rounded-md border border-zinc-200 bg-white p-3">
-                                                    {options.collections
-                                                        .length === 0 ? (
-                                                        <span className="col-span-2 text-sm text-zinc-400">
-                                                            No collections
-                                                            available
-                                                        </span>
-                                                    ) : (
-                                                        options.collections.map(
-                                                            (c) => {
-                                                                const isChecked =
-                                                                    data.collection_ids.includes(
-                                                                        c.id,
-                                                                    );
-
-                                                                return (
-                                                                    <label
-                                                                        key={
-                                                                            c.id
-                                                                        }
-                                                                        className="flex cursor-pointer items-center gap-2 rounded-md border border-zinc-100 p-2 hover:bg-zinc-50"
-                                                                    >
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            checked={
-                                                                                isChecked
-                                                                            }
-                                                                            onChange={(
-                                                                                e,
-                                                                            ) => {
-                                                                                if (
-                                                                                    e
-                                                                                        .target
-                                                                                        .checked
-                                                                                ) {
-                                                                                    setData(
-                                                                                        'collection_ids',
-                                                                                        [
-                                                                                            ...data.collection_ids,
-                                                                                            c.id,
-                                                                                        ],
-                                                                                    );
-                                                                                } else {
-                                                                                    setData(
-                                                                                        'collection_ids',
-                                                                                        data.collection_ids.filter(
-                                                                                            (
-                                                                                                id,
-                                                                                            ) =>
-                                                                                                id !==
-                                                                                                c.id,
-                                                                                        ),
-                                                                                    );
-                                                                                }
-                                                                            }}
-                                                                            className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-ring"
-                                                                        />
-                                                                        <span className="text-sm text-zinc-700">
-                                                                            {
-                                                                                c.name
-                                                                            }
-                                                                        </span>
-                                                                    </label>
-                                                                );
-                                                            },
-                                                        )
-                                                    )}
-                                                </div>
-                                            </FieldGroup>
-                                        </FieldRow>
+                                                ))}
+                                            </select>
+                                        </FieldGroup>
 
                                         <FieldGroup
                                             field="description"
@@ -2331,26 +2236,6 @@ export default function ProductForm({ mode, product, options }: Props) {
                                                             c.id.toString() ===
                                                             data.category_id.toString(),
                                                     )?.name || '—',
-                                            },
-                                            {
-                                                icon: (
-                                                    <Layers className="h-3.5 w-3.5" />
-                                                ),
-                                                label: 'Collections',
-                                                value:
-                                                    data.collection_ids
-                                                        ?.length > 0
-                                                        ? options.collections
-                                                              .filter((c) =>
-                                                                  data.collection_ids.includes(
-                                                                      c.id,
-                                                                  ),
-                                                              )
-                                                              .map(
-                                                                  (c) => c.name,
-                                                              )
-                                                              .join(', ')
-                                                        : '—',
                                             },
                                             {
                                                 icon: (

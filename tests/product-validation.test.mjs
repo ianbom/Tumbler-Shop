@@ -129,7 +129,6 @@ function harness(mode = 'create') {
         product: mode === 'edit' ? { id: 7 } : null,
         options: {
             categories: [],
-            collections: [],
             statuses: ['draft', 'published', 'archived'],
         },
     };

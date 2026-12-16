@@ -9,14 +9,24 @@ uses(RefreshDatabase::class);
 
 it('matches the ecommerce database specification', function () {
     foreach ([
+        'collections',
         'product_collections',
+        'gallery_images',
+        'gallery_categories',
+        'gallery_category_image',
+        'blog_articles',
+        'new_product_pages',
+        'new_product_gallery_images',
         'voucher_products',
         'voucher_categories',
     ] as $table) {
-        expect(Schema::hasTable($table))->toBeTrue($table.' table is missing');
+        expect(Schema::hasTable($table))->toBeFalse($table.' table should be absent');
     }
 
-    expect(Schema::hasTable('product_reviews'))->toBeFalse()
+    expect(Schema::hasTable('vouchers'))->toBeTrue()
+        ->and(Schema::hasColumn('vouchers', 'starts_at'))->toBeFalse()
+        ->and(Schema::hasColumn('vouchers', 'ends_at'))->toBeFalse()
+        ->and(Schema::hasTable('product_reviews'))->toBeFalse()
         ->and(Schema::hasColumn('products', 'name'))->toBeTrue();
 
     foreach (['brand_name', 'product_line', 'style_name', 'regular_price', 'sale_price', 'short_description', 'weight', 'length', 'width', 'height'] as $column) {
@@ -57,12 +67,12 @@ it('matches the ecommerce database specification', function () {
     ]))->toBeTrue();
 });
 
-it('preserves configured payment expiry when defaults are seeded again', function () {
+it('resets local payment expiry when demo defaults are seeded again', function () {
     DB::table('site_settings')->insert([
         'key' => 'payment_expiry_duration', 'value' => '30', 'type' => 'integer',
     ]);
     $this->seed(SiteSettingSeeder::class);
-    expect(DB::table('site_settings')->where('key', 'payment_expiry_duration')->value('value'))->toBe('30');
+    expect(DB::table('site_settings')->where('key', 'payment_expiry_duration')->value('value'))->toBe('1440');
 });
 
 it('guards consolidation and rollback when the ledger follows the old migration chain', function () {

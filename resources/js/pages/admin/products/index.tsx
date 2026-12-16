@@ -44,7 +44,6 @@ interface Product {
     name: string;
     sku: string | null;
     category: string | null;
-    collection: string | null;
     thumbnail: string | null;
     regular_price: number | null;
     sale_price: number | null;
@@ -77,7 +76,6 @@ interface Option {
 interface Filters {
     search: string;
     category_id: string;
-    collection_id: string;
     status: string;
     availability: string;
     is_featured: string;
@@ -94,7 +92,6 @@ interface Props {
     filters: Filters;
     options: {
         categories: Option[];
-        collections: Option[];
         statuses: string[];
     };
     stats: {
@@ -403,7 +400,7 @@ export default function ProductsIndex({
                     {/* Filter Bar */}
                     <form
                         onSubmit={handleSearch}
-                        className="grid gap-3 border-b border-zinc-100 bg-zinc-50/40 px-4 py-4 sm:px-5 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(5,max-content)_auto] xl:items-end"
+                        className="grid gap-3 border-b border-zinc-100 bg-zinc-50/40 px-4 py-4 sm:px-5 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(4,max-content)_auto] xl:items-end"
                     >
                         <div className="relative min-w-0 md:col-span-2 xl:col-span-1">
                             <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
@@ -424,24 +421,6 @@ export default function ProductsIndex({
                         >
                             <SelectItem value="all">All Categories</SelectItem>
                             {options.categories.map((c) => (
-                                <SelectItem key={c.id} value={String(c.id)}>
-                                    {c.name}
-                                </SelectItem>
-                            ))}
-                        </FilterSelect>
-
-                        <FilterSelect
-                            label="Collection"
-                            value={filters.collection_id || 'all'}
-                            onChange={(v) =>
-                                applyFilter(
-                                    'collection_id',
-                                    v === 'all' ? '' : v,
-                                )
-                            }
-                        >
-                            <SelectItem value="all">All Collections</SelectItem>
-                            {options.collections.map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
                                     {c.name}
                                 </SelectItem>
@@ -568,9 +547,8 @@ export default function ProductsIndex({
                         <table className="w-full min-w-[1120px] text-left text-sm lg:min-w-0 lg:table-fixed lg:text-xs">
                             <colgroup className="hidden lg:table-column-group">
                                 <col className="w-[3%]" />
-                                <col className="w-[19%]" />
+                                <col className="w-[26%]" />
                                 <col className="w-[6%]" />
-                                <col className="w-[7%]" />
                                 <col className="w-[7%]" />
                                 <col className="w-[8%]" />
                                 <col className="w-[5%]" />
@@ -598,9 +576,6 @@ export default function ProductsIndex({
                                     </th>
                                     <th className="px-4 py-3 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase lg:px-1 lg:py-2 lg:text-[9px] lg:leading-tight lg:break-all">
                                         Category
-                                    </th>
-                                    <th className="px-4 py-3 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase lg:px-1 lg:py-2 lg:text-[9px] lg:leading-tight lg:break-all">
-                                        Collection
                                     </th>
                                     <SortableTh
                                         label="Price"
@@ -637,7 +612,7 @@ export default function ProductsIndex({
                             <tbody className="divide-y divide-zinc-50">
                                 {products.data.length === 0 && (
                                     <tr>
-                                        <td colSpan={13}>
+                                        <td colSpan={12}>
                                             <div className="flex flex-col items-center justify-center gap-3 py-20">
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100">
                                                     <ShoppingBag className="h-5 w-5 text-zinc-400" />
@@ -740,19 +715,6 @@ export default function ProductsIndex({
                                                 className="px-4 py-3.5 text-sm text-zinc-600 lg:truncate lg:px-1 lg:py-2.5 lg:text-[10px]"
                                             >
                                                 {p.category ?? (
-                                                    <span className="text-zinc-300">
-                                                        -
-                                                    </span>
-                                                )}
-                                            </td>
-
-                                            <td
-                                                title={
-                                                    p.collection ?? undefined
-                                                }
-                                                className="px-4 py-3.5 text-sm text-zinc-600 lg:truncate lg:px-1 lg:py-2.5 lg:text-[10px]"
-                                            >
-                                                {p.collection ?? (
                                                     <span className="text-zinc-300">
                                                         -
                                                     </span>

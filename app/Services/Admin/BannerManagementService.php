@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 class BannerManagementService
 {
     use ResolvesAdminPagination;
-
     use StoresUploadedFiles;
 
     public function indexData(Request $request): array
@@ -96,6 +95,6 @@ class BannerManagementService
 
     public function placements(): array
     {
-        return ['homepage', 'collection', 'promo', 'cta'];
+        return ['homepage', 'promo', 'cta'];
     }
 }

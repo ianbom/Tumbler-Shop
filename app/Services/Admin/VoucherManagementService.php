@@ -63,8 +63,6 @@ class VoucherManagementService
             'usage_limit' => $voucher->usage_limit,
             'used_count' => $voucher->used_count,
             'paid_orders_count' => $voucher->paid_orders_count ?? 0,
-            'starts_at' => $voucher->starts_at?->format('Y-m-d\TH:i'),
-            'ends_at' => $voucher->ends_at?->format('Y-m-d\TH:i'),
             'is_active' => $voucher->is_active,
             'created_at' => $voucher->created_at?->toFormattedDateString(),
         ];

@@ -20,15 +20,7 @@ import type { ProductCard } from '@/components/ShopProductCard';
 import ShopLayout from '@/layouts/shop-layout';
 import { flashSaleCountdown } from '@/lib/flash-sale';
 import { normalizeWhatsappPhone } from '@/lib/utils';
-import {
-    about,
-    contact,
-    home,
-    list,
-    login,
-    myOrder,
-    newProduct,
-} from '@/routes';
+import { about, contact, home, list, login, myOrder } from '@/routes';
 import { shipping } from '@/routes/policy';
 
 type Banner = {
@@ -395,10 +387,11 @@ function carouselBounds(scroller: HTMLDivElement) {
 }
 
 function FlashSaleTimer() {
-    const [time, setTime] = useState(() => flashSaleCountdown(Date.now()));
+    const [time, setTime] = useState(['--', '--', '--']);
 
     useEffect(() => {
         const tick = () => setTime(flashSaleCountdown(Date.now()));
+        tick();
         const interval = window.setInterval(tick, 1000);
         document.addEventListener('visibilitychange', tick);
 
@@ -621,7 +614,7 @@ function HomeInformation({
                             </h2>
                             <p>
                                 Bandingkan model, warna, dan kapasitas dalam
-                                koleksi Tumbler.
+                                katalog Tumbler.
                             </p>
                             <div className="shop-home-story-highlights">
                                 <Link href={list.url()}>
@@ -650,11 +643,13 @@ function HomeInformation({
                                 },
                                 {
                                     icon: Package,
-                                    eyebrow: 'Koleksi Terbaru',
+                                    eyebrow: 'Pilihan terbaru',
                                     title: 'Produk Baru',
                                     description:
-                                        'Lihat model terbaru dalam koleksi Tumbler.',
-                                    href: newProduct.url(),
+                                        'Lihat model terbaru di katalog Tumbler.',
+                                    href: list.url({
+                                        query: { type: 'new_arrival' },
+                                    }),
                                     label: 'Lihat Produk Baru',
                                 },
                                 {
@@ -662,7 +657,7 @@ function HomeInformation({
                                     eyebrow: 'Profil Merek',
                                     title: 'Tentang Tumbler',
                                     description:
-                                        'Kenali Tumbler dan koleksi botol minumnya.',
+                                        'Kenali Tumbler dan pilihan botol minumnya.',
                                     href: about.url(),
                                     label: 'Tentang Kami',
                                 },
@@ -704,7 +699,7 @@ function HomeInformation({
                         <div className="shop-home-story-footer shop-home-centered">
                             <h3>Temukan Tumbler Pilihan Anda</h3>
                             <p>
-                                Jelajahi koleksi atau hubungi kami untuk
+                                Jelajahi katalog atau hubungi kami untuk
                                 informasi produk.
                             </p>
                             <div className="shop-home-actions">
@@ -715,7 +710,7 @@ function HomeInformation({
                                     Hubungi Tumbler
                                 </HomeLink>
                                 <Link href={list.url()} className="shop-button">
-                                    Jelajahi Koleksi
+                                    Jelajahi Katalog
                                     <ArrowRight size={14} aria-hidden="true" />
                                 </Link>
                             </div>
@@ -846,7 +841,7 @@ export default function Welcome({
                         <div className="shop-home-section-head">
                             <div>
                                 <h2 id="home-arrivals">Our New Arrivals</h2>
-                                <p>Jelajahi koleksi Tumbler</p>
+                                <p>Jelajahi katalog Tumbler</p>
                             </div>
                             <nav
                                 className="shop-home-tabs shop-chip-row"

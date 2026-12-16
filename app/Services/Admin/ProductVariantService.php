@@ -17,35 +17,50 @@ class ProductVariantService
 
     public function indexData(Request $request, ?Product $product = null): array
     {
-        $search = $request->string('search')->toString();
+        $search = $request->string('search')->trim()->toString();
         $status = $request->string('status')->toString();
+        $availability = $request->string('availability')->toString();
+        $available = ProductVariant::AVAILABLE_STOCK_SQL;
+        $sorts = [
+            'product' => Product::select('name')->whereColumn('products.id', 'product_variants.product_id'),
+            'sku' => 'sku', 'color' => 'color_name', 'capacity' => DB::raw('cast(size as decimal(12,2))'), 'stock' => 'stock',
+            'reserved' => 'reserved_stock', 'available' => 'available_stock', 'price' => 'price',
+            'status' => 'is_active', 'created' => 'created_at',
+        ];
+        $sort = $request->string('sort')->toString();
+        $sort = isset($sorts[$sort]) ? $sort : 'created';
+        $direction = $request->input('direction') === 'asc' ? 'asc' : 'desc';
+        $base = ProductVariant::query()->whereHas('product')
+            ->when($product, fn ($query) => $query->whereBelongsTo($product));
+        $stats = (clone $base)
+            ->selectRaw('count(*) as total, count(distinct product_id) as products, count(case when is_active = 1 then 1 end) as active')
+            ->selectRaw('sum(stock) as stock, sum(reserved_stock) as reserved, count(case when reserved_stock > 0 then 1 end) as reserved_variants')
+            ->selectRaw("sum($available) as available, count(case when ($available) between 1 and 5 then 1 end) as low_stock")
+            ->first();
 
         return [
-            'variants' => ProductVariant::query()
-                ->with('product:id,name,slug')
-                ->withCount('orderItems')
-                ->when($product, fn ($query) => $query->whereBelongsTo($product))
+            'variants' => $base
+                ->select('product_variants.*')
+                ->selectRaw("$available as available_stock")
+                ->selectRaw(ProductVariant::EFFECTIVE_PRICE_SQL.' as price')
+                ->with(['product:id,name', 'product.primaryImage:id,product_id,image_url'])
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                     ->where('sku', 'like', "%{$search}%")
                     ->orWhere('color_name', 'like', "%{$search}%")
                     ->orWhere('size', 'like', "%{$search}%")
-                    ->orWhereHas('product', fn ($query) => $query->where('name', 'like', "%{$search}%"))))
-                ->when($status === 'active', fn ($query) => $query->where('is_active', true))
-                ->when($status === 'inactive', fn ($query) => $query->where('is_active', false))
-                ->latest()
-                ->paginate($this->perPage($request))
+                    ->orWhereHas('product', fn ($query) => $query->where('name', 'like', "%{$search}%")->orWhere('sku', 'like', "%{$search}%"))))
+                ->when(in_array($status, ['active', 'inactive'], true), fn ($query) => $query->where('is_active', $status === 'active'))
+                ->when($availability === 'in_stock', fn ($query) => $query->whereRaw("($available) > 5"))
+                ->when($availability === 'low_stock', fn ($query) => $query->whereRaw("($available) between 1 and 5"))
+                ->when($availability === 'sold_out', fn ($query) => $query->whereRaw("($available) = 0"))
+                ->orderBy($sorts[$sort], $direction)
+                ->when($sort === 'capacity', fn ($query) => $query->orderBy('size', $direction))
+                ->orderByDesc('id')
+                ->paginate($this->catalogPerPage($request))
                 ->withQueryString()
                 ->through(fn (ProductVariant $variant): array => $this->row($variant)),
-            'product' => $product ? ['id' => $product->id, 'name' => $product->name] : null,
-            'filters' => ['search' => $search, 'status' => $status],
-            'stats' => [
-                'total' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->count(),
-                'active' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->where('is_active', true)->count(),
-                'inactive' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->where('is_active', false)->count(),
-                'in_stock' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->whereRaw('(stock - reserved_stock) > 5')->count(),
-                'low_stock' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->whereRaw('(stock - reserved_stock) > 0')->whereRaw('(stock - reserved_stock) <= 5')->count(),
-                'sold_out' => ProductVariant::query()->when($product, fn ($query) => $query->whereBelongsTo($product))->whereRaw('(stock - reserved_stock) = 0')->count(),
-            ],
+            'filters' => compact('search', 'status', 'availability', 'sort', 'direction'),
+            'stats' => array_map('intval', $stats->getAttributes()),
         ];
     }
 
@@ -111,28 +126,14 @@ class ProductVariantService
         ];
     }
 
-    public function row(ProductVariant $variant): array
+    private function row(ProductVariant $variant): array
     {
         return [
-            'id' => $variant->id,
-            'product_id' => $variant->product_id,
-            'product' => $variant->product?->name,
-            'sku' => $variant->sku,
-            'color_name' => $variant->color_name,
-            'color_hex' => $variant->color_hex,
-            'size' => $variant->size,
-            'regular_price' => $variant->regular_price,
-            'sale_price' => $variant->sale_price,
-            'stock' => $variant->stock,
-            'reserved_stock' => $variant->reserved_stock,
-            'weight' => $variant->weight,
-            'length' => $variant->length,
-            'width' => $variant->width,
-            'height' => $variant->height,
-            'available_stock' => $variant->stock - $variant->reserved_stock,
-            'image_url' => $variant->image_url,
-            'is_active' => $variant->is_active,
-            'order_items_count' => $variant->order_items_count,
+            ...$variant->only(['id', 'product_id', 'sku', 'size', 'color_name', 'color_hex', 'stock', 'reserved_stock', 'is_active']),
+            'product' => $variant->product->name,
+            'price' => $variant->effectivePrice(),
+            'available_stock' => (int) $variant->available_stock,
+            'image_url' => $variant->image_url ?: $variant->product->primaryImage?->image_url,
             'created_at' => $variant->created_at?->toFormattedDateString(),
         ];
     }

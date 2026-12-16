@@ -83,6 +83,37 @@ function createCheckoutVoucher(): Voucher
     ]);
 }
 
+it('applies a global voucher until an admin deactivates or deletes it', function () {
+    $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+    $buyer = User::factory()->create();
+    createCheckoutVoucherCartItem($buyer);
+    $payload = [
+        'code' => 'GLOBAL',
+        'name' => 'Semua produk',
+        'discount_type' => 'fixed',
+        'discount_value' => 20000,
+        'max_discount' => 15000,
+        'min_order_amount' => 100000,
+        'usage_limit' => 2,
+        'is_active' => true,
+    ];
+    $this->actingAs($admin)->post(route('admin.vouchers.store'), $payload)
+        ->assertSessionHasNoErrors()->assertRedirect(route('admin.vouchers.index'));
+    $voucher = Voucher::sole();
+    $this->travel(365)->days();
+    $this->actingAs($buyer)->postJson(route('checkout.voucher.apply'), ['voucher_code' => 'GLOBAL'])
+        ->assertSuccessful()->assertJsonPath('summary.discount', 15000);
+
+    foreach ([['min_order_amount' => 100001], ['is_active' => false]] as $changes) {
+        $this->actingAs($admin)->put(route('admin.vouchers.update', $voucher), [...$payload, ...$changes])
+            ->assertSessionHasNoErrors()->assertRedirect(route('admin.vouchers.index'));
+        $this->actingAs($buyer)->postJson(route('checkout.voucher.apply'), ['voucher_code' => 'GLOBAL'])
+            ->assertUnprocessable()->assertJsonValidationErrors('voucher_code');
+    }
+    $this->actingAs($admin)->delete(route('admin.vouchers.destroy', $voucher))->assertRedirect();
+    $this->assertSoftDeleted($voucher);
+});
+
 it('preserves selected shipping when applying and removing a voucher', function () {
     $user = User::factory()->create();
     createCheckoutVoucherCartItem($user);

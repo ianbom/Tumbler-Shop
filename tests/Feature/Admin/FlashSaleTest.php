@@ -37,6 +37,8 @@ it('adds several products, replaces a selection and removes only its membership'
     $this->put(route('admin.flash-sales.update', $entry), ['product_id' => $third->id])
         ->assertSessionHasNoErrors();
     expect($entry->refresh()->product_id)->toBe($third->id);
+    $this->assertDatabaseHas('flash_sale_history', ['product_id' => $third->id, 'price' => 120000, 'ended_at' => null]);
+    $this->assertDatabaseMissing('flash_sale_history', ['product_id' => $first->id, 'ended_at' => null]);
 
     $third->delete();
     $this->get($index)->assertInertia(fn (Assert $page) => $page->where('flashSales.1.status', 'deleted'));
@@ -46,6 +48,31 @@ it('adds several products, replaces a selection and removes only its membership'
     $this->assertDatabaseHas('admin_activity_logs', ['module' => 'flash-sales', 'action' => 'delete']);
     $third->forceDelete();
     $this->assertDatabaseCount('flash_sale', 0);
+});
+
+it('shows product photos, searches by SKU and lists all entries regardless of eligibility', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+    $product = flashSaleProduct('tumbler');
+    $product->update(['sku' => 'ABC-123']);
+    $product->images()->create(['image_url' => '/other.webp']);
+    $product->images()->create(['image_url' => '/main.webp', 'is_primary' => true]);
+    $this->get('/admin/flash-sales')->assertInertia(fn (Assert $page) => $page
+        ->where('products.0.image', '/main.webp'));
+    $product->flashSale()->create();
+    $hidden = flashSaleProduct('hidden');
+    $hidden->flashSale()->create();
+    $hidden->variants()->update(['is_active' => false]);
+    $this->get('/admin/flash-sales?search=ABC&sort=catalog_price')->assertInertia(fn (Assert $page) => $page
+        ->where('pagination.total', 1)->where('flashSales.0.image', '/main.webp')->has('products', 0));
+    $this->get('/admin/flash-sales?availability=inactive')->assertInertia(fn (Assert $page) => $page
+        ->has('flashSales', 2)->missing('filters.availability'));
+    foreach (range(1, 4) as $index) {
+        flashSaleProduct('extra-'.$index)->flashSale()->create();
+    }
+    $this->get('/admin/flash-sales?sort=name&direction=asc&per_page=5&page=2')
+        ->assertInertia(fn (Assert $page) => $page->where('pagination.total', 6)
+            ->has('flashSales', 1)->where('flashSales.0.name', 'tumbler'));
+    $this->getJson('/admin/flash-sales?sort=unknown')->assertUnprocessable();
 });
 
 it('rejects duplicate and unavailable selections without partially inserting a batch', function () {

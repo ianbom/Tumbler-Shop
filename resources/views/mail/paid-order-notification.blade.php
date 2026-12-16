@@ -23,9 +23,5 @@ Pembayaran sudah diterima, tetapi pesanan memerlukan pemeriksaan admin karena fi
 @endforeach
 </x-mail::table>
 
-<x-mail::button :url="route('admin.orders.show', $order)">
-Lihat pesanan di admin
-</x-mail::button>
-
 {{ config('app.name') }}
 </x-mail::message>

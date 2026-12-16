@@ -1,812 +1,487 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
-    AlertTriangle,
-    ArrowRight,
     Banknote,
-    Box,
     CalendarDays,
-    PackageCheck,
-    ShoppingBag,
-    Truck,
+    ChartColumn,
+    ShoppingCart,
+    Tag,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
-    Bar,
-    BarChart,
-    CartesianGrid,
+    Area,
+    AreaChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
-import { Button } from '@/components/ui/button';
-import { dashboard } from '@/routes/admin';
-import { show as customerShow } from '@/routes/admin/customers';
-import { index as ordersIndex, show as orderShow } from '@/routes/admin/orders';
-import { index as paymentsIndex } from '@/routes/admin/payments';
-import { stockAdjustment } from '@/routes/admin/product-variants';
-import { show as productShow } from '@/routes/admin/products';
-import { index as reportsIndex } from '@/routes/admin/reports';
-import { index as shipmentsIndex } from '@/routes/admin/shipments';
-import { index as stockIndex } from '@/routes/admin/stock';
+import { OrderBadge } from '@/components/admin/order-badge';
+import { Menu, Modal, title } from '@/components/admin/shared';
+import admin from '@/routes/admin';
 
-const currencyFormatter = new Intl.NumberFormat('id-ID', {
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-    style: 'currency',
-});
-
-type SummaryItem = {
-    label: string;
-    value: number;
-    format: 'currency' | 'number';
+const money = (value: number) => 'Rp' + value.toLocaleString('id-ID');
+type Item = { id: number; name: string; variant: string; image: string | null };
+type DashboardProps = {
+    today: string;
+    range: [string | null, string];
+    totalOrders: number;
+    revenue: number;
+    average: number;
+    sold: number;
+    series: { date: string; orders: number; revenue: number }[];
+    statuses: Record<string, number>;
+    recent: {
+        id: number;
+        number: string;
+        customer: string;
+        date: string;
+        status: string;
+    }[];
+    best: (Item & { units: number; revenue: number })[];
+    lowStock: (Item & { stock: number; productId: number })[];
 };
-
-type ChartPoint = { date: string; revenue: number; orders?: number };
-
-type RecentOrder = {
-    id?: number;
-    user_id?: number | null;
-    order_number: string;
-    customer_name: string;
-    grand_total: number;
-    payment_status: string;
-    order_status: string;
-    shipping_status: string;
-    created_at?: string;
+const statusColors: Record<string, string> = {
+    paid: 'bg-sky-500',
+    processing: 'bg-blue-500',
+    shipped: 'bg-violet-500',
+    delivered: 'bg-teal-500',
+    completed: 'bg-emerald-500',
+    cancelled: 'bg-red-400',
 };
-
-type LowStockVariant = {
-    id?: number;
-    product_id?: number | null;
-    product_name: string | null;
-    sku?: string;
-    color_name?: string | null;
-    size?: string | null;
-    available_stock: number;
-};
-
-type AttentionOrder = {
-    id: number;
-    user_id?: number | null;
-    order_number: string;
-    customer_name: string;
-    payment_status: string;
-    order_status: string;
-    shipping_status: string;
-    action: string;
-};
-
-type SummaryMetric = { label: string; value: number };
-type DashboardFilters = {
-    range: string;
-    date_from: string;
-    date_to: string;
-};
-
-function summaryHref(label: string) {
-    const normalized = label.toLowerCase();
-
-    if (normalized.includes('payment')) {
-        return paymentsIndex.url();
-    }
-
-    if (normalized.includes('shipment') || normalized.includes('delivery')) {
-        return shipmentsIndex.url();
-    }
-
-    return ordersIndex.url();
-}
-
-type Props = {
-    filters: DashboardFilters;
-    summary: SummaryItem[];
-    salesChart: ChartPoint[];
-    attentionOrders: AttentionOrder[];
-    recentOrders: RecentOrder[];
-    lowStockVariants: LowStockVariant[];
-    paymentSummary: SummaryMetric[];
-    shippingSummary: SummaryMetric[];
-};
-
-type BadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-
-function formatCurrency(value: number) {
-    return currencyFormatter.format(value).replace('IDR', 'Rp').trim();
-}
-
-function formatSummaryValue(item: SummaryItem) {
-    return item.format === 'currency'
-        ? formatCurrency(item.value)
-        : new Intl.NumberFormat('id-ID').format(item.value);
-}
-
-function dashboardStats(summary: SummaryItem[]) {
-    return summary.slice(0, 4).map((item, index) => ({
-        href:
-            [
-                reportsIndex.url('sales'),
-                ordersIndex.url(),
-                ordersIndex.url(),
-                stockIndex.url(),
-            ][index] ?? dashboard.url(),
-        icon: [Banknote, ShoppingBag, Truck, Box][index] ?? PackageCheck,
-        label: item.label,
-        value: formatSummaryValue(item),
-    }));
-}
-
-function badgeTone(value: string | null | undefined): BadgeTone {
-    const normalized = (value ?? '').toLowerCase();
-
-    if (
-        ['paid', 'delivered', 'completed', 'shipped', 'in transit'].some(
-            (status) => normalized.includes(status),
-        )
-    ) {
-        return 'success';
-    }
-
-    if (
-        ['pending', 'processing', 'waiting', 'need shipment'].some((status) =>
-            normalized.includes(status),
-        )
-    ) {
-        return 'warning';
-    }
-
-    if (
-        ['failed', 'cancelled', 'expired', 'issue', 'return', 'critical'].some(
-            (status) => normalized.includes(status),
-        )
-    ) {
-        return 'danger';
-    }
-
-    if (normalized === '-') {
-        return 'neutral';
-    }
-
-    return 'info';
-}
-
-export default function AdminDashboard({
-    filters,
-    summary,
-    salesChart,
-    attentionOrders,
-    recentOrders,
-    lowStockVariants,
-    paymentSummary,
-    shippingSummary,
-}: Props) {
+function Product({ item }: { item: Item }) {
     return (
-        <>
-            <Head title="Dasbor Admin" />
-
-            <div className="flex min-w-0 flex-1 flex-col p-4 text-ink sm:p-6 lg:p-8">
-                <div className="flex w-full min-w-0 flex-col gap-6 lg:gap-8">
-                    <DashboardHeader filters={filters} />
-                    <StatCards stats={dashboardStats(summary)} />
-                    <StatusSummary
-                        paymentSummary={paymentSummary}
-                        shippingSummary={shippingSummary}
-                    />
-
-                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)]">
-                        <div className="flex min-w-0 flex-col gap-6">
-                            <SalesTrendCard data={salesChart} />
-                            <RecentOrdersTable
-                                orders={recentOrders.slice(0, 5)}
-                            />
-                        </div>
-
-                        <aside className="flex min-w-0 flex-col gap-6">
-                            <OrdersNeedAttention orders={attentionOrders} />
-                            <LowStockProductsCard
-                                products={lowStockVariants.slice(0, 4)}
-                            />
-                        </aside>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
-}
-
-function DashboardHeader({ filters }: { filters: DashboardFilters }) {
-    const [range, setRange] = useState(filters.range || '30d');
-    const [dateFrom, setDateFrom] = useState(filters.date_from || '');
-    const [dateTo, setDateTo] = useState(filters.date_to || '');
-
-    const applyRange = (nextRange: string) => {
-        setRange(nextRange);
-
-        if (nextRange !== 'custom') {
-            router.get(
-                dashboard.url(),
-                { range: nextRange },
-                { preserveState: true, replace: true },
-            );
-        }
-    };
-
-    const applyCustomRange = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        router.get(
-            dashboard.url(),
-            {
-                range: 'custom',
-                date_from: dateFrom,
-                date_to: dateTo,
-            },
-            { preserveState: true, replace: true },
-        );
-    };
-
-    const ranges = [
-        { label: 'Hari ini', value: 'today' },
-        { label: '7 hari', value: '7d' },
-        { label: '30 hari', value: '30d' },
-        { label: 'Bulan ini', value: 'month' },
-        { label: 'Rentang', value: 'custom' },
-    ];
-
-    return (
-        <header className="flex flex-col gap-5 rounded-xl border border-hairline bg-surface-soft p-5 xl:flex-row xl:items-end xl:justify-between">
-            <div className="min-w-0">
-                <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-                    Tumbler Admin
-                </p>
-                <h1 className="text-4xl leading-tight text-ink sm:text-5xl">
-                    Dasbor
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    Pantau aktivitas toko hari ini dan tindakan penting.
-                </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto lg:justify-end">
-                <form
-                    onSubmit={applyCustomRange}
-                    className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
-                >
-                    <div className="flex flex-wrap gap-1 rounded-lg border border-input bg-white p-1">
-                        {ranges.map((item) => (
-                            <button
-                                key={item.value}
-                                type="button"
-                                onClick={() => applyRange(item.value)}
-                                aria-pressed={range === item.value}
-                                className={[
-                                    'h-8 rounded-[4px] px-2 text-xs font-semibold transition-colors sm:px-3',
-                                    range === item.value
-                                        ? 'bg-surface-soft text-primary ring-1 ring-primary ring-inset'
-                                        : 'text-muted-foreground hover:bg-surface-soft hover:text-ink',
-                                ].join(' ')}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {range === 'custom' && (
-                        <div className="grid grid-cols-1 gap-2 sm:flex sm:items-end">
-                            <input
-                                type="date"
-                                aria-label="Tanggal awal"
-                                value={dateFrom}
-                                onChange={(event) =>
-                                    setDateFrom(event.target.value)
-                                }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
-                            />
-                            <input
-                                type="date"
-                                aria-label="Tanggal akhir"
-                                value={dateTo}
-                                onChange={(event) =>
-                                    setDateTo(event.target.value)
-                                }
-                                className="h-9 w-full cursor-pointer rounded-[6px] border border-hairline-strong bg-white px-3 text-sm text-body shadow-none outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:min-w-[150px]"
-                            />
-                            <Button
-                                type="submit"
-                                variant="outline"
-                                className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft hover:text-ink active:scale-[0.98] sm:w-auto"
-                            >
-                                <CalendarDays
-                                    className="size-4"
-                                    strokeWidth={1.7}
-                                />
-                                Terapkan
-                            </Button>
-                        </div>
-                    )}
-                </form>
-                <Button
-                    asChild
-                    className="h-10 w-full rounded-[6px] bg-primary px-5 text-[12px] font-semibold tracking-[0.08em] text-white uppercase shadow-none hover:bg-primary-hover active:scale-[0.98] sm:w-auto"
-                >
-                    <Link href={ordersIndex()}>
-                        Lihat pesanan
-                        <ArrowRight className="size-4" strokeWidth={1.7} />
-                    </Link>
-                </Button>
-            </div>
-        </header>
-    );
-}
-
-function StatCards({ stats }: { stats: ReturnType<typeof dashboardStats> }) {
-    return (
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => {
-                const Icon = stat.icon;
-
-                return (
-                    <Link
-                        key={stat.label}
-                        href={stat.href}
-                        className="block rounded-xl border border-hairline bg-white p-4 transition-colors hover:border-primary hover:bg-primary-soft sm:p-5"
-                    >
-                        <div className="flex size-9 items-center justify-center rounded-md bg-surface-soft text-primary">
-                            <Icon
-                                className="size-5"
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <p className="mt-4 text-sm font-semibold text-body sm:mt-5">
-                            {stat.label}
-                        </p>
-                        <p className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                            {stat.value}
-                        </p>
-                    </Link>
-                );
-            })}
-        </section>
-    );
-}
-
-function StatusSummary({
-    paymentSummary,
-    shippingSummary,
-}: {
-    paymentSummary: SummaryMetric[];
-    shippingSummary: SummaryMetric[];
-}) {
-    return (
-        <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <MiniSummaryCard
-                icon={Banknote}
-                items={paymentSummary}
-                title="Payment Summary"
-            />
-            <MiniSummaryCard
-                icon={Truck}
-                items={shippingSummary}
-                title="Shipping Summary"
-            />
-        </section>
-    );
-}
-
-function MiniSummaryCard({
-    icon: Icon,
-    items,
-    title,
-}: {
-    icon: typeof Banknote;
-    items: SummaryMetric[];
-    title: string;
-}) {
-    return (
-        <article className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="mb-4 flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
-                    <Icon className="size-4" strokeWidth={1.7} />
-                </div>
-                <h2 className="text-sm font-semibold text-ink">{title}</h2>
-            </div>
-            <div className="grid grid-cols-2 gap-y-3 border-t border-hairline-strong pt-3 sm:grid-cols-4 sm:divide-x sm:divide-hairline-strong">
-                {items.map((item) => (
-                    <Link
-                        key={item.label}
-                        href={summaryHref(item.label)}
-                        className="block px-2 transition-colors first:pl-0 hover:bg-primary-soft sm:px-4 sm:last:pr-0"
-                    >
-                        <p className="text-xs text-muted-foreground">
-                            {item.label}
-                        </p>
-                        <p className="mt-1 text-xl font-bold tracking-tight text-ink">
-                            {item.value}
-                        </p>
-                    </Link>
-                ))}
-            </div>
-        </article>
-    );
-}
-
-function SalesTrendCard({ data }: { data: ChartPoint[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <SectionHeader
-                subtitle="Pendapatan pesanan dibayar pada periode terpilih."
-                title="Tren penjualan"
-            />
-
-            <div className="mt-5 h-[240px] border-y border-hairline-strong bg-surface-soft py-4 sm:h-[310px] sm:py-5">
-                <ResponsiveContainer height="100%" width="100%">
-                    <BarChart
-                        data={data}
-                        margin={{ left: 6, right: 8, top: 12 }}
-                    >
-                        <CartesianGrid
-                            stroke="var(--hairline)"
-                            strokeDasharray="3 3"
-                            vertical={false}
-                        />
-                        <XAxis
-                            axisLine={false}
-                            dataKey="date"
-                            tick={{
-                                fill: 'var(--muted-foreground)',
-                                fontSize: 11,
-                            }}
-                            tickLine={false}
-                        />
-                        <YAxis
-                            axisLine={false}
-                            tick={{
-                                fill: 'var(--muted-foreground)',
-                                fontSize: 11,
-                            }}
-                            tickFormatter={(value) =>
-                                `Rp ${Number(value) / 1000000}m`
-                            }
-                            tickLine={false}
-                            width={58}
-                        />
-                        <Tooltip
-                            contentStyle={{
-                                background: 'var(--popover)',
-                                border: '1px solid var(--input)',
-                                borderRadius: 8,
-                                boxShadow: '0 10px 20px -16px rgba(0,0,0,0.3)',
-                                color: 'var(--ink)',
-                            }}
-                            formatter={(value) => [
-                                formatCurrency(Number(value)),
-                                'Revenue',
-                            ]}
-                            labelStyle={{ color: 'var(--muted-foreground)' }}
-                        />
-                        <Bar
-                            dataKey="revenue"
-                            fill="var(--chart-1)"
-                            radius={[12, 12, 4, 4]}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-            </div>
-        </section>
-    );
-}
-
-function OrdersNeedAttention({ orders }: { orders: AttentionOrder[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <SectionHeader
-                icon={AlertTriangle}
-                subtitle="Admin actions with highest priority"
-                title="Orders Need Attention"
-            />
-
-            <div className="mt-5 divide-y divide-hairline-strong border-y border-hairline-strong">
-                {orders.map((order) => (
-                    <article
-                        key={order.id}
-                        className="-mx-3 px-3 py-4 transition-colors hover:bg-primary-soft"
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <Link
-                                    href={orderShow(order.id)}
-                                    className="text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                >
-                                    {order.order_number}
-                                </Link>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Customer:{' '}
-                                    {order.user_id ? (
-                                        <Link
-                                            href={customerShow(order.user_id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.customer_name}
-                                        </Link>
-                                    ) : (
-                                        order.customer_name
-                                    )}
-                                </p>
-                            </div>
-                            <StatusBadge label={order.payment_status} />
-                        </div>
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                            <StatusBadge label={order.shipping_status} />
-                            <Button
-                                asChild
-                                variant="outline"
-                                className="h-8 rounded-[6px] border-hairline-strong bg-white px-3 text-xs text-body shadow-none hover:bg-surface-soft active:scale-[0.98]"
-                            >
-                                <Link href={orderShow(order.id)}>
-                                    {order.action}
-                                </Link>
-                            </Button>
-                        </div>
-                    </article>
-                ))}
-                {orders.length === 0 && (
-                    <p className="py-5 text-sm text-muted-foreground">
-                        No orders need action right now.
-                    </p>
-                )}
-            </div>
-        </section>
-    );
-}
-
-function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <SectionHeader
-                    subtitle="Latest activity from checkout"
-                    title="Recent Orders"
+        <div className="flex items-center gap-3">
+            {item.image && (
+                <img
+                    alt=""
+                    className="size-11 rounded-lg object-cover"
+                    src={item.image}
                 />
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
-                >
-                    <Link href={ordersIndex()}>Lihat pesanan</Link>
-                </Button>
-            </div>
-
-            <div
-                role="region"
-                aria-label="Tabel pesanan terbaru"
-                tabIndex={0}
-                className="mt-5 overflow-x-auto rounded-lg border border-hairline"
-            >
-                <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="border-b border-hairline-strong bg-surface-soft text-xs tracking-wider text-muted-foreground uppercase">
-                        <tr>
-                            {[
-                                'Order',
-                                'Customer',
-                                'Payment',
-                                'Order Status',
-                                'Shipping',
-                                'Total',
-                                'Date',
-                            ].map((heading) => (
-                                <th
-                                    key={heading}
-                                    className="py-4 pr-5 font-semibold first:pl-4"
-                                >
-                                    {heading}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-hairline-strong">
-                        {orders.map((order, index) => (
-                            <tr
-                                key={`${order.order_number}-${index}`}
-                                className="transition-colors hover:bg-primary-soft"
-                            >
-                                <td className="py-4 pr-5 pl-4 font-semibold text-ink">
-                                    {order.id ? (
-                                        <Link
-                                            href={orderShow(order.id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.order_number}
-                                        </Link>
-                                    ) : (
-                                        order.order_number
-                                    )}
-                                </td>
-                                <td className="py-4 pr-5 text-body">
-                                    {order.user_id ? (
-                                        <Link
-                                            href={customerShow(order.user_id)}
-                                            className="transition-colors hover:text-primary"
-                                        >
-                                            {order.customer_name}
-                                        </Link>
-                                    ) : (
-                                        order.customer_name
-                                    )}
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge label={order.payment_status} />
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge label={order.order_status} />
-                                </td>
-                                <td className="py-4 pr-5">
-                                    <StatusBadge
-                                        label={order.shipping_status}
-                                    />
-                                </td>
-                                <td className="py-4 pr-5 font-semibold text-ink">
-                                    {formatCurrency(order.grand_total)}
-                                </td>
-                                <td className="py-4 text-muted-foreground">
-                                    {order.created_at ?? 'Today'}
-                                </td>
-                            </tr>
-                        ))}
-                        {orders.length === 0 && (
-                            <tr>
-                                <td
-                                    className="px-4 py-8 text-center text-sm text-muted-foreground"
-                                    colSpan={7}
-                                >
-                                    No recent orders found.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    );
-}
-
-function LowStockProductsCard({ products }: { products: LowStockVariant[] }) {
-    return (
-        <section className="rounded-xl border border-hairline bg-white p-4 sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <SectionHeader
-                    icon={Box}
-                    subtitle="Products that need restock soon"
-                    title="Low Stock Products"
-                />
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-9 w-full rounded-[6px] border-hairline-strong bg-white px-4 text-body shadow-none hover:bg-surface-soft sm:w-auto"
-                >
-                    <Link href={stockIndex()}>Kelola stok</Link>
-                </Button>
-            </div>
-
-            <div className="mt-5 divide-y divide-hairline-strong border-y border-hairline-strong">
-                {products.map((product, index) => {
-                    const status = stockStatus(product.available_stock);
-
-                    return (
-                        <article
-                            key={`${product.product_name}-${index}`}
-                            className="-mx-3 flex flex-col gap-3 px-3 py-4 transition-colors hover:bg-primary-soft sm:flex-row sm:items-center sm:gap-4"
-                        >
-                            <div className="flex size-10 items-center justify-center rounded-[6px] border border-hairline-strong bg-surface-soft text-muted-foreground">
-                                <PackageCheck
-                                    className="size-5"
-                                    strokeWidth={1.7}
-                                />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                {product.product_id ? (
-                                    <Link
-                                        href={productShow(product.product_id)}
-                                        className="block truncate text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                    >
-                                        {product.product_name ??
-                                            'Unnamed Product'}
-                                    </Link>
-                                ) : (
-                                    <p className="truncate text-sm font-semibold text-ink">
-                                        {product.product_name ??
-                                            'Unnamed Product'}
-                                    </p>
-                                )}
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    {[
-                                        product.color_name,
-                                        product.size && `Size ${product.size}`,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ') || 'Standard variant'}
-                                </p>
-                            </div>
-                            <div className="w-full text-left sm:w-auto sm:text-right">
-                                {product.id ? (
-                                    <Link
-                                        href={stockAdjustment(product.id)}
-                                        className="text-sm font-semibold text-ink transition-colors hover:text-primary"
-                                    >
-                                        Stock: {product.available_stock}
-                                    </Link>
-                                ) : (
-                                    <p className="text-sm font-semibold text-ink">
-                                        Stock: {product.available_stock}
-                                    </p>
-                                )}
-                                <div className="mt-1">
-                                    <StatusBadge label={status} />
-                                </div>
-                            </div>
-                        </article>
-                    );
-                })}
-                {products.length === 0 && (
-                    <p className="py-5 text-sm text-muted-foreground">
-                        No low stock products right now.
-                    </p>
+            )}
+            <div className="min-w-0 font-medium break-words">
+                {item.name}
+                {item.variant && (
+                    <div className="text-sm font-normal text-muted-foreground">
+                        {item.variant}
+                    </div>
                 )}
             </div>
-        </section>
-    );
-}
-
-function SectionHeader({
-    icon: Icon,
-    subtitle,
-    title,
-}: {
-    icon?: typeof AlertTriangle;
-    subtitle: string;
-    title: string;
-}) {
-    return (
-        <div>
-            <div className="flex items-center gap-2">
-                {Icon && (
-                    <Icon className="size-4 text-primary" strokeWidth={1.7} />
-                )}
-                <h2 className="text-lg font-semibold tracking-tight text-ink">
-                    {title}
-                </h2>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
     );
 }
-
-function StatusBadge({ label }: { label: string }) {
-    const tone = badgeTone(label);
-    const toneClasses: Record<BadgeTone, string> = {
-        danger: 'border-red-100 bg-red-50 text-red-600',
-        info: 'border-blue-200 bg-blue-50 text-blue-700',
-        neutral: 'border-hairline-strong bg-surface-soft text-muted-foreground',
-        success: 'border-emerald-100 bg-emerald-50 text-emerald-700',
-        warning: 'border-amber-200 bg-amber-50 text-amber-700',
-    };
+const salesBlue = 'hsl(217 91% 60%)';
+const grid = 'grid grid-cols-1 gap-4 lg:grid-cols-3';
+function Widget({
+    title,
+    children,
+    actions,
+    showMenu = true,
+}: {
+    showMenu?: boolean;
+    title: string;
+    children: ReactNode;
+    actions?: ReactNode;
+}) {
+    const [expanded, open] = useState(false);
 
     return (
-        <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneClasses[tone]}`}
-        >
-            {label}
-        </span>
+        <section className="ka-card p-6">
+            <div className="ka-between mb-6 min-h-9">
+                <h2>{title}</h2>
+                <div className="flex items-center gap-2">
+                    {actions}
+                    {showMenu && (
+                        <Menu label={title + ' options'}>
+                            <button onClick={() => open(true)}>
+                                View details
+                            </button>
+                            <Link href={admin.orders.index()}>View orders</Link>
+                        </Menu>
+                    )}
+                </div>
+            </div>
+            {children}
+            {expanded && (
+                <Modal title={title} close={() => open(false)}>
+                    {children}
+                </Modal>
+            )}
+        </section>
     );
 }
 
-function stockStatus(stock: number) {
-    if (stock === 0) {
-        return 'Out of Stock';
-    }
+function AreaGraph({
+    series,
+    metric,
+}: {
+    series: DashboardProps['series'];
+    metric: 'orders' | 'revenue';
+}) {
+    const name = useId();
+    const currency = metric === 'revenue';
 
-    if (stock <= 1) {
-        return 'Critical';
-    }
+    return (
+        <ResponsiveContainer width="100%" height={250}>
+            <AreaChart data={series} margin={{ top: 10, right: 12 }}>
+                <defs>
+                    <linearGradient id={name} x1="0" x2="0" y1="0" y2="1">
+                        <stop
+                            offset="0%"
+                            stopColor={salesBlue}
+                            stopOpacity={0.3}
+                        />
+                        <stop
+                            offset="100%"
+                            stopColor={salesBlue}
+                            stopOpacity={0.05}
+                        />
+                    </linearGradient>
+                </defs>
 
-    return 'Low Stock';
+                <XAxis
+                    dataKey="date"
+                    tickFormatter={(v) => date(v).slice(0, -5)}
+                    axisLine={false}
+                    tickLine={false}
+                    fontSize={12}
+                    minTickGap={24}
+                />
+                <YAxis
+                    width={currency ? 72 : 32}
+                    domain={[0, 'auto']}
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    fontSize={12}
+                    tickFormatter={(n) => (currency ? money(n) : String(n))}
+                />
+                <Tooltip
+                    labelFormatter={(v) => date(String(v))}
+                    formatter={(v) => (currency ? money(Number(v)) : String(v))}
+                />
+                <Area
+                    type="monotone"
+                    dataKey={metric}
+                    name={currency ? 'Revenue' : 'Orders'}
+                    stroke={salesBlue}
+                    strokeWidth={2.5}
+                    dot={series.length === 1}
+                    fill={'url(#' + name + ')'}
+                    isAnimationActive={false}
+                />
+            </AreaChart>
+        </ResponsiveContainer>
+    );
+}
+function date(v: string) {
+    return new Date(v + 'T12:00:00').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+}
+export default function Dashboard({
+    today,
+    range,
+    totalOrders,
+    revenue,
+    average,
+    sold,
+    series,
+    statuses,
+    recent,
+    lowStock,
+    best,
+}: DashboardProps) {
+    const [dialog, open] = useState('');
+    const [metric, setMetric] = useState<'orders' | 'revenue'>('revenue');
+    const form = useForm({ date_from: range[0] ?? '', date_to: range[1] });
+    const totals = [
+        { label: 'Total Revenue', value: money(revenue), icon: ChartColumn },
+        { label: 'Total Orders', value: totalOrders, icon: ShoppingCart },
+        { label: 'Average Order Value', value: money(average), icon: Banknote },
+        { label: 'Products Sold', value: sold, icon: Tag },
+    ];
+
+    return (
+        <>
+            <Head title="Dashboard" />
+            <div className="ka-title min-h-14">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p className="mt-1 text-muted-foreground">
+                        {new Date(today + 'T12:00:00').toLocaleDateString(
+                            'en-US',
+                            {
+                                weekday: 'long',
+                                month: 'long',
+                                day: 'numeric',
+                            },
+                        )}
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <button
+                        className="ka-btn"
+                        onClick={() => {
+                            form.clearErrors();
+                            form.setData({
+                                date_from: range[0] ?? '',
+                                date_to: range[1],
+                            });
+                            open('Date range');
+                        }}
+                    >
+                        <CalendarDays />
+                        <span className="sr-only font-normal sm:not-sr-only">
+                            {range[0]
+                                ? date(range[0]) + ' - ' + date(range[1])
+                                : 'All Time'}
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div className="ka-card grid divide-y sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-y-0">
+                {totals.map(({ label, value, icon: Icon }) => (
+                    <div key={label} className="space-y-3 px-6 py-5">
+                        <div className="flex items-center gap-2 font-medium">
+                            <Icon size={16} className="text-muted-foreground" />
+                            {label}
+                        </div>
+                        <strong className="block text-2xl font-bold tracking-tight tabular-nums 2xl:text-3xl">
+                            {value}
+                        </strong>
+                    </div>
+                ))}
+            </div>
+            <div className={grid}>
+                <div className="grid min-w-0 lg:col-span-2">
+                    <Widget
+                        title="Sales Report"
+                        actions={
+                            <select
+                                aria-label="Sales metric"
+                                className="ka-btn"
+                                value={metric}
+                                onChange={(e) =>
+                                    setMetric(
+                                        e.target.value === 'orders'
+                                            ? 'orders'
+                                            : 'revenue',
+                                    )
+                                }
+                            >
+                                <option value="revenue">Revenue</option>
+                                <option value="orders">Orders</option>
+                            </select>
+                        }
+                    >
+                        {series.length ? (
+                            <AreaGraph series={series} metric={metric} />
+                        ) : (
+                            <p>No orders in this period.</p>
+                        )}
+                        <p className="mt-3 text-sm text-muted-foreground">
+                            Orders use the creation date. Revenue, average value
+                            and units sold use the payment date (UTC).
+                        </p>
+                    </Widget>
+                </div>
+                <Widget title="Order Status">
+                    <div className="space-y-4">
+                        {Object.entries(statusColors).map(([status, color]) => {
+                            const count = statuses[status] ?? 0;
+
+                            return (
+                                <div key={status}>
+                                    <div className="ka-between mb-2 text-sm">
+                                        {status === 'processing'
+                                            ? 'Process'
+                                            : title(status)}
+                                        <strong>{count}</strong>
+                                    </div>
+                                    <div className="h-1.5 rounded-full bg-muted">
+                                        <div
+                                            className={
+                                                'h-full rounded-full ' + color
+                                            }
+                                            style={{
+                                                width:
+                                                    (100 * count) /
+                                                        (totalOrders || 1) +
+                                                    '%',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </Widget>
+                <div className="grid min-w-0 lg:col-span-2">
+                    <Widget title="Recent Orders" showMenu={false}>
+                        {totalOrders ? (
+                            <div className="overflow-x-auto">
+                                <table className="ka-table [&_td]:py-3">
+                                    <thead>
+                                        <tr>
+                                            {[
+                                                'Order ID',
+                                                'Customer',
+                                                'Date',
+                                                'Status',
+                                            ].map((h) => (
+                                                <th key={h}>{h}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {recent.map((o) => (
+                                            <tr key={o.id}>
+                                                <td className="font-medium">
+                                                    <Link
+                                                        className="hover:underline"
+                                                        href={admin.orders.show(
+                                                            o.id,
+                                                        )}
+                                                    >
+                                                        {o.number}
+                                                    </Link>
+                                                </td>
+                                                <td>{o.customer}</td>
+                                                <td>{date(o.date)}</td>
+                                                <td>
+                                                    <OrderBadge
+                                                        status={o.status}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : (
+                            <p>No orders in this period.</p>
+                        )}
+                    </Widget>
+                </div>
+                <Widget title="Low Stock" showMenu={false}>
+                    <div className="space-y-5">
+                        {!lowStock.length && <p>No low stock variants.</p>}
+                        {lowStock.map((p) => (
+                            <div key={p.id} className="ka-between">
+                                <Link
+                                    href={
+                                        admin.products.show.url(p.productId) +
+                                        '#variant-' +
+                                        p.id
+                                    }
+                                    className="min-w-0 hover:underline"
+                                >
+                                    <Product item={p} />
+                                </Link>
+                                <span
+                                    className={
+                                        p.stock
+                                            ? 'text-amber-700'
+                                            : 'text-red-600'
+                                    }
+                                >
+                                    {p.stock
+                                        ? p.stock + ' left'
+                                        : 'Out of stock'}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </Widget>
+            </div>
+            <Widget title="Best Selling Products" showMenu={false}>
+                {best.length ? (
+                    <div className="overflow-x-auto">
+                        <table className="ka-table [&_td]:py-3">
+                            <thead>
+                                <tr>
+                                    <th>Product / Variant</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {best.map((p) => (
+                                    <tr key={p.id}>
+                                        <td>
+                                            <Product item={p} />
+                                        </td>
+                                        <td>{p.units}</td>
+                                        <td>{money(p.revenue)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <p>No paid orders in this period.</p>
+                )}
+            </Widget>
+            {dialog && (
+                <Modal title={dialog} close={() => open('')}>
+                    <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.get(admin.dashboard.url(), {
+                                preserveScroll: true,
+                                preserveState: true,
+                                onSuccess: () => open(''),
+                            });
+                        }}
+                    >
+                        {(['date_from', 'date_to'] as const).map((key, i) => (
+                            <label className="grid gap-2" key={key}>
+                                {i ? 'To' : 'From'}
+                                <input
+                                    required
+                                    type="date"
+                                    name={key}
+                                    className="ka-input"
+                                    max={today}
+                                    min={i ? form.data.date_from : undefined}
+                                    value={form.data[key]}
+                                    onChange={(e) =>
+                                        form.setData(key, e.target.value)
+                                    }
+                                />
+                                {form.errors[key] && (
+                                    <span
+                                        role="alert"
+                                        className="text-destructive"
+                                    >
+                                        {form.errors[key]}
+                                    </span>
+                                )}
+                            </label>
+                        ))}
+                        <div className="flex justify-end gap-2">
+                            <Link
+                                href={admin.dashboard()}
+                                className="ka-btn"
+                                preserveScroll
+                                onSuccess={() => open('')}
+                            >
+                                All Time
+                            </Link>
+                            <button
+                                disabled={form.processing}
+                                className="ka-btn primary"
+                            >
+                                Apply
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
+            )}
+        </>
+    );
 }

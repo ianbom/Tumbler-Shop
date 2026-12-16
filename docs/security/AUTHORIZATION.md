@@ -2,6 +2,10 @@
 
 Middleware memeriksa akses ke grup rute. Controller, Form Request, atau layanan memeriksa operasi dan kepemilikan objek. `customer` adalah peran default. Panel utama memakai peran `admin` serta `is_active = true`. Grup pelanggan memakai sesi dan verifikasi email, sehingga admin terverifikasi juga memenuhi syarat masuk grup itu. [Skema pengguna](../../database/migrations/0001_01_01_000000_create_users_table.php#L14) · [Rute web](../../routes/web.php#L78) · [Middleware admin](../../app/Http/Middleware/EnsureUserIsAdmin.php#L11)
 
+Hanya admin aktif dapat membaca laporan Analytics dan ekspor CSV serta mengubah biaya melalui `POST /admin/analytics/costs`. Snapshot modal dan kunci kunjungan disembunyikan dari serialisasi model pelanggan. Pelacakan memakai kunci acak dalam sesi, melewati admin dan prefetch serta menghormati header DNT atau Sec-GPC. Istilah pencarian dibatasi hingga 80 karakter dan disaring dari pola kontak umum. Peta hanya menerima agregat wilayah.
+
+Admin aktif dapat membuat akun pelanggan, membaca detail, mengubah profil dan menetapkan status aktif melalui [CustomerController](../../app/Http/Controllers/Admin/CustomerController.php). Target harus berperan `customer`. Akun baru memakai kata sandi acak dan pemilik mengatur kata sandi melalui alur lupa kata sandi. Perubahan email menghapus verifikasi. Admin tidak dapat mengubah email akun yang terhubung ke Google. Penonaktifan memblokir login baru. [Batas sesi aktif](AUTHENTICATION.md)
+
 ## Matriks akses
 
 | Area | Tamu | Pelanggan | Admin | Pemeriksaan server |
@@ -10,13 +14,15 @@ Middleware memeriksa akses ke grup rute. Controller, Form Request, atau layanan 
 | Login Google | Diizinkan | Middleware `guest` mengalihkan pengguna bersesi | Sama | Callback memeriksa status aktif akun sebelum membuat sesi. |
 | Profil pelanggan, keranjang, checkout, pesanan, wishlist, notifikasi, dan alamat | Masuk dahulu | Email wajib terverifikasi, data terkait dibatasi ke pemilik | Syarat yang sama untuk jalur pelanggan | `auth` dan `verified`, dengan pemeriksaan kepemilikan di layanan untuk objek yang dipilih. |
 | Panel utama, data operasional, dan perubahan admin | Masuk dahulu | Ditolak | Perlu admin aktif | `auth`, `admin`, dan `admin.activity`. Middleware grup ini hanya mensyaratkan sesi, peran, dan status aktif untuk akses. Form Request dan layanan menambah syarat sesuai tindakan. |
-| `GET /admin/settings/profile` dan `PATCH /settings/profile` | Masuk dahulu | Profil sendiri | Profil sendiri | `auth`. Controller memakai pengguna sesi. |
-| `GET /admin/settings/security` | Masuk dahulu | Email terverifikasi | Email terverifikasi | `auth` dan `verified`. Opsi Fortify menambahkan `password.confirm`. |
-| `PUT /settings/password` dan `DELETE /settings/profile` | Masuk dahulu | Akun sendiri dengan email terverifikasi | Akun sendiri dengan email terverifikasi | Kata sandi saat ini wajib. Perubahan kata sandi dibatasi 6 permintaan per menit. |
+| Panel Settings, penyimpanan akun dan situs, pencarian wilayah | Masuk dahulu | Ditolak | Admin aktif | Perubahan akun dibatasi ke pengguna sesi. |
+| `GET /admin/settings` dan `POST /admin/settings/account` | Masuk dahulu | 403 | Profil sendiri | Admin aktif. Kelola 2FA setelah verifikasi email dan konfirmasi kata sandi Fortify. |
+| `DELETE /admin/settings/account` | Masuk dahulu | 403 | Akun sendiri | Email terverifikasi dan kata sandi saat ini. |
+| `PUT /settings/password` | Masuk dahulu | Akun sendiri dengan email terverifikasi | Akun sendiri dengan email terverifikasi | Kata sandi saat ini wajib. Perubahan kata sandi dibatasi 6 permintaan per menit. |
 | `GET /api/user` | Autentikasi Sanctum diperlukan | Pengguna terautentikasi sendiri | Pengguna terautentikasi sendiri | `auth:sanctum`, dengan batas dukungan klien yang dicatat di [autentikasi](AUTHENTICATION.md#sesi-cookie-dan-api). |
 | Notifikasi DOKU dan webhook Biteship | Bukti dari provider | Bukti dari provider | Bukti dari provider | Verifikasi provider di server berlaku terlepas dari sesi atau peran. |
 
-Awalan URL `/admin/settings` dipakai untuk pengaturan akun sendiri. Rute itu dimuat sesudah grup operasional admin. Persyaratan akses mengikuti middleware pada deklarasi rute dan controller. [web.php](../../routes/web.php#L48) · [Grup admin](../../routes/web.php#L109) · [Pemuatan settings.php](../../routes/web.php#L246) · [settings.php](../../routes/settings.php#L7) · [SecurityController.php](../../app/Http/Controllers/Settings/SecurityController.php#L20) · [api.php](../../routes/api.php#L8)
+Panel `/admin/settings` memerlukan admin aktif. Penyimpanan akun dibatasi enam kali per menit dan pencarian wilayah 30 kali per menit. Perubahan email atau kata sandi memerlukan kata sandi saat ini. Perubahan kata sandi memerlukan email terverifikasi. Log aktivitas mengecualikan kata sandi lama, baru dan konfirmasi.
+
 
 ## Batas kepemilikan
 

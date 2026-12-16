@@ -205,7 +205,7 @@ class CheckoutService
             $subtotal = 0.0;
             foreach ($items as $item) {
                 $variant = ProductVariant::query()
-                    ->with('product.primaryImage:id,product_id,image_url')
+                    ->with(['product.primaryImage:id,product_id,image_url', 'product.category:id,name', 'product.flashSale:id,product_id'])
                     ->whereKey($item->product_variant_id)
                     ->lockForUpdate()
                     ->first();
@@ -256,6 +256,8 @@ class CheckoutService
                 'user_id' => $user->id,
                 'customer_address_id' => $address->id,
                 'order_number' => $this->orderNumber(),
+                'visit_key' => session('analytics.visit'),
+                'campaign' => session('analytics.campaign'),
                 'checkout_idempotency_key' => $payload['idempotency_key'],
                 'customer_name' => $user->name,
                 'customer_email' => $user->email,
@@ -291,10 +293,16 @@ class CheckoutService
                 'note' => $address->note,
             ]);
 
+            $costs = DB::table('variant_costs')->whereIn('variant_id', $items->pluck('product_variant_id'))->pluck('cost', 'variant_id');
             foreach ($items as $item) {
                 $variant = $item->variant;
                 $product = $item->product;
                 $order->items()->create([
+                    'analytics_snapshot' => [
+                        'category_id' => $product->category_id, 'category' => $product->category?->name,
+                        'regular' => $variant->regular_price, 'sale' => $variant->discountPrice(),
+                        'cost' => $costs->get($variant->id), 'flash' => $product->flashSale !== null,
+                    ],
                     'product_id' => $product->id,
                     'product_variant_id' => $variant->id,
                     'product_name' => $product->name,
@@ -750,8 +758,6 @@ class CheckoutService
     {
         if (
             ! $voucher->is_active
-            || ($voucher->starts_at && $voucher->starts_at->isFuture())
-            || ($voucher->ends_at && $voucher->ends_at->isPast())
             || ($voucher->usage_limit !== null && $voucher->used_count >= $voucher->usage_limit)
             || ($voucher->min_order_amount !== null && $subtotal < (float) $voucher->min_order_amount)
         ) {

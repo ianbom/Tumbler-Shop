@@ -14,13 +14,15 @@ Tumbler adalah nama kerja toko botol minum yang diadaptasi dari AxeGear. Gunakan
 | Database, model, atau migrasi | [ERD](docs/database/ERD.md) · [Kamus data](docs/database/DATA-DICTIONARY.md) · [Aturan database](docs/database/DATABASE-RULES.md) |
 | Login, sesi, atau akun | [Autentikasi](docs/security/AUTHENTICATION.md) · [Aturan keamanan](docs/security/SECURITY-RULES.md) |
 | Izin dan kepemilikan | [Otorisasi](docs/security/AUTHORIZATION.md) · [Aturan keamanan](docs/security/SECURITY-RULES.md) |
-| UI, konten, atau halaman | [Desain](design.md) · [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) · [Aturan frontend](docs/engineering/FRONTEND-RULES.md) |
+| UI, konten, atau halaman | [Desain storefront](design.md) · [Desain admin](docs/ui-ux/admin/DESIGN.md) · [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md) · [Spesifikasi halaman](docs/ui-ux/PAGE-SPECIFICATION.md) · [Aturan frontend](docs/engineering/FRONTEND-RULES.md) |
 | Backend atau lintas modul | [Arsitektur](docs/architecture.md) · [Aturan backend](docs/engineering/BACKEND-RULES.md) · [Standar kode](docs/engineering/CODING-STANDARDS.md) |
 | Setup, kontribusi, atau informasi keamanan | [README](README.md) · [Kontribusi](CONTRIBUTING.md) · [Kebijakan keamanan](SECURITY.md) |
 
 - Jika `.codegraph/` berisi indeks, gunakan `codegraph_explore` atau `codegraph explore "<simbol atau pertanyaan>"` sebelum pencarian teks atau pembacaan file untuk memahami kode. Gunakan pencarian biasa jika indeks belum tersedia.
 
 ## Batas implementasi
+
+- Panel `/admin/*` memakai [desain admin Kenkay](docs/ui-ux/admin/DESIGN.md), data contoh dalam memori dan `resources/css/admin.css`. Jangan impor `admin-old` atau aktifkan rute bisnis arsip selama tahap demo.
 
 - Backend Laravel 13, frontend Inertia 3, React 19, dan TypeScript. Gunakan PHP 8.4+ untuk lockfile saat ini. Rute berawal di `routes/web.php`, `routes/settings.php`, dan `routes/api.php`. Halaman Inertia ada di `resources/js/pages`.
 - `resources/js/actions`, `resources/js/routes`, dan `resources/js/wayfinder` adalah hasil Wayfinder. Ubah rute/controller Laravel dan regenerasikan lewat plugin Vite. Gunakan fungsi rute hasil Wayfinder untuk tautan dan form Laravel.

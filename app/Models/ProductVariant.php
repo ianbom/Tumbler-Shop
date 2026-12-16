@@ -30,6 +30,8 @@ class ProductVariant extends Model
 {
     use SoftDeletes;
 
+    public const AVAILABLE_STOCK_SQL = 'case when is_active = 1 and stock > reserved_stock then stock - reserved_stock else 0 end';
+
     public const SALE_PRICE_SQL = 'case when product_variants.sale_price < product_variants.regular_price then product_variants.sale_price end';
 
     public const EFFECTIVE_PRICE_SQL = 'coalesce('.self::SALE_PRICE_SQL.', product_variants.regular_price)';

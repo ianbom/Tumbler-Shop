@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProfileService
 {
@@ -27,15 +28,15 @@ class ProfileService
 
         return [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
-            'status'          => $request->session()->get('status'),
-            'defaultAddress'  => $defaultAddress ? $this->addressPayload($defaultAddress) : null,
-            'user'            => [
-                'id'           => $user->id,
-                'name'         => $user->name,
-                'email'        => $user->email,
-                'phone'        => $user->phone,
-                'avatar_url'   => $user->avatar_url,
-                'role'         => $user->role,
+            'status' => $request->session()->get('status'),
+            'defaultAddress' => $defaultAddress ? $this->addressPayload($defaultAddress) : null,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'avatar_url' => $user->avatar_url,
+                'role' => $user->role,
                 'member_since' => $user->created_at?->format('Y'),
             ],
         ];
@@ -44,12 +45,14 @@ class ProfileService
     /**
      * Update profile fields and reset verification when email changes.
      *
-     * @param  array{name: string, email: string, phone?: string|null, avatar_url?: UploadedFile|null}  $attributes
+     * @param  array{name: string, email: string, phone?: string|null, avatar_url?: UploadedFile|null, remove_avatar?: bool, password?: string}  $attributes
      */
     public function updateProfile(User $user, array $attributes): void
     {
         $avatar = $attributes['avatar_url'] ?? null;
-        unset($attributes['avatar_url']);
+        $previous = $user->avatar_url;
+        $remove = $attributes['remove_avatar'] ?? false;
+        unset($attributes['avatar_url'], $attributes['remove_avatar']);
 
         $user->fill($attributes);
 
@@ -58,12 +61,19 @@ class ProfileService
         }
 
         if ($avatar instanceof UploadedFile) {
-            $this->deleteStoredAvatar($user->avatar_url);
-
-            $user->avatar_url = Storage::url($avatar->store('avatars', 'public'));
+            $path = $avatar->store('avatars', 'public');
+            if ($path === false) {
+                throw ValidationException::withMessages(['avatar_url' => 'Could not save the profile picture.']);
+            }
+            $user->avatar_url = Storage::disk('public')->url($path);
+        } elseif ($remove) {
+            $user->avatar_url = null;
         }
 
         $user->save();
+        if ($user->wasChanged('avatar_url')) {
+            $this->deleteStoredAvatar($previous);
+        }
     }
 
     private function deleteStoredAvatar(?string $avatarUrl): void
@@ -73,7 +83,7 @@ class ProfileService
         }
 
         $path = parse_url($avatarUrl, PHP_URL_PATH);
-        if (! is_string($path) || ! Str::startsWith($path, '/storage/')) {
+        if (! is_string($path) || ! Str::startsWith($path, '/storage/avatars/')) {
             return;
         }
 
@@ -106,6 +116,6 @@ class ProfileService
      */
     public function profileRoute(User $user): string
     {
-        return $user->role === 'admin' ? 'profile.edit' : 'my-profile';
+        return $user->role === 'admin' ? 'admin.settings.index' : 'my-profile';
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Models\Cart;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Services\Customer\CartService;
 use App\Services\Settings\SiteSettingService;
 use Illuminate\Http\Request;
@@ -42,6 +41,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        if ($request->routeIs('admin.*')) {
+            return [
+                ...parent::share($request),
+                'adminUser' => $request->user()?->only('name', 'avatar_url'),
+            ];
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -57,12 +63,9 @@ class HandleInertiaRequests extends Middleware
             ],
             'shop' => [
                 'cart_count' => fn (): int => $this->cartCount($request),
-                'featured_collections' => fn (): array => $this->featuredCollections(),
-                ...($request->routeIs('admin.*') ? [] : [
-                    'categories' => fn (): array => Category::query()
-                        ->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])->all(),
-                    'contact_phone' => fn (): ?string => app(SiteSettingService::class)->get('store_phone'),
-                ]),
+                'categories' => fn (): array => Category::query()
+                    ->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])->all(),
+                'contact_phone' => fn (): ?string => app(SiteSettingService::class)->get('store_phone'),
             ],
             'shopCart' => Inertia::optional(fn (): array => app(CartService::class)->cartPreviewData($request->user())),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
@@ -79,25 +82,6 @@ class HandleInertiaRequests extends Middleware
             ->where('user_id', $request->user()->id)
             ->withSum('items', 'quantity')
             ->first()?->items_sum_quantity;
-    }
-
-    /**
-     * @return list<array{id: int, name: string, slug: string}>
-     */
-    private function featuredCollections(): array
-    {
-        return Collection::query()
-            ->where('is_active', true)
-            ->where('is_featured', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug'])
-            ->map(fn (Collection $collection): array => [
-                'id' => $collection->id,
-                'name' => $collection->name,
-                'slug' => $collection->slug,
-            ])
-            ->values()
-            ->all();
     }
 
     /**

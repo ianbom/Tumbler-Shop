@@ -1,34 +1,17 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminNotificationController;
-use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Admin\AuditLogController;
-use App\Http\Controllers\Admin\BannerController;
-use App\Http\Controllers\Admin\BiteshipWebhookLogController;
-use App\Http\Controllers\Admin\BlogArticleController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\CollectionController;
-use App\Http\Controllers\Admin\CustomerAddressController;
-use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailNotificationController;
 use App\Http\Controllers\Admin\FlashSaleController;
-use App\Http\Controllers\Admin\GalleryImageController;
-use App\Http\Controllers\Admin\NewProductPageController;
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\PageController;
-use App\Http\Controllers\Admin\PaymentController;
-use App\Http\Controllers\Admin\PaymentLogController;
-use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductVariantController;
-use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\ShipmentController;
-use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\VoucherController;
-use App\Http\Controllers\Admin\WishlistInsightController;
 use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\BiteshipAreaController;
@@ -36,23 +19,17 @@ use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DokuFinishController;
 use App\Http\Controllers\Customer\HomeController as CustomerHomeController;
-use App\Http\Controllers\Customer\NewProductController;
 use App\Http\Controllers\Customer\NotificationController as CustomerNotificationController;
 use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Customer\ProductController as CustomerProductController;
 use App\Http\Controllers\Customer\WishlistController;
-use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CustomerHomeController::class, 'index'])->name('home');
-Route::get('/gallery', GalleryController::class)->name('gallery');
 Route::inertia('/about', 'about/index')->name('about');
-Route::get('/blog', [BlogController::class, 'index'])->name('blog');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/contact', ContactController::class)->name('contact');
-Route::get('/new-product', NewProductController::class)->name('new-product');
 
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
@@ -108,145 +85,40 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', fn () => to_route('admin.dashboard'))->name('home');
     Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
-
-    Route::get('products', [ProductController::class, 'index'])->name('products.index');
-    Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
-    Route::post('products/shipping-estimate', [ProductController::class, 'shippingEstimate'])->withoutMiddleware('admin.activity')->middleware('throttle:30,1')->name('products.shipping-estimate');
-    Route::post('products', [ProductController::class, 'store'])->name('products.store');
-    Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
-    Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
-    Route::put('products/{product}', [ProductController::class, 'update'])->name('products.update');
-    Route::post('products/{product}/publish', [ProductController::class, 'publish'])->name('products.publish');
-    Route::post('products/{product}/archive', [ProductController::class, 'archive'])->name('products.archive');
-    Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
-    Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
-    Route::get('products/{product}/variants', [ProductVariantController::class, 'index'])->name('products.variants.index');
-
+    Route::post('products/bulk', [AdminProductController::class, 'bulk'])->name('products.bulk');
+    Route::resource('flash-sales', FlashSaleController::class)
+        ->parameters(['flash-sales' => 'flashSale'])->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('vouchers', VoucherController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update']);
     Route::get('product-variants', [ProductVariantController::class, 'index'])->name('product-variants.index');
-    Route::get('product-variants/create', [ProductVariantController::class, 'create'])->name('product-variants.create');
-    Route::post('product-variants', [ProductVariantController::class, 'store'])->name('product-variants.store');
-    Route::get('product-variants/{productVariant}/edit', [ProductVariantController::class, 'edit'])->name('product-variants.edit');
-    Route::put('product-variants/{productVariant}', [ProductVariantController::class, 'update'])->name('product-variants.update');
-    Route::delete('product-variants/{productVariant}', [ProductVariantController::class, 'destroy'])->name('product-variants.destroy');
-    Route::get('product-variants/{productVariant}/stock-adjustment', [StockController::class, 'edit'])->name('product-variants.stock-adjustment');
-    Route::post('product-variants/{productVariant}/stock-adjustment', [StockController::class, 'update'])->name('product-variants.stock-adjustment.update');
-
-    Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
-    Route::get('categories/create', [CategoryController::class, 'create'])->name('categories.create');
-    Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
-    Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
-    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
-
-    Route::get('collections', [CollectionController::class, 'index'])->name('collections.index');
-    Route::get('collections/create', [CollectionController::class, 'create'])->name('collections.create');
-    Route::post('collections', [CollectionController::class, 'store'])->name('collections.store');
-    Route::get('collections/{collection}/edit', [CollectionController::class, 'edit'])->name('collections.edit');
-    Route::put('collections/{collection}', [CollectionController::class, 'update'])->name('collections.update');
-    Route::delete('collections/{collection}', [CollectionController::class, 'destroy'])->name('collections.destroy');
-
-    Route::get('stock', [StockController::class, 'index'])->name('stock.index');
-    Route::get('stock/logs', [StockController::class, 'logs'])->name('stock.logs');
-
-    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
-    Route::post('orders/{order}/notes', [OrderController::class, 'updateNotes'])->name('orders.notes');
-    Route::post('orders/{order}/shipments', [ShipmentController::class, 'createFromOrder'])->name('orders.shipments.store');
-
-    Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
-    Route::post('payments/{payment}/sync', [PaymentController::class, 'sync'])->name('payments.sync');
-    Route::get('payment-logs', [PaymentLogController::class, 'index'])->name('payment-logs.index');
-    Route::get('payment-logs/{paymentLog}', [PaymentLogController::class, 'show'])->name('payment-logs.show');
-
-    Route::get('shipments', [ShipmentController::class, 'index'])->name('shipments.index');
-    Route::get('shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
-    Route::post('shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])->name('shipments.status');
-    Route::post('shipments/{shipment}/refresh-tracking', [ShipmentController::class, 'refreshTracking'])->name('shipments.refresh-tracking');
-    Route::get('biteship-webhook-logs', [BiteshipWebhookLogController::class, 'index'])->name('biteship-webhook-logs.index');
-    Route::get('biteship-webhook-logs/{biteshipWebhookLog}', [BiteshipWebhookLogController::class, 'show'])->name('biteship-webhook-logs.show');
-
-    Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
-    Route::post('customers/{customer}/toggle-active', [CustomerController::class, 'toggleActive'])->name('customers.toggle-active');
-
-    Route::get('customer-addresses', [CustomerAddressController::class, 'index'])->name('customer-addresses.index');
-    Route::get('customer-addresses/{customerAddress}', [CustomerAddressController::class, 'show'])->name('customer-addresses.show');
-    Route::get('customer-addresses/{customerAddress}/edit', [CustomerAddressController::class, 'edit'])->name('customer-addresses.edit');
-    Route::put('customer-addresses/{customerAddress}', [CustomerAddressController::class, 'update'])->name('customer-addresses.update');
-    Route::delete('customer-addresses/{customerAddress}', [CustomerAddressController::class, 'destroy'])->name('customer-addresses.destroy');
-
-    Route::get('vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
-    Route::get('vouchers/create', [VoucherController::class, 'create'])->name('vouchers.create');
-    Route::post('vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
-    Route::get('vouchers/{voucher}/edit', [VoucherController::class, 'edit'])->name('vouchers.edit');
-    Route::put('vouchers/{voucher}', [VoucherController::class, 'update'])->name('vouchers.update');
-    Route::delete('vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
-
-    Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
-    Route::get('notifications/create', [AdminNotificationController::class, 'create'])->name('notifications.create');
-    Route::post('notifications', [AdminNotificationController::class, 'store'])->name('notifications.store');
-
+    Route::resource('products', AdminProductController::class);
+    Route::post('products/{product}/archive', [AdminProductController::class, 'archive'])->name('products.archive');
+    Route::post('products/{product}/publish', [AdminProductController::class, 'publish'])->name('products.publish');
     Route::resource('email-notifications', EmailNotificationController::class)
         ->parameters(['email-notifications' => 'emailNotification'])
         ->except('show');
-
-    Route::get('wishlists', [WishlistInsightController::class, 'index'])->name('wishlists.index');
-
-    Route::get('flash-sales', [FlashSaleController::class, 'index'])->name('flash-sales.index');
-    Route::post('flash-sales', [FlashSaleController::class, 'store'])->name('flash-sales.store');
-    Route::put('flash-sales/{flashSale}', [FlashSaleController::class, 'update'])->name('flash-sales.update');
-    Route::delete('flash-sales/{flashSale}', [FlashSaleController::class, 'destroy'])->name('flash-sales.destroy');
-
-    Route::get('banners', [BannerController::class, 'index'])->name('banners.index');
-    Route::get('banners/create', [BannerController::class, 'create'])->name('banners.create');
-    Route::post('banners', [BannerController::class, 'store'])->name('banners.store');
-    Route::get('banners/{banner}/edit', [BannerController::class, 'edit'])->name('banners.edit');
-    Route::put('banners/{banner}', [BannerController::class, 'update'])->name('banners.update');
-    Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
-
-    Route::get('blogs', [BlogArticleController::class, 'index'])->name('blogs.index');
-    Route::get('blogs/create', [BlogArticleController::class, 'create'])->name('blogs.create');
-    Route::post('blogs', [BlogArticleController::class, 'store'])->name('blogs.store');
-    Route::get('blogs/{blogArticle}/edit', [BlogArticleController::class, 'edit'])->name('blogs.edit');
-    Route::put('blogs/{blogArticle}', [BlogArticleController::class, 'update'])->name('blogs.update');
-    Route::delete('blogs/{blogArticle}', [BlogArticleController::class, 'destroy'])->name('blogs.destroy');
-
-    Route::get('gallery', [GalleryImageController::class, 'index'])->name('gallery.index');
-    Route::get('gallery/create', [GalleryImageController::class, 'create'])->name('gallery.create');
-    Route::post('gallery', [GalleryImageController::class, 'store'])->name('gallery.store');
-    Route::get('gallery/{galleryImage}/edit', [GalleryImageController::class, 'edit'])->name('gallery.edit');
-    Route::put('gallery/{galleryImage}', [GalleryImageController::class, 'update'])->name('gallery.update');
-    Route::delete('gallery/{galleryImage}', [GalleryImageController::class, 'destroy'])->name('gallery.destroy');
-
-    Route::get('pages', [PageController::class, 'index'])->name('pages.index');
-    Route::get('pages/create', [PageController::class, 'create'])->name('pages.create');
-    Route::post('pages', [PageController::class, 'store'])->name('pages.store');
-    Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
-    Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
-    Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
-
-    Route::get('new-product', [NewProductPageController::class, 'edit'])->name('new-product.edit');
-    Route::put('new-product', [NewProductPageController::class, 'update'])->name('new-product.update');
-
-    Route::get('settings', [SettingController::class, 'index'])->defaults('section', 'store')->name('settings.index');
-    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
-    Route::get('settings/store', [SettingController::class, 'index'])->defaults('section', 'store')->name('settings.store');
-    Route::get('settings/contact', [SettingController::class, 'index'])->defaults('section', 'store')->name('settings.contact');
-    Route::get('settings/payment', [SettingController::class, 'index'])->defaults('section', 'payment')->name('settings.payment');
-    Route::get('settings/shipping', [SettingController::class, 'index'])->defaults('section', 'shipping')->name('settings.shipping');
-
-    Route::get('admin-users', [AdminUserController::class, 'index'])->name('admin-users.index');
-    Route::get('admin-users/create', [AdminUserController::class, 'create'])->name('admin-users.create');
-    Route::post('admin-users', [AdminUserController::class, 'store'])->name('admin-users.store');
-    Route::get('admin-users/{adminUser}/edit', [AdminUserController::class, 'edit'])->name('admin-users.edit');
-    Route::put('admin-users/{adminUser}', [AdminUserController::class, 'update'])->name('admin-users.update');
-
-    Route::get('reports/{type}', [ReportController::class, 'index'])->whereIn('type', ['sales', 'products', 'customers', 'shipments', 'vouchers'])->name('reports.index');
-    Route::get('reports/{type}/export', [ReportController::class, 'export'])->whereIn('type', ['sales', 'products', 'customers', 'shipments', 'vouchers'])->name('reports.export');
-    Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::inertia('filters', 'admin/filters/index')->name('filters.index');
+    Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/detail', [AdminCustomerController::class, 'show'])->name('customers.detail');
+    Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
+    Route::patch('customers/{customer}', [AdminCustomerController::class, 'update'])->whereNumber('customer')->name('customers.update');
+    Route::patch('customers/{customer}/status', [AdminCustomerController::class, 'status'])->whereNumber('customer')->name('customers.status');
+    Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+    Route::post('analytics/costs', [AnalyticsController::class, 'costs'])->name('analytics.costs');
+    Route::inertia('messages', 'admin/messages/index')->name('messages.index');
+    Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    foreach (['store', 'payment', 'shipping', 'contact'] as $section) {
+        Route::get('settings/'.$section, [AdminSettingController::class, 'index'])
+            ->defaults('section', $section === 'contact' ? 'store' : $section)->name('settings.'.$section);
+    }
+    Route::post('settings/account', [AdminSettingController::class, 'account'])->middleware('throttle:6,1')->name('settings.account');
+    Route::delete('settings/account', [ProfileController::class, 'destroy'])->middleware(['verified', 'throttle:6,1'])->name('settings.account.destroy');
+    Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    Route::get('settings/areas', [AdminSettingController::class, 'areas'])->middleware('throttle:30,1')->name('settings.areas');
 });
 
 require __DIR__.'/settings.php';

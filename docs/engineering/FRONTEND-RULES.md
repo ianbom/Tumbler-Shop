@@ -5,9 +5,9 @@ Frontend memakai Inertia 3, React 19, TypeScript strict, Vite 8, dan Tailwind 4.
 ## Halaman, layout, dan props
 
 - Cocokkan nama pada `inertia('customer/products/list-product', $props)` dengan `resources/js/pages/customer/products/list-product.tsx`. Eksport komponen halaman sebagai default. Resolver memuat modul secara dinamis dari `pages/**/*.tsx`. Blade memasang entry CSS, entry React, dan aset halaman dari nama yang sama.
-- Letakkan bingkai toko di `ShopLayout`. Layar profil, alamat, wishlist, pesanan, dan notifikasi memakai `ProfileLayout` di dalam bingkai toko. Resolver memilih `AuthLayout` untuk `auth/*`, `AppLayout` untuk `admin/*`, dan pasangan `AppLayout` serta `SettingsLayout` untuk `settings/*`. Gunakan `setLayoutProps` saat halaman perlu memasok judul atau breadcrumb ke layout persisten.
+- Letakkan bingkai toko di `ShopLayout`. Layar profil, alamat, wishlist, pesanan, dan notifikasi memakai `ProfileLayout` di dalam bingkai toko. Resolver memilih `AuthLayout` untuk `auth/*`, [AdminLayout](../../resources/js/layouts/admin-layout.tsx) untuk `admin/*`, dan `SettingsLayout` untuk `settings/*`. Gunakan `setLayoutProps` saat halaman perlu memasok judul atau breadcrumb ke layout persisten.
 - Ketikkan props sesuai serializer/controller. Modelkan `null`, koleksi kosong, dan tipe parameter paginasi yang benar. Simpan tipe khusus layar dekat pemakainya. Tipe yang digunakan lintas modul berada di `resources/js/types`. Perbarui deklarasi `InertiaConfig` saat kontrak global berubah.
-- Periksa semua pemakai sebelum mengubah `HandleInertiaRequests`. Props global mencakup `auth`, flash dan toast, `shop`, serta `sidebarOpen`. `shopCart` bersifat opsional. Navbar memintanya lewat `router.reload({ only: ['shopCart'] })` saat panel dibuka.
+- Periksa semua pemakai sebelum mengubah `HandleInertiaRequests`. Di luar panel demo, props global mencakup `auth`, flash dan toast, `shop`, serta `sidebarOpen`. `shopCart` bersifat opsional. Navbar memintanya lewat `router.reload({ only: ['shopCart'] })` saat panel dibuka.
 - Turunkan nilai tampilan dari props dan pilihan aktif. Simpan state lokal untuk interaksi seperti dialog, pilihan SKU, dan isian yang sedang diedit. Gunakan efek untuk sinkronisasi eksternal seperti timer, editor, dan peta. Pertahankan cleanup karena entry React memakai Strict Mode.
 
 [Entry React](../../resources/js/app.tsx) · [Blade](../../resources/views/app.blade.php) · [Tipe global](../../resources/js/types/global.d.ts) · [Middleware Inertia](../../app/Http/Middleware/HandleInertiaRequests.php) · [Arsitektur](../architecture.md)
@@ -40,7 +40,7 @@ Kelola pencarian, filter, urutan, dan halaman lewat query yang dapat dibagikan. 
 
 ## Editor, konten, dan aset
 
-Form produk admin memakai Tiptap dengan StarterKit dan Highlight. `onUpdate` mengirim HTML atau string kosong ke form. Nilai eksternal disinkronkan lewat `setContent(value, { emitUpdate: false })` agar tidak membentuk siklus pembaruan. Uji edit data lama, pengosongan isian, dan format yang dipertahankan saat disimpan. [Editor produk](../../resources/js/pages/admin/products/form.tsx#L530)
+Ikuti [panduan admin](../ui-ux/admin/DESIGN.md) untuk panel berbahasa Inggris. [Form produk](../../resources/js/components/admin/products/product-form.tsx) mengirim perubahan melalui Inertia ke Laravel. Props panel menyertakan `adminUser` untuk nama dan avatar. Modul demo lain tetap terpisah.
 
 Detail produk memakai `HTMLRender` untuk deskripsi teks dan HTML. Renderer melakukan escape teks biasa dan penyaringan HTML berbasis regex. Perlakukan penyaringan ini sebagai normalisasi lama. Untuk konten tak tepercaya, gunakan render terstruktur atau sanitasi dengan daftar izin yang sesuai sebelum menyisipkan HTML mentah. Tinjau batas data saat mengubah editor, renderer, atau asal HTML. [HTMLRender](../../resources/js/components/HTMLRender.tsx) · [Deskripsi produk](../../resources/js/pages/customer/products/detail-product.tsx#L1050)
 

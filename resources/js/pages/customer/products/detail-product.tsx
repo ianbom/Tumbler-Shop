@@ -47,7 +47,6 @@ type Variant = {
 };
 
 type ProductDetail = ProductCard & {
-    collection: string | null;
     description: string | null;
     images: Array<{
         url: string;
@@ -440,7 +439,7 @@ function Breadcrumb({ product }: { product: ProductDetail }) {
                     <span className="text-muted-foreground">/</span>
                 </>
             )}
-            <span>{product.collection ?? product.title}</span>
+            <span>{product.title}</span>
         </nav>
     );
 }
@@ -586,9 +585,9 @@ function ProductHeader({
 
     return (
         <header className="relative pr-14">
-            {(product.collection ?? product.category) && (
+            {product.category && (
                 <p className="mb-3 text-xs font-black tracking-[0.08em] text-primary uppercase">
-                    {product.collection ?? product.category}
+                    {product.category}
                 </p>
             )}
             <h1 className="shop-page-title max-w-[720px] text-[30px] leading-[0.98] tracking-normal text-ink uppercase md:text-[38px]">
@@ -914,7 +913,7 @@ function ProductSpecs({
                 {description && (
                     <HTMLRender
                         html={description}
-                        className="mt-4 text-sm leading-7 font-medium break-words text-ink sm:text-base [&_a]:text-primary [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
+                        className="product-description mt-4 text-sm leading-7 font-medium break-words text-ink sm:text-base [&_a]:text-primary [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
                     />
                 )}
             </section>

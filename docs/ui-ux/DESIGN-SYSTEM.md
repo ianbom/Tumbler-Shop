@@ -1,6 +1,6 @@
 # Sistem desain Tumbler
 
-Palet Tumbler berlaku pada storefront, autentikasi, dan panel admin. Dasbor dan halaman admin berbagi warna, tipografi, navigasi, dan keadaan kontrol. [Desain storefront](../../design.md) · [Spesifikasi halaman](PAGE-SPECIFICATION.md)
+Palet Kenkay berlaku pada storefront dan autentikasi. Panel admin mengikuti palet terang Shadcn E-commerce Dashboard. Ikuti [desain toko](../../design.md) atau [desain admin](admin/DESIGN.md) sesuai area. [Spesifikasi halaman](PAGE-SPECIFICATION.md)
 
 Pengelompokan token dan prinsip pemakaian mengadaptasi format Awesome DESIGN.md. [Referensi struktur](https://github.com/VoltAgent/awesome-design-md)
 
@@ -35,7 +35,7 @@ Pink muda pada putih memiliki kontras 1,10:1. Pakai garis kontrol atau garis mer
 
 ### Warna di CSS saat ini
 
-Tailwind 4 memetakan utilitas warna melalui `@theme inline`, sehingga `bg-primary`, `text-muted-foreground`, dan `border-input` membaca token pada elemen yang memakainya. `.shop-surface` menetapkan nilai storefront dan autentikasi. Saat `AppLayout` merender area admin, penanda `data-admin-layout` mengaktifkan token pada `body` agar menu, dialog, dan panel portal ikut bertema. Status seperti pembayaran berhasil dan kendala pengiriman memakai warna status dan label teks. [Sumber CSS](../../resources/css/app.css)
+Tailwind 4 memetakan utilitas warna melalui `@theme inline`, sehingga `bg-primary`, `text-muted-foreground`, dan `border-input` membaca token pada elemen yang memakainya. `.shop-surface` menetapkan nilai storefront dan autentikasi. Saat `AdminLayout` merender area admin, penanda `data-admin-layout` mengaktifkan token pada `body` agar menu, dialog, dan panel portal ikut bertema. Status seperti pembayaran berhasil dan kendala pengiriman memakai warna status dan label teks. [Sumber CSS](../../resources/css/app.css)
 
 | Peran | Token storefront |
 | --- | --- |
@@ -63,7 +63,7 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 | Bagian | Aturan di sumber |
 | --- | --- |
 | Dasar | Funnel Sans untuk `font-sans` dan Funnel Display untuk `font-serif`, dengan Arial sebagai cadangan. Angka tabular dipakai untuk nilai transaksi. |
-| Admin | Funnel Display untuk judul halaman. Funnel Sans untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
+| Admin | DM Sans variabel lokal, umumnya 24/32 px untuk judul dan 14/20 px untuk isi. Ikuti [bobot per komponen](admin/DESIGN.md#token-visual) dan [CSS admin](../../resources/css/admin.css). |
 | Bingkai toko | Funnel Sans untuk isi dan kontrol pada `.shop-surface` dan `.shop-main`. |
 | Judul storefront | Funnel Display. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
 | Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Funnel Display. Panel ilustrasi pink muda tampil mulai `lg`. |
@@ -83,7 +83,7 @@ Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](.
 | Kartu | Label editorial kiri atas, pita promo kiri, diskon kanan bawah. Wishlist kiri bawah pindah ke kanan atas di 768 px. Tombol aksi selebar kartu pada layar kecil. |
 | Panel dan footer | Menu kiri hingga 320 px, keranjang kanan hingga 420 px dengan isi dapat digulir. Footer bertumpuk di layar kecil dan empat kolom mulai 768 px. Tombol bantuan tetap di kanan bawah. |
 | Paginasi | Maksimal dua nomor pada tiap sisi halaman aktif. Label sebelumnya/berikutnya tampil mulai 480 px. Kontrol ikon memiliki nama aksesibel. |
-| Admin | Sidebar putih dengan menu aktif pink muda, teks merah, dan garis merah. Di bawah 768 px, navigasi memakai panel modal dengan Escape dan pemulihan fokus. Sidebar desktop bisa diciutkan dengan preferensi pada cookie `sidebar_state`. |
+| Admin | Sidebar abu-abu terang dengan menu aktif abu-abu dan teks gelap. Di bawah 768 px, navigasi memakai panel modal dengan Escape dan pemulihan fokus. Sidebar desktop bisa diciutkan selama navigasi panel. |
 
 [CSS storefront](../../resources/css/app.css#L303) · [Katalog](../../resources/js/pages/customer/products/list-product.tsx#L283) · [Sidebar](../../resources/js/components/ui/sidebar.tsx) · [Batas seluler](../../resources/js/hooks/use-mobile.tsx)
 
@@ -95,11 +95,10 @@ Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](.
 | Kartu produk | Katalog, beranda, dan rekomendasi detail memakai kartu yang sama untuk produk biasa, unggulan atau baru, harga promo, gambar kosong, stok habis, dan wishlist terpilih. | [ShopProductCard](../../resources/js/components/ShopProductCard.tsx) |
 | Carousel beranda | Banner dari backend atau aset cadangan. Kontrol sebelumnya, berikutnya, dan jeda saat ada beberapa banner. Putar otomatis berhenti saat fokus, hover, jeda, atau preferensi gerak berkurang. | [Beranda](../../resources/js/pages/welcome.tsx#L107) |
 | Detail produk | Galeri dengan thumbnail dan keadaan tanpa gambar, warna tersedia atau habis, harga diskon, kuantitas, pesan stok keranjang, dan pengiriman form berjalan. | [Detail](../../resources/js/pages/customer/products/detail-product.tsx) |
-| Tabel admin | Batas dan bagian judul bersama, paginasi, ukuran halaman, badge status/aktif, thumbnail tanpa foto, dan baris kosong. | [Katalog admin](../../resources/js/pages/admin/catalog/shared.tsx) · [Paginasi](../../resources/js/pages/admin/pagination.tsx) |
-| Penjualan dan pemasaran | Badge pembayaran/pesanan/pengiriman dan tanda sudah dibaca. Gunakan teks status bersama warna. | [Penjualan](../../resources/js/pages/admin/sales/shared.tsx) · [Pemasaran](../../resources/js/pages/admin/marketing/shared.tsx) |
+| Tabel admin | Pencarian, paginasi, seleksi, badge dan menu per baris pada data contoh. | [Produk](../../resources/js/pages/admin/products/index.tsx) · [Pesanan](../../resources/js/pages/admin/orders/index.tsx) |
 | Umpan balik | Pola kesalahan per bidang, toast Sonner, kontrol nonaktif saat mengirim, dan dialog konfirmasi pada tindakan yang memerlukannya. | [Primitif UI](../../resources/js/components/ui) · [Pesan flash](../../resources/js/hooks/use-flash-toast.ts) |
 
-Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Foto stok tumbler untuk beranda, kategori, akun, galeri, jurnal, kontak, dan kebijakan disajikan sebagai WebP lokal. Beranda punya crop desktop dan seluler. Konten kelolaan admin mengambil gambar dari backend. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Aset toko](../../public/img/tumbler) · [Kredit foto dan lisensi](../../public/img/tumbler/products/credits.txt) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
+Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Foto stok tumbler untuk beranda, kategori, akun, kontak, dan kebijakan disajikan sebagai WebP lokal. Beranda punya crop desktop dan seluler. Konten kelolaan admin mengambil gambar dari backend. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Aset toko](../../public/img/tumbler) · [Kredit foto dan lisensi](../../public/img/tumbler/products/credits.txt) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
 
 ## Aksesibilitas dan selisih yang tercatat
 
@@ -107,11 +106,11 @@ Storefront memiliki tautan lompat ke `#shop-main`, fokus merah di permukaan tera
 
 | Pasangan solid dari sumber | Rasio luminans relatif | Implikasi terhadap target |
 | --- | ---: | --- |
-| Putih `#FFFFFF` / oranye `#F58220` | 2,59:1 | Di bawah 4,5:1 untuk teks biasa dan 3:1 untuk teks besar. Panel admin memakai merah Tumbler. |
+| Putih `#FFFFFF` / oranye `#F58220` | 2,59:1 | Di bawah 4,5:1 untuk teks biasa dan 3:1 untuk teks besar. |
 
 Rasio dihitung dari nilai sRGB sumber dengan rumus `(Lterang + 0,05) / (Lgelap + 0,05)`. [Nilai global](../../resources/css/app.css#L84)
 
-Navbar, footer, autentikasi, admin, dan ikon tab memakai logo Kenkay Drinkware. Beberapa label detail dan akun memakai bahasa Inggris. [Logo](../../public/img/icon.jpg) · [Komponen logo](../../resources/js/components/app-logo.tsx) · [Ikon tab](../../resources/views/app.blade.php#L15)
+Navbar, footer, autentikasi, admin, dan ikon tab memakai logo Kenkay Drinkware. Beberapa label detail dan akun memakai bahasa Inggris. [Logo](../../public/img/icon.png) · [Komponen logo](../../resources/js/components/app-logo.tsx) · [Ikon tab](../../resources/views/app.blade.php#L15)
 
 ## Pemeriksaan visual
 

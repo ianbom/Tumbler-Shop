@@ -1,265 +1,209 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Save } from 'lucide-react';
-import type { FormEvent } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Form, Head, Link } from '@inertiajs/react';
+import { CreditCard, Store, Truck, UserRound } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import Account from '@/components/admin/settings/account';
+import type { AdminAccount } from '@/components/admin/settings/account';
+import { Row, Section } from '@/components/admin/settings/fields';
+import Security from '@/components/admin/settings/security';
+import Shipping from '@/components/admin/settings/shipping';
+import DeleteUser from '@/components/delete-user';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
-import { payment, shipping, store, update } from '@/routes/admin/settings';
+    account,
+    index,
+    payment,
+    shipping,
+    store,
+    update,
+} from '@/routes/admin/settings';
 
-type SettingField = {
-    key: string;
-    label: string;
-    type: string;
-    input?: 'email' | 'number' | 'select' | 'textarea' | 'url';
-    options?: string[];
-};
-
-type SettingSection = {
-    title: string;
-    description: string;
-    fields: SettingField[];
-};
-
+const tabs = [
+    ['account', 'Account Settings', UserRound, index],
+    ['store', 'Store Settings', Store, store],
+    ['payment', 'Payment Settings', CreditCard, payment],
+    ['shipping', 'Shipping Settings', Truck, shipping],
+] as const;
+type SectionKey = (typeof tabs)[number][0];
 type Props = {
-    activeSection: string;
-    sections: Record<string, SettingSection>;
+    activeSection: SectionKey;
+    account: AdminAccount;
+    sections: Record<
+        Exclude<SectionKey, 'account'>,
+        {
+            title: string;
+            description: string;
+            fields: { key: string; label: string; input?: string }[];
+        }
+    >;
     values: Record<string, string | null>;
 };
 
-const sectionLinks: Record<string, string> = {
-    store: store.url(),
-    payment: payment.url(),
-    shipping: shipping.url(),
-};
-
-export default function AdminSettingsIndex({
+export default function Settings({
     activeSection,
+    account: user,
     sections,
     values,
 }: Props) {
-    const coordinateInputProps = (field: SettingField) => {
-        if (field.key === 'store_latitude') {
-            return { max: 90, min: -90, step: 'any' };
-        }
-
-        if (field.key === 'store_longitude') {
-            return { max: 180, min: -180, step: 'any' };
-        }
-
-        return {};
-    };
-
-    const current = sections[activeSection];
-    const initialData = current.fields.reduce<Record<string, string>>(
-        (carry, field) => {
-            carry[field.key] = values[field.key] ?? '';
-
-            return carry;
-        },
-        {},
-    );
-
-    const { data, setData, put, processing, errors, recentlySuccessful } =
-        useForm<Record<string, string>>(initialData);
-
-    const submit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        put(update.url(), {
-            preserveScroll: true,
-        });
-    };
+    const [revision, saved] = useState(0);
+    const [lookingUp, setLookingUp] = useState(false);
+    const section =
+        activeSection === 'account' ? null : sections[activeSection];
 
     return (
         <>
-            <Head title="Admin Settings" />
-
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <header className="flex flex-col justify-between gap-3 rounded-xl border border-hairline bg-surface-soft p-5 md:flex-row md:items-end">
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                            Settings
-                        </p>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            {current.title}
-                        </h1>
-                        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                            {current.description}
-                        </p>
-                    </div>
-
-                    {recentlySuccessful ? (
-                        <span className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-                            Settings tersimpan
-                        </span>
-                    ) : null}
-                </header>
-
-                <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-                    <Card className="h-fit py-3">
-                        <CardContent className="flex flex-col gap-1 px-3">
-                            {Object.entries(sections).map(([key, section]) => (
-                                <Button
-                                    key={key}
-                                    asChild
-                                    variant={
-                                        key === activeSection
-                                            ? 'secondary'
-                                            : 'ghost'
-                                    }
-                                    className={cn(
-                                        'justify-start',
-                                        key === activeSection &&
-                                            'bg-primary/10 text-primary hover:bg-primary/15',
-                                    )}
-                                >
-                                    <Link
-                                        href={sectionLinks[key] ?? store.url()}
-                                        aria-current={
-                                            key === activeSection
-                                                ? 'page'
-                                                : undefined
-                                        }
-                                    >
-                                        {section.title}
-                                    </Link>
-                                </Button>
-                            ))}
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className="justify-start"
+            <Head title="Settings" />
+            <Form
+                key={activeSection + revision}
+                action={section ? update() : account()}
+                className="contents"
+                options={{ preserveScroll: true }}
+                onSuccess={() => {
+                    saved((n) => n + 1);
+                    toast.success('Changes saved.');
+                }}
+                onError={() => toast.error('Review the highlighted fields.')}
+            >
+                {({ processing, errors, isDirty }) => (
+                    <>
+                        <header className="ka-title">
+                            <h1>Settings</h1>
+                            <button
+                                type="submit"
+                                disabled={processing || lookingUp}
+                                className="ka-btn primary"
                             >
-                                <Link href="/admin/admin-users">
-                                    Admin Users
+                                {processing ? 'Saving…' : 'Save Changes'}
+                            </button>
+                        </header>
+                        <nav
+                            className="ka-tabs my-2 w-fit"
+                            aria-label="Settings sections"
+                        >
+                            {tabs.map(([key, label, Icon, route]) => (
+                                <Link
+                                    key={key}
+                                    href={route()}
+                                    aria-current={
+                                        activeSection === key
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    onBefore={() =>
+                                        !processing &&
+                                        (!isDirty ||
+                                            window.confirm(
+                                                'Discard unsaved changes?',
+                                            ))
+                                    }
+                                    className={
+                                        'flex shrink-0 items-center gap-2 rounded-full px-3 py-1 font-medium ' +
+                                        (activeSection === key
+                                            ? 'bg-white shadow-xs'
+                                            : 'text-muted-foreground')
+                                    }
+                                >
+                                    <Icon size={16} />
+                                    {label}
                                 </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>{current.title}</CardTitle>
-                            <CardDescription>
-                                Sensitive API keys seperti DOKU secret key dan
-                                Biteship API key tetap dikelola dari file
-                                environment.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={submit} className="space-y-6">
-                                <div className="grid gap-5 md:grid-cols-2">
-                                    {current.fields.map((field) => (
-                                        <div
-                                            key={field.key}
-                                            className={cn(
-                                                'grid gap-2',
-                                                field.input === 'textarea' &&
-                                                    'md:col-span-2',
-                                            )}
-                                        >
-                                            <Label htmlFor={field.key}>
-                                                {field.label}
-                                            </Label>
-
-                                            {field.input === 'textarea' ? (
-                                                <textarea
-                                                    id={field.key}
-                                                    value={
-                                                        data[field.key] ?? ''
-                                                    }
-                                                    onChange={(event) =>
-                                                        setData(
-                                                            field.key,
-                                                            event.target.value,
-                                                        )
-                                                    }
-                                                    className="min-h-28 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                                />
-                                            ) : field.input === 'select' ? (
-                                                <select
-                                                    id={field.key}
-                                                    value={
-                                                        data[field.key] ?? ''
-                                                    }
-                                                    onChange={(event) =>
-                                                        setData(
-                                                            field.key,
-                                                            event.target.value,
-                                                        )
-                                                    }
-                                                    className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                                >
-                                                    <option value="">
-                                                        Select option
-                                                    </option>
-                                                    {field.options?.map(
-                                                        (option) => (
-                                                            <option
-                                                                key={option}
-                                                                value={option}
-                                                            >
-                                                                {option}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            ) : (
-                                                <Input
-                                                    id={field.key}
-                                                    type={field.input ?? 'text'}
-                                                    {...coordinateInputProps(
-                                                        field,
-                                                    )}
-                                                    value={
-                                                        data[field.key] ?? ''
-                                                    }
-                                                    onChange={(event) =>
-                                                        setData(
-                                                            field.key,
-                                                            event.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            )}
-
-                                            <InputError
-                                                message={errors[field.key]}
+                            ))}
+                        </nav>
+                        <fieldset
+                            disabled={processing}
+                            className="grid min-w-0 gap-8"
+                        >
+                            {!section ? (
+                                <Account user={user} errors={errors} />
+                            ) : (
+                                <Section
+                                    title={section.title}
+                                    description={section.description}
+                                >
+                                    {activeSection === 'shipping' && (
+                                        <Shipping
+                                            values={values}
+                                            errors={errors}
+                                            setLookingUp={setLookingUp}
+                                        />
+                                    )}
+                                    {section.fields
+                                        .filter(
+                                            ({ key }) =>
+                                                activeSection !== 'shipping' ||
+                                                key === 'origin_note' ||
+                                                key === 'shipping_couriers',
+                                        )
+                                        .map(({ key, label, input }) => (
+                                            <SettingField
+                                                key={key}
+                                                name={key}
+                                                label={label}
+                                                input={input}
+                                                value={values[key]}
+                                                error={errors[key]}
                                             />
-                                        </div>
-                                    ))}
-                                </div>
-
-                                <div className="flex items-center justify-end gap-3 border-t pt-6">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        asChild
-                                    >
-                                        <Link href="/admin/dashboard">
-                                            Cancel
-                                        </Link>
-                                    </Button>
-                                    <Button type="submit" disabled={processing}>
-                                        <Save />
-                                        {processing
-                                            ? 'Saving...'
-                                            : 'Save Settings'}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                                        ))}
+                                </Section>
+                            )}
+                        </fieldset>
+                    </>
+                )}
+            </Form>
+            {!section && user.verified && (
+                <div className="ka-account grid max-w-3xl min-w-0 gap-4 border-t pt-8">
+                    <Security user={user} />
+                    <DeleteUser />
                 </div>
-            </div>
+            )}
         </>
+    );
+}
+
+function SettingField({
+    name,
+    label,
+    input,
+    value,
+    error,
+}: {
+    name: string;
+    label: string;
+    input?: string;
+    value?: string | null;
+    error?: string;
+}) {
+    const duration = name === 'payment_expiry_duration';
+    const fee = name === 'payment_service_fee';
+    const props = {
+        id: name,
+        name,
+        defaultValue: value ?? (duration ? '1440' : fee ? '0' : ''),
+        'aria-invalid': !!error,
+    };
+
+    return (
+        <Row label={label} id={name} error={error}>
+            {input === 'textarea' ? (
+                <textarea
+                    {...props}
+                    rows={3}
+                    className="ka-input min-h-24 w-full resize-y py-2"
+                />
+            ) : (
+                <input
+                    {...props}
+                    className="ka-input w-full"
+                    type={input ?? 'text'}
+                    required={duration || fee}
+                    min={duration ? 1 : fee ? 0 : undefined}
+                    max={duration ? 10080 : undefined}
+                    step={fee ? '0.01' : undefined}
+                />
+            )}
+            {name === 'shipping_couriers' && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                    Separate courier codes with commas, e.g. jne,jnt,sicepat.
+                </p>
+            )}
+        </Row>
     );
 }

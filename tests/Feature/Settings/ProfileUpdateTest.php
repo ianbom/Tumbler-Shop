@@ -5,29 +5,29 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('profile page is displayed', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->get(route('profile.edit'));
-
-    $response->assertOk();
+test('settings opens the account page for the signed-in role', function () {
+    $this->actingAs(User::factory()->create(['role' => 'customer']))
+        ->get('/settings')->assertRedirect(route('my-profile'));
+    $this->get('/admin/settings')->assertForbidden();
+    $this->delete('/admin/settings/account')->assertForbidden();
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]))
+        ->get('/settings')->assertRedirect(route('admin.settings.index'));
 });
 
 test('profile information can be updated', function () {
-    $user = User::factory()->create(['role' => 'admin']);
+    $user = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->post(route('admin.settings.account'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'current_password' => 'password',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.index'));
 
     $user->refresh();
 
@@ -37,28 +37,28 @@ test('profile information can be updated', function () {
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create(['role' => 'admin']);
+    $user = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->post(route('admin.settings.account'), [
             'name' => 'Test User',
             'email' => $user->email,
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.index'));
 
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
 test('profile phone must contain digits only', function () {
-    $user = User::factory()->create(['role' => 'admin']);
+    $user = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->post(route('admin.settings.account'), [
             'name' => 'Test User',
             'email' => $user->email,
             'phone' => '0812-abc-3456',
@@ -67,23 +67,23 @@ test('profile phone must contain digits only', function () {
 
     $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
+        ->post(route('admin.settings.account'), [
             'name' => 'Test User',
             'email' => $user->email,
             'phone' => '08123456',
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.index'));
 
     expect($user->refresh()->phone)->toBe('08123456');
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $response = $this
         ->actingAs($user)
-        ->delete(route('profile.destroy'), [
+        ->delete(route('admin.settings.account.destroy'), [
             'password' => 'password',
         ]);
 
@@ -96,18 +96,18 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
     $response = $this
         ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
+        ->from(route('admin.settings.index'))
+        ->delete(route('admin.settings.account.destroy'), [
             'password' => 'wrong-password',
         ]);
 
     $response
         ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('admin.settings.index'));
 
     expect($user->fresh())->not->toBeNull();
 });

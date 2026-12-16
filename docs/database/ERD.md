@@ -1,6 +1,10 @@
 # ERD
 
-Model relasional setelah migrasi pada basis data kosong. Ada 45 tabel termasuk ledger Laravel, dan 37 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+Model relasional setelah migrasi pada basis data kosong. Ada 39 tabel termasuk ledger Laravel, dan 29 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+
+## Analytics
+
+`product_variants.id` mempunyai nol atau satu `variant_costs.variant_id`. Hubungan logis menghubungkan `store_events.visit_key` dengan `orders.visit_key`, `orders.campaign` dengan `campaign_spend.campaign` dan `flash_sale_history.product_id` dengan produk. [Kamus data Analytics](DATA-DICTIONARY.md#analytics).
 
 ## Ikhtisar modul
 
@@ -15,7 +19,7 @@ flowchart LR
 
     AKUN -->|"kepemilikan keranjang dan pesanan, alamat"| BLJ
     AKUN -->|"wishlist, pelaku perubahan stok"| KAT
-    KAT -->|"SKU, snapshot item, cakupan voucher"| BLJ
+    KAT -->|"SKU, snapshot item"| BLJ
     BLJ -->|"pesanan untuk pembayaran dan pengiriman"| INT
 ```
 
@@ -56,10 +60,6 @@ erDiagram
         bigint parent_id FK
         varchar slug UK
     }
-    collections {
-        bigint id PK
-        varchar slug UK
-    }
     products {
         bigint id PK
         bigint category_id FK
@@ -78,11 +78,6 @@ erDiagram
     product_images {
         bigint id PK
         bigint product_id FK
-    }
-    product_collections {
-        bigint id PK
-        bigint product_id FK
-        bigint collection_id FK
     }
     stock_logs {
         bigint id PK
@@ -108,8 +103,6 @@ erDiagram
     users |o..o{ stock_logs : "user_id"
     users ||..o{ wishlists : "user_id"
     products ||..o{ wishlists : "product_id"
-    products ||..o{ product_collections : "product_id"
-    collections ||..o{ product_collections : "collection_id"
 ```
 
 ## Keranjang, voucher, dan pesanan
@@ -129,16 +122,6 @@ erDiagram
     vouchers {
         bigint id PK
         varchar code UK
-    }
-    voucher_products {
-        bigint id PK
-        bigint voucher_id FK
-        bigint product_id FK
-    }
-    voucher_categories {
-        bigint id PK
-        bigint voucher_id FK
-        bigint category_id FK
     }
     orders {
         bigint id PK
@@ -174,10 +157,6 @@ erDiagram
     customer_addresses {
         bigint id PK
     }
-    categories {
-        bigint id PK
-        varchar slug UK
-    }
     users ||..o| carts : "user_id"
     carts ||..o{ cart_items : "cart_id"
     products ||..o{ cart_items : "product_id"
@@ -189,10 +168,6 @@ erDiagram
     products |o..o{ order_items : "product_id"
     product_variants |o..o{ order_items : "product_variant_id"
     orders ||..o| order_addresses : "order_id"
-    vouchers ||..o{ voucher_products : "voucher_id"
-    products ||..o{ voucher_products : "product_id"
-    vouchers ||..o{ voucher_categories : "voucher_id"
-    categories ||..o{ voucher_categories : "category_id"
 ```
 
 ## Pembayaran dan pengiriman
@@ -250,35 +225,10 @@ erDiagram
         bigint id PK
         varchar key UK
     }
-    new_product_pages {
-        bigint id PK
-    }
-    new_product_gallery_images {
-        bigint id PK
-        bigint new_product_page_id FK
-    }
-    blog_articles {
-        bigint id PK
-        varchar slug UK
-    }
-    gallery_categories {
-        bigint id PK
-        varchar slug UK
-    }
-    gallery_images {
-        bigint id PK
-    }
-    gallery_category_image {
-        bigint gallery_image_id PK, FK
-        bigint gallery_category_id PK, FK
-    }
     email_notification {
         bigint id PK
         varchar email UK
     }
-    new_product_pages ||..o{ new_product_gallery_images : "new_product_page_id"
-    gallery_images ||--o{ gallery_category_image : "gallery_image_id"
-    gallery_categories ||--o{ gallery_category_image : "gallery_category_id"
 ```
 
 ## Infrastruktur Laravel
@@ -326,6 +276,7 @@ Kolom induk seluruh FK adalah `id`. `UNIQUE` pada kolom anak dihitung dari const
 | `notifications` | `user_id` | `users.id` | Tidak | Tidak | `CASCADE` |
 | `admin_activity_logs` | `user_id` | `users.id` | Tidak | Tidak | `CASCADE` |
 | `categories` | `parent_id` | `categories.id` | Ya | Tidak | `SET NULL` |
+| `flash_sale` | `product_id` | `products.id` | Tidak | Ya | `CASCADE` |
 | `products` | `category_id` | `categories.id` | Ya | Tidak | `SET NULL` |
 | `product_images` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
 | `product_variants` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
@@ -333,8 +284,6 @@ Kolom induk seluruh FK adalah `id`. `UNIQUE` pada kolom anak dihitung dari const
 | `stock_logs` | `user_id` | `users.id` | Ya | Tidak | `SET NULL` |
 | `wishlists` | `user_id` | `users.id` | Tidak | Tidak | `CASCADE` |
 | `wishlists` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
-| `product_collections` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
-| `product_collections` | `collection_id` | `collections.id` | Tidak | Tidak | `CASCADE` |
 | `carts` | `user_id` | `users.id` | Tidak | Ya | `CASCADE` |
 | `cart_items` | `cart_id` | `carts.id` | Tidak | Tidak | `CASCADE` |
 | `cart_items` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
@@ -346,18 +295,11 @@ Kolom induk seluruh FK adalah `id`. `UNIQUE` pada kolom anak dihitung dari const
 | `order_items` | `product_id` | `products.id` | Ya | Tidak | `SET NULL` |
 | `order_items` | `product_variant_id` | `product_variants.id` | Ya | Tidak | `SET NULL` |
 | `order_addresses` | `order_id` | `orders.id` | Tidak | Ya | `CASCADE` |
-| `voucher_products` | `voucher_id` | `vouchers.id` | Tidak | Tidak | `CASCADE` |
-| `voucher_products` | `product_id` | `products.id` | Tidak | Tidak | `CASCADE` |
-| `voucher_categories` | `voucher_id` | `vouchers.id` | Tidak | Tidak | `CASCADE` |
-| `voucher_categories` | `category_id` | `categories.id` | Tidak | Tidak | `CASCADE` |
 | `payments` | `order_id` | `orders.id` | Tidak | Ya | `CASCADE` |
 | `payment_logs` | `payment_id` | `payments.id` | Ya | Tidak | `SET NULL` |
 | `payment_logs` | `order_id` | `orders.id` | Ya | Tidak | `SET NULL` |
 | `shipments` | `order_id` | `orders.id` | Tidak | Ya | `CASCADE` |
 | `shipment_trackings` | `shipment_id` | `shipments.id` | Tidak | Tidak | `CASCADE` |
-| `new_product_gallery_images` | `new_product_page_id` | `new_product_pages.id` | Tidak | Tidak | `CASCADE` |
-| `gallery_category_image` | `gallery_image_id` | `gallery_images.id` | Tidak | Tidak | `CASCADE` |
-| `gallery_category_image` | `gallery_category_id` | `gallery_categories.id` | Tidak | Tidak | `CASCADE` |
 
 Jumlah aksi `ON DELETE` adalah 28 `CASCADE`, 10 `SET NULL`, dan satu `RESTRICT`. Migrasi tidak mendeklarasikan aksi `ON UPDATE` khusus. [Migrasi Laravel](../../database/migrations)
 

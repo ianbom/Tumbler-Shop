@@ -1,0 +1,1 @@
+import{t as e}from"./product-form-BKgVvMdz.js";export{e as default};

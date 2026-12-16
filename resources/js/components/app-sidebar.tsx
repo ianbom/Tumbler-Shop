@@ -24,6 +24,7 @@ import {
     UserCog,
     Users,
     WalletCards,
+    Zap,
 } from 'lucide-react';
 import { index as emailNotificationsIndex } from '@/actions/App/Http/Controllers/Admin/EmailNotificationController';
 import AppLogo from '@/components/app-logo';
@@ -50,6 +51,7 @@ import { index as adminCategories } from '@/routes/admin/categories';
 import { index as adminCollections } from '@/routes/admin/collections';
 import { index as adminCustomerAddresses } from '@/routes/admin/customer-addresses';
 import { index as adminCustomers } from '@/routes/admin/customers';
+import { index as adminFlashSales } from '@/routes/admin/flash-sales';
 import { index as adminGallery } from '@/routes/admin/gallery';
 import { edit as adminNewProduct } from '@/routes/admin/new-product';
 import { index as adminNotifications } from '@/routes/admin/notifications';
@@ -183,6 +185,11 @@ const adminNavGroups: NavGroup[] = [
                 title: 'Voucher',
                 href: adminVouchers(),
                 icon: CircleDollarSign,
+            },
+            {
+                title: 'Flash Sale',
+                href: adminFlashSales(),
+                icon: Zap,
             },
             {
                 title: 'Banner',

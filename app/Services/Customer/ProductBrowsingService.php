@@ -39,6 +39,11 @@ class ProductBrowsingService
             'hajjSeries' => fn () => $this->productsForSection('hajj', 3),
             'wePresent' => fn () => $this->productsForSection('new_arrival', 5),
             'recentAdditions' => fn () => $this->productsForSection('new', 6),
+            'flashSaleProducts' => fn () => $this->catalogProducts($request->user())
+                ->join('flash_sale', 'flash_sale.product_id', '=', 'products.id')
+                ->whereHas('variants', fn (Builder $query) => $query->catalogPriced())
+                ->orderByDesc('flash_sale.id')
+                ->get()->map(fn (Product $product) => $this->productCard($product)),
             'mostLoved' => fn () => $this->productsForSection('best_seller', 8, $request->user()),
             'journalPosts' => fn () => $this->journalPosts(),
             'homeCategories' => fn () => Category::query()

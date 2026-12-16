@@ -1,6 +1,6 @@
 # ERD
 
-Model relasional setelah migrasi pada basis data kosong. Ada 44 tabel termasuk ledger Laravel, dan 36 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+Model relasional setelah migrasi pada basis data kosong. Ada 45 tabel termasuk ledger Laravel, dan 37 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
 
 ## Ikhtisar modul
 
@@ -66,6 +66,10 @@ erDiagram
         varchar slug UK
         varchar sku UK
     }
+    flash_sale {
+        bigint id PK
+        bigint product_id FK,UK
+    }
     product_variants {
         bigint id PK
         bigint product_id FK
@@ -97,6 +101,7 @@ erDiagram
     }
     categories |o..o{ categories : "parent_id"
     categories |o..o{ products : "category_id"
+    products ||..o| flash_sale : "product_id"
     products ||..o{ product_images : "product_id"
     products ||..o{ product_variants : "product_id"
     product_variants ||..o{ stock_logs : "product_variant_id"

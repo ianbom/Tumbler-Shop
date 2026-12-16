@@ -1,4 +1,4 @@
-// Skema fisik dari 39 migrasi Laravel gabungan pada MySQL.
+// Skema fisik dari 40 migrasi Laravel pada MySQL.
 // Referensi polimorfik dan pengenal eksternal dicatat sebagai kolom tanpa FK.
 
 Project Tumbler {
@@ -283,6 +283,19 @@ Table "stock_logs" {
   }
 
   Note: 'Jejak perubahan jumlah stok fisik per varian.'
+}
+
+Table "flash_sale" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "product_id" "bigint unsigned" [not null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+
+  indexes {
+    "product_id" [unique, name: 'flash_sale_product_id_unique']
+  }
+
+  Note: 'Pilihan produk Flash Sale di beranda. Harga mengikuti SKU katalog.'
 }
 
 Table "wishlists" {
@@ -983,6 +996,7 @@ TableGroup katalog_dan_stok {
   "product_images"
   "product_collections"
   "stock_logs"
+  "flash_sale"
   "wishlists"
 }
 
@@ -1064,5 +1078,6 @@ Ref "voucher_categories_category_id_foreign": "categories"."id" < "voucher_categ
 Ref "voucher_categories_voucher_id_foreign": "vouchers"."id" < "voucher_categories"."voucher_id" [delete: cascade, update: no action]
 Ref "voucher_products_product_id_foreign": "products"."id" < "voucher_products"."product_id" [delete: cascade, update: no action]
 Ref "voucher_products_voucher_id_foreign": "vouchers"."id" < "voucher_products"."voucher_id" [delete: cascade, update: no action]
+Ref "flash_sale_product_id_foreign": "products"."id" - "flash_sale"."product_id" [delete: cascade, update: no action]
 Ref "wishlists_product_id_foreign": "products"."id" < "wishlists"."product_id" [delete: cascade, update: no action]
 Ref "wishlists_user_id_foreign": "users"."id" < "wishlists"."user_id" [delete: cascade, update: no action]

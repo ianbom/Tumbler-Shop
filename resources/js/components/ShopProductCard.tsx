@@ -74,7 +74,7 @@ export default function ShopProductCard({
                 only: [
                     'shop',
                     ...(placement === 'home'
-                        ? ['homeProducts', 'mostLoved']
+                        ? ['homeProducts', 'mostLoved', 'flashSaleProducts']
                         : []),
                     ...(placement === 'detail'
                         ? ['relatedProducts', 'recentProducts']

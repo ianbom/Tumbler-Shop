@@ -4,6 +4,7 @@ use App\Models\Banner;
 use App\Models\BlogArticle;
 use App\Models\Category;
 use App\Models\Collection;
+use App\Models\FlashSale;
 use App\Models\GalleryImage;
 use App\Models\NewProductGalleryImage;
 use App\Models\NewProductPage;
@@ -14,6 +15,7 @@ use App\Models\ProductVariant;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\FlashSaleSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +35,8 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
     ])
         ->and(Collection::pluck('slug')->sort()->values()->all())->toBe(['bepergian', 'sehari-hari'])
         ->and(Product::where('status', 'published')->count())->toBe(18)
+        ->and(FlashSale::count())->toBe(6)
+        ->and(Product::whereHas('flashSale')->distinct()->count('category_id'))->toBe(6)
         ->and(Product::whereDoesntHave('collections')->exists())->toBeFalse()
         ->and(Product::whereDoesntHave('primaryImage')->exists())->toBeFalse()
         ->and(Product::whereHas('variants', fn ($query) => $query->catalogPriced()->whereColumn('sale_price', '<', 'regular_price'))->count())->toBe(3)
@@ -81,6 +85,22 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
     foreach ($images as $image) {
         expect(is_file(public_path(ltrim($image, '/'))))->toBeTrue();
     }
+});
+
+it('preserves flash sale selections even after an admin clears the carousel', function () {
+    $this->seed(DatabaseSeeder::class);
+    $this->actingAs(User::where('role', 'admin')->sole());
+
+    $this->delete(route('admin.flash-sales.destroy', FlashSale::firstOrFail()))->assertRedirect();
+    $this->seed(FlashSaleSeeder::class);
+    expect(FlashSale::count())->toBe(5);
+
+    foreach (FlashSale::all() as $entry) {
+        $this->delete(route('admin.flash-sales.destroy', $entry))->assertRedirect();
+    }
+
+    $this->seed(FlashSaleSeeder::class);
+    expect(FlashSale::count())->toBe(0);
 });
 
 it('preserves edits, stock and reservations when rerun', function () {

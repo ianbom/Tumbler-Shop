@@ -42,6 +42,11 @@ class Product extends Model
         return $this->belongsToMany(Collection::class, 'product_collections')->withPivot('sort_order')->withTimestamps();
     }
 
+    public function flashSale(): HasOne
+    {
+        return $this->hasOne(FlashSale::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');

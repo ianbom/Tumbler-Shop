@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CustomerAddressController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailNotificationController;
+use App\Http\Controllers\Admin\FlashSaleController;
 use App\Http\Controllers\Admin\GalleryImageController;
 use App\Http\Controllers\Admin\NewProductPageController;
 use App\Http\Controllers\Admin\OrderController;
@@ -193,6 +194,11 @@ Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('a
         ->except('show');
 
     Route::get('wishlists', [WishlistInsightController::class, 'index'])->name('wishlists.index');
+
+    Route::get('flash-sales', [FlashSaleController::class, 'index'])->name('flash-sales.index');
+    Route::post('flash-sales', [FlashSaleController::class, 'store'])->name('flash-sales.store');
+    Route::put('flash-sales/{flashSale}', [FlashSaleController::class, 'update'])->name('flash-sales.update');
+    Route::delete('flash-sales/{flashSale}', [FlashSaleController::class, 'destroy'])->name('flash-sales.destroy');
 
     Route::get('banners', [BannerController::class, 'index'])->name('banners.index');
     Route::get('banners/create', [BannerController::class, 'create'])->name('banners.create');

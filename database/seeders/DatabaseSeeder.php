@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
     {
         DB::transaction(fn () => $this->call([
             ProductSeeder::class,
+            FlashSaleSeeder::class,
             BannerSeeder::class,
             GallerySeeder::class,
             NewProductPageSeeder::class,

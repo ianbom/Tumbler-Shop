@@ -1,6 +1,6 @@
 # Kamus data
 
-Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 44 tabel dan 477 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
+Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 45 tabel dan 481 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
 
 - [Akun dan audit](#akun-dan-audit)
 - [Katalog dan stok](#katalog-dan-stok)
@@ -182,6 +182,19 @@ Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU. [Migrasi 20
 PK `(id)`, UNIQUE `(slug)`, UNIQUE `(sku)`, INDEX `(category_id)`, INDEX `(sku)`, INDEX `(status)`, INDEX `(is_featured)`, INDEX `(is_new_arrival)`, INDEX `(is_best_seller)`.
 
 Aksi `ON DELETE` `category_id` SET NULL.
+
+### `flash_sale`
+
+Satu entri per produk pilihan admin. Pergantian hari tidak mengubah daftar. [Migrasi](../../database/migrations/2026_12_16_030737_create_flash_sale_table.php) · [Model](../../app/Models/FlashSale.php)
+
+| Kolom | Tipe | NULL | Default | Arti |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | Tidak | AUTO_INCREMENT | ID entri. Beranda menampilkan ID terbesar terlebih dahulu. |
+| `product_id` | `bigint unsigned` | Tidak | — | FK unik ke `products.id`. |
+| `created_at` | `timestampTz` | Ya | — | Waktu penambahan. |
+| `updated_at` | `timestampTz` | Ya | — | Waktu penggantian produk. |
+
+PK `(id)`, UNIQUE `(product_id)`. Penghapusan permanen produk menghapus entri melalui `ON DELETE CASCADE`. Arsip dan soft delete hanya menyembunyikan produk dari beranda.
 
 ### `product_variants`
 

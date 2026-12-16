@@ -11,12 +11,14 @@ import {
     Pause,
     Play,
     Truck,
+    Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import ShopProductCard from '@/components/ShopProductCard';
 import type { ProductCard } from '@/components/ShopProductCard';
 import ShopLayout from '@/layouts/shop-layout';
+import { flashSaleCountdown } from '@/lib/flash-sale';
 import { normalizeWhatsappPhone } from '@/lib/utils';
 import {
     about,
@@ -55,6 +57,7 @@ type HomeSort = {
 type Props = {
     heroBanners: (Banner | null)[];
     heroFilters: HeroFilters;
+    flashSaleProducts: ProductCard[];
     mostLoved: (Omit<ProductCard, 'title'> & { name: string })[];
     homeCategories: Category[];
     homePromoCount: number;
@@ -391,13 +394,50 @@ function carouselBounds(scroller: HTMLDivElement) {
     };
 }
 
-function BestSellers({
+function FlashSaleTimer() {
+    const [time, setTime] = useState(() => flashSaleCountdown(Date.now()));
+
+    useEffect(() => {
+        const tick = () => setTime(flashSaleCountdown(Date.now()));
+        const interval = window.setInterval(tick, 1000);
+        document.addEventListener('visibilitychange', tick);
+
+        return () => {
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, []);
+
+    return (
+        <span
+            role="timer"
+            aria-label={`${time[0]} jam ${time[1]} menit ${time[2]} detik menuju pukul 00.00 WIB`}
+            className="flex items-center gap-1 text-sm font-semibold text-(--shop-red) tabular-nums"
+        >
+            {time.map((unit, index) => (
+                <span key={index} className="flex items-center gap-1">
+                    {index > 0 && ':'}
+                    <span className="grid size-8 place-items-center rounded-md bg-(--shop-red) text-white">
+                        {unit}
+                    </span>
+                </span>
+            ))}
+        </span>
+    );
+}
+
+function ProductCarousel({
+    title,
     products,
     isAuthenticated,
 }: {
-    products: Props['mostLoved'];
+    title: 'Flash Sale' | 'Best Sellers';
+    products: ProductCard[];
     isAuthenticated: boolean;
 }) {
+    const flashSale = title === 'Flash Sale';
+    const headingId = flashSale ? 'home-flash-sale' : 'home-best-sellers';
+    const carouselId = flashSale ? 'home-flash-carousel' : 'home-best-carousel';
     const carousel = useRef<HTMLDivElement>(null);
     const [{ previous, next }, setBounds] = useState({
         previous: false,
@@ -442,20 +482,38 @@ function BestSellers({
     return (
         <section
             className="shop-home-section shop-home-best"
-            aria-labelledby="home-best-sellers"
+            aria-labelledby={headingId}
         >
             <div className="shop-container">
                 <div className="shop-home-section-head">
                     <div>
-                        <h2 id="home-best-sellers">Best Sellers</h2>
-                        <p>Produk favorit pelanggan Tumbler</p>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2
+                                id={headingId}
+                                className="flex items-center gap-1"
+                            >
+                                {flashSale && (
+                                    <Zap
+                                        aria-hidden="true"
+                                        className="fill-current text-(--shop-red)"
+                                    />
+                                )}
+                                {title}
+                            </h2>
+                            {flashSale && <FlashSaleTimer />}
+                        </div>
+                        <p>
+                            {flashSale
+                                ? 'Diulang setiap hari pukul 00.00 WIB'
+                                : 'Produk favorit pelanggan Tumbler'}
+                        </p>
                     </div>
                     {products.length > 0 && (
                         <div className="shop-home-carousel-buttons">
                             <button
                                 type="button"
-                                aria-label="Best Sellers sebelumnya"
-                                aria-controls="home-best-carousel"
+                                aria-label={`${title} sebelumnya`}
+                                aria-controls={carouselId}
                                 disabled={!previous}
                                 onClick={() => move(-1)}
                             >
@@ -463,8 +521,8 @@ function BestSellers({
                             </button>
                             <button
                                 type="button"
-                                aria-label="Best Sellers berikutnya"
-                                aria-controls="home-best-carousel"
+                                aria-label={`${title} berikutnya`}
+                                aria-controls={carouselId}
                                 disabled={!next}
                                 onClick={() => move(1)}
                             >
@@ -475,11 +533,11 @@ function BestSellers({
                 </div>
                 {products.length > 0 ? (
                     <div
-                        id="home-best-carousel"
+                        id={carouselId}
                         className="shop-home-carousel"
                         ref={carousel}
                         tabIndex={0}
-                        aria-label="Daftar produk Best Sellers"
+                        aria-label={`Daftar produk ${title}`}
                         onScroll={(event) =>
                             setBounds(carouselBounds(event.currentTarget))
                         }
@@ -487,7 +545,7 @@ function BestSellers({
                         {products.map((product) => (
                             <ShopProductCard
                                 key={product.id + ':' + product.is_wishlisted}
-                                product={{ ...product, title: product.name }}
+                                product={product}
                                 isAuthenticated={isAuthenticated}
                                 placement="home"
                             />
@@ -694,6 +752,7 @@ function HomeInformation({
 export default function Welcome({
     heroBanners,
     heroFilters,
+    flashSaleProducts,
     mostLoved,
     homeCategories,
     homePromoCount,
@@ -764,8 +823,19 @@ export default function Welcome({
                         </div>
                     </div>
                 </section>
-                <BestSellers
-                    products={mostLoved}
+                {flashSaleProducts.length > 0 && (
+                    <ProductCarousel
+                        title="Flash Sale"
+                        products={flashSaleProducts}
+                        isAuthenticated={isAuthenticated}
+                    />
+                )}
+                <ProductCarousel
+                    title="Best Sellers"
+                    products={mostLoved.map((product) => ({
+                        ...product,
+                        title: product.name,
+                    }))}
                     isAuthenticated={isAuthenticated}
                 />
                 <section

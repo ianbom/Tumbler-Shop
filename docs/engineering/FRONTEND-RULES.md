@@ -4,6 +4,8 @@ Frontend memakai Inertia 3, React 19, TypeScript strict, Vite 8, dan Tailwind 4.
 
 ## Halaman, layout, dan props
 
+- Ikuti [desain admin Kenkay](../ui-ux/admin/DESIGN.md) untuk semua halaman `/admin/*`. [CSS admin](../../resources/css/admin.css) diimpor oleh `app.css`. Gunakan `[data-admin-layout]` untuk konten dan `body:has([data-admin-layout])` untuk token, sidebar, dan portal di luar konten.
+
 - Cocokkan nama pada `inertia('customer/products/list-product', $props)` dengan `resources/js/pages/customer/products/list-product.tsx`. Eksport komponen halaman sebagai default. Resolver memuat modul secara dinamis dari `pages/**/*.tsx`. Blade memasang entry CSS, entry React, dan aset halaman dari nama yang sama.
 - Letakkan bingkai toko di `ShopLayout`. Layar profil, alamat, wishlist, pesanan, dan notifikasi memakai `ProfileLayout` di dalam bingkai toko. Resolver memilih `AuthLayout` untuk `auth/*`, `AppLayout` untuk `admin/*`, dan pasangan `AppLayout` serta `SettingsLayout` untuk `settings/*`. Gunakan `setLayoutProps` saat halaman perlu memasok judul atau breadcrumb ke layout persisten.
 - Ketikkan props sesuai serializer/controller. Modelkan `null`, koleksi kosong, dan tipe parameter paginasi yang benar. Simpan tipe khusus layar dekat pemakainya. Tipe yang digunakan lintas modul berada di `resources/js/types`. Perbarui deklarasi `InertiaConfig` saat kontrak global berubah.

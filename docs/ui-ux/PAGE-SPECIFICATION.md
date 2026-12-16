@@ -69,7 +69,7 @@ Resolver memakai `AppLayout` dan `SettingsLayout`. URL profil dan keamanan beraw
 
 ## Admin · katalog dan stok
 
-Layout `AppLayout` memakai header dan sidebar bertema Tumbler. Rute di bagian admin memakai grup `auth`, `admin`, dan `admin.activity`. Panel/tabel katalog berbagi badge produk, thumbnail, paginasi, dan keadaan kosong.
+Ikuti [desain admin Kenkay](admin/DESIGN.md) untuk seluruh panel, termasuk pengaturan profil dan keamanan di atas. Layout `AppLayout` memakai header dan sidebar bersama. Rute di bagian admin memakai grup `auth`, `admin`, dan `admin.activity`. Panel/tabel katalog berbagi badge produk, thumbnail, paginasi, dan keadaan kosong.
 
 | Layar | Rute GET | Komponen dan props khusus | Kontrol dan keadaan |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Sistem desain Tumbler
 
-Palet Tumbler berlaku pada storefront, autentikasi, dan panel admin. Dasbor dan halaman admin berbagi warna, tipografi, navigasi, dan keadaan kontrol. [Desain storefront](../../design.md) · [Spesifikasi halaman](PAGE-SPECIFICATION.md)
+Storefront, autentikasi, dan admin berbagi palet Kenkay. Ikuti [desain storefront](../../design.md) untuk toko dan [desain admin](admin/DESIGN.md) untuk seluruh panel admin. Aturan admin di bawah mencatat tampilan yang berjalan sebelum perombakan. [Spesifikasi halaman](PAGE-SPECIFICATION.md)
 
 Pengelompokan token dan prinsip pemakaian mengadaptasi format Awesome DESIGN.md. [Referensi struktur](https://github.com/VoltAgent/awesome-design-md)
 
@@ -63,7 +63,7 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 | Bagian | Aturan di sumber |
 | --- | --- |
 | Dasar | Funnel Sans untuk `font-sans` dan Funnel Display untuk `font-serif`, dengan Arial sebagai cadangan. Angka tabular dipakai untuk nilai transaksi. |
-| Admin | Funnel Display untuk judul halaman. Funnel Sans untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
+| Admin saat ini | Funnel Display untuk judul halaman dan Funnel Sans untuk navigasi dan kontrol. [CSS admin](../../resources/css/admin.css) memakai token bersama. Target perombakan memakai DM Sans. |
 | Bingkai toko | Funnel Sans untuk isi dan kontrol pada `.shop-surface` dan `.shop-main`. |
 | Judul storefront | Funnel Display. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
 | Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Funnel Display. Panel ilustrasi pink muda tampil mulai `lg`. |

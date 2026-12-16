@@ -11,6 +11,7 @@ class BannerSeeder extends Seeder
     {
         $banners = [
             'homepage' => ['Temukan tumbler untuk rutinitasmu', '/img/tumbler/hero.webp', '/img/tumbler/site/hero-mobile.webp'],
+            'collection' => ['Koleksi Demo Tumbler', '/img/tumbler/site/gallery.webp', '/img/tumbler/site/gallery.webp'],
         ];
 
         foreach ($banners as $placement => [$title, $desktop, $mobile]) {

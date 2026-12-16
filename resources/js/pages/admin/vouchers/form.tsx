@@ -31,6 +31,8 @@ export default function VoucherForm({ mode, voucher }: Props) {
         max_discount: String(voucher?.max_discount ?? ''),
         min_order_amount: String(voucher?.min_order_amount ?? ''),
         usage_limit: String(voucher?.usage_limit ?? ''),
+        starts_at: String(voucher?.starts_at ?? ''),
+        ends_at: String(voucher?.ends_at ?? ''),
         is_active: Boolean(voucher?.is_active ?? true),
     });
 
@@ -124,6 +126,24 @@ export default function VoucherForm({ mode, voucher }: Props) {
                                         setData('usage_limit', value)
                                     }
                                     error={errors.usage_limit}
+                                />
+                                <Field
+                                    label="Starts At"
+                                    type="datetime-local"
+                                    value={data.starts_at}
+                                    onChange={(value) =>
+                                        setData('starts_at', value)
+                                    }
+                                    error={errors.starts_at}
+                                />
+                                <Field
+                                    label="Ends At"
+                                    type="datetime-local"
+                                    value={data.ends_at}
+                                    onChange={(value) =>
+                                        setData('ends_at', value)
+                                    }
+                                    error={errors.ends_at}
                                 />
                             </div>
                             <div className="grid gap-2">

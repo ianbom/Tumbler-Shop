@@ -19,6 +19,7 @@ import { home, list } from '@/routes';
 type Filters = {
     search: string;
     category: string;
+    collection: string;
     type: string;
     availability: string;
     price: string;
@@ -44,6 +45,7 @@ type Props = {
     };
     filters: Filters;
     options: {
+        collections: CatalogLink[];
         sorts: Sort[];
     };
     availabilityCounts: AvailabilityCounts;
@@ -52,6 +54,7 @@ type Props = {
 const defaultFilters: Filters = {
     search: '',
     category: '',
+    collection: '',
     type: 'all',
     availability: 'all',
     price: 'all',
@@ -150,6 +153,7 @@ function FilterForm({
         onApply({
             ...filters,
             search: term,
+            collection: term ? '' : filters.collection,
             availability: nextAvailability,
             price: min !== null || max !== null ? 'all' : filters.price,
             min_price: min,
@@ -390,29 +394,49 @@ export default function ListProduct({
     const categories = shop?.categories ?? [];
     const [filterOpen, setFilterOpen] = useState(false);
     const category = categories.find(({ slug }) => slug === filters.category);
+    const collection = options.collections.find(
+        ({ slug }) => slug === filters.collection,
+    );
     const typeLabels: Record<string, string> = {
         featured: 'Produk Unggulan',
         new_arrival: 'Produk Baru',
         best_seller: 'Best Sellers',
         discount: 'Promo',
     };
-    const title = category?.name ?? typeLabels[filters.type] ?? 'Semua Produk';
+    const title =
+        category?.name ??
+        collection?.name ??
+        typeLabels[filters.type] ??
+        'Semua Produk';
     const allCategories = {
         ...filters,
         category: '',
+        collection: '',
         type: 'all',
     };
     const categoryLinks = [
         {
             label: 'Semua',
             href: catalogUrl(allCategories),
-            active: !filters.category && filters.type === 'all',
+            active:
+                !filters.category &&
+                !filters.collection &&
+                filters.type === 'all',
         },
         {
             label: 'Promo',
             href: catalogUrl({ ...allCategories, type: 'discount' }),
             active: filters.type === 'discount' && !filters.category,
         },
+        ...(collection
+            ? [
+                  {
+                      label: collection.name,
+                      href: catalogUrl(filters),
+                      active: true,
+                  },
+              ]
+            : []),
         ...categories.map(({ name, slug }) => ({
             label: name,
             href: catalogUrl({ ...allCategories, category: slug }),

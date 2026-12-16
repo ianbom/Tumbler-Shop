@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -13,35 +14,36 @@ class ProductSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            $this->call(CategorySeeder::class);
+            $this->call([CategorySeeder::class, CollectionSeeder::class]);
             $categories = Category::where('is_active', true)->pluck('id', 'slug');
+            $collections = Collection::where('is_active', true)->pluck('id', 'slug');
 
             $models = [
-                ['Harian', 'tumbler-tutup-putar', 'Botol dengan tutup putar untuk dibawa setiap hari.', 119_000, 99_000, [500, 750], ['Putih', 'Pink']],
-                ['Travel', 'tumbler-tutup-putar', 'Botol bertutup putar untuk perjalanan dan aktivitas luar ruang.', 169_000, null, [750, 1000], ['Putih', 'Merah']],
-                ['Metro', 'tumbler-tutup-putar', 'Botol ramping bertutup putar untuk tas kerja.', 129_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Sedotan', 'tumbler-sedotan', 'Gelas dengan sedotan pakai ulang untuk minuman dingin.', 149_000, null, [750], ['Pink', 'Merah']],
-                ['Sip', 'tumbler-sedotan', 'Tumbler bersedotan untuk es teh dan minuman buah.', 139_000, 119_000, [500, 750], ['Putih', 'Pink']],
-                ['Studio', 'tumbler-sedotan', 'Gelas bersedotan dengan bukaan lebar untuk es batu.', 159_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Flip Go', 'tumbler-tutup-flip', 'Botol dengan tutup engsel untuk minum saat bepergian.', 139_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Flip Urban', 'tumbler-tutup-flip', 'Tumbler tutup flip untuk perjalanan ke sekolah dan kantor.', 149_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Flip Compact', 'tumbler-tutup-flip', 'Botol tutup flip ringkas yang mudah disimpan di tas.', 119_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Sprint', 'tumbler-olahraga', 'Botol olahraga dengan cerat untuk jeda latihan.', 139_000, null, [500, 750], ['Putih', 'Merah']],
-                ['Trek', 'tumbler-olahraga', 'Botol minum berkapasitas besar untuk aktivitas luar ruang.', 159_000, null, [750, 1000], ['Putih', 'Merah']],
-                ['Active', 'tumbler-olahraga', 'Botol olahraga untuk sesi bersepeda dan kebugaran.', 149_000, null, [500, 750], ['Putih', 'Merah']],
-                ['Desk', 'tumbler-mug', 'Mug bertutup untuk kopi atau teh di meja kerja.', 129_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Commuter', 'tumbler-mug', 'Mug perjalanan untuk membawa minuman ke kantor.', 149_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Brew', 'tumbler-mug', 'Mug kopi untuk menemani sarapan dan waktu istirahat.', 139_000, null, [500, 750], ['Putih', 'Pink']],
-                ['Thermal', 'tumbler-termos', 'Termos untuk menyimpan minuman panas dan dingin.', 189_000, null, [750, 1000], ['Putih', 'Merah']],
-                ['Summit', 'tumbler-termos', 'Termos berkapasitas besar untuk perjalanan panjang.', 199_000, 179_000, [750, 1000], ['Putih', 'Merah']],
-                ['Camp', 'tumbler-termos', 'Termos untuk menyajikan minuman saat berkemah.', 179_000, null, [750, 1000], ['Putih', 'Merah']],
+                ['Harian', 'tumbler-tutup-putar', 'sehari-hari', 'Botol dengan tutup putar untuk dibawa setiap hari.', 119_000, 99_000, [500, 750], ['Putih', 'Pink']],
+                ['Travel', 'tumbler-tutup-putar', 'bepergian', 'Botol bertutup putar untuk perjalanan dan aktivitas luar ruang.', 169_000, null, [750, 1000], ['Putih', 'Merah']],
+                ['Metro', 'tumbler-tutup-putar', 'sehari-hari', 'Botol ramping bertutup putar untuk tas kerja.', 129_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Sedotan', 'tumbler-sedotan', 'sehari-hari', 'Gelas dengan sedotan pakai ulang untuk minuman dingin.', 149_000, null, [750], ['Pink', 'Merah']],
+                ['Sip', 'tumbler-sedotan', 'sehari-hari', 'Tumbler bersedotan untuk es teh dan minuman buah.', 139_000, 119_000, [500, 750], ['Putih', 'Pink']],
+                ['Studio', 'tumbler-sedotan', 'sehari-hari', 'Gelas bersedotan dengan bukaan lebar untuk es batu.', 159_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Flip Go', 'tumbler-tutup-flip', 'bepergian', 'Botol dengan tutup engsel untuk minum saat bepergian.', 139_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Flip Urban', 'tumbler-tutup-flip', 'sehari-hari', 'Tumbler tutup flip untuk perjalanan ke sekolah dan kantor.', 149_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Flip Compact', 'tumbler-tutup-flip', 'sehari-hari', 'Botol tutup flip ringkas yang mudah disimpan di tas.', 119_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Sprint', 'tumbler-olahraga', 'bepergian', 'Botol olahraga dengan cerat untuk jeda latihan.', 139_000, null, [500, 750], ['Putih', 'Merah']],
+                ['Trek', 'tumbler-olahraga', 'bepergian', 'Botol minum berkapasitas besar untuk aktivitas luar ruang.', 159_000, null, [750, 1000], ['Putih', 'Merah']],
+                ['Active', 'tumbler-olahraga', 'bepergian', 'Botol olahraga untuk sesi bersepeda dan kebugaran.', 149_000, null, [500, 750], ['Putih', 'Merah']],
+                ['Desk', 'tumbler-mug', 'sehari-hari', 'Mug bertutup untuk kopi atau teh di meja kerja.', 129_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Commuter', 'tumbler-mug', 'bepergian', 'Mug perjalanan untuk membawa minuman ke kantor.', 149_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Brew', 'tumbler-mug', 'sehari-hari', 'Mug kopi untuk menemani sarapan dan waktu istirahat.', 139_000, null, [500, 750], ['Putih', 'Pink']],
+                ['Thermal', 'tumbler-termos', 'bepergian', 'Termos untuk menyimpan minuman panas dan dingin.', 189_000, null, [750, 1000], ['Putih', 'Merah']],
+                ['Summit', 'tumbler-termos', 'bepergian', 'Termos berkapasitas besar untuk perjalanan panjang.', 199_000, 179_000, [750, 1000], ['Putih', 'Merah']],
+                ['Camp', 'tumbler-termos', 'bepergian', 'Termos untuk menyajikan minuman saat berkemah.', 179_000, null, [750, 1000], ['Putih', 'Merah']],
             ];
             $featured = ['Harian', 'Sedotan', 'Travel', 'Flip Go', 'Sprint', 'Desk', 'Thermal'];
             $newArrivals = ['Sedotan', 'Metro', 'Flip Urban', 'Brew', 'Camp'];
             $colorHex = ['Putih' => '#FFFFFF', 'Pink' => '#F4A9BE', 'Merah' => '#B91C3C'];
 
-            foreach ($models as [$model, $category, $description, $price, $sale, $capacities, $colors]) {
-                if (! isset($categories[$category])) {
+            foreach ($models as [$model, $category, $collection, $description, $price, $sale, $capacities, $colors]) {
+                if (! isset($categories[$category], $collections[$collection])) {
                     continue;
                 }
 
@@ -73,6 +75,8 @@ class ProductSeeder extends Seeder
 
                     continue;
                 }
+
+                $product->collections()->attach($collections[$collection]);
 
                 foreach ($photos as $index => $photo) {
                     $product->images()->create([

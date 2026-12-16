@@ -5,6 +5,8 @@ namespace App\Services\Customer;
 use App\Models\Banner;
 use App\Models\CartItem;
 use App\Models\Category;
+use App\Models\Collection;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -32,6 +34,9 @@ class ProductBrowsingService
             'heroFilters' => fn () => $this->heroFilters(),
             'promoBanner' => fn () => $this->bannerCard($this->activeBanners('homepage')->skip(1)->first()),
             'ctaBanner' => fn () => $this->bannerCard($this->activeBanners('cta')->first()),
+            'collectionBanners' => fn () => $this->activeBanners('collection')->limit(2)->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
+            'collections' => Collection::query()->where('is_active', true)->orderBy('sort_order')->get(['name', 'slug', 'banner_mobile_url']),
+            'hajjSeries' => fn () => $this->productsForSection('hajj', 3),
             'wePresent' => fn () => $this->productsForSection('new_arrival', 5),
             'recentAdditions' => fn () => $this->productsForSection('new', 6),
             'flashSaleProducts' => fn () => $this->catalogProducts($request->user())
@@ -40,6 +45,7 @@ class ProductBrowsingService
                 ->orderByDesc('flash_sale.id')
                 ->get()->map(fn (Product $product) => $this->productCard($product)),
             'mostLoved' => fn () => $this->productsForSection('best_seller', 8, $request->user()),
+            'journalPosts' => fn () => $this->journalPosts(),
             'homeCategories' => fn () => Category::query()
                 ->select('id', 'name', 'slug', 'image_url')
                 ->where('is_active', true)
@@ -97,6 +103,7 @@ class ProductBrowsingService
                 });
             })
             ->when($filters['category'] !== '', fn ($query) => $query->whereHas('category', fn ($query) => $query->where('slug', $filters['category'])))
+            ->when($filters['collection'] !== '', fn ($query) => $query->whereHas('collections', fn ($query) => $query->where('slug', $filters['collection'])))
             ->when($filters['type'] === 'featured', fn ($query) => $query->where('is_featured', true))
             ->when($filters['type'] === 'new_arrival', fn ($query) => $query->where('is_new_arrival', true))
             ->when($filters['type'] === 'best_seller', fn ($query) => $query->where('is_best_seller', true));
@@ -174,6 +181,15 @@ class ProductBrowsingService
         $query = $this->catalogProducts($user, $section === 'sale' ? fn ($query) => $query->whereColumn('sale_price', '<', 'regular_price') : null)->limit($limit);
 
         match ($section) {
+            'hajj' => $query
+                ->where(function ($query) {
+                    $query
+                        ->whereHas('collections', fn ($query) => $query->where('slug', 'like', '%hajj%')->orWhere('name', 'like', '%hajj%'))
+                        ->orWhereHas('category', fn ($query) => $query->where('slug', 'like', '%hajj%')->orWhere('name', 'like', '%hajj%'))
+                        ->orWhere('is_featured', true);
+                })
+                ->orderByDesc('is_new_arrival')
+                ->latest(),
             'sale' => $query->whereHas('variants', fn ($query) => $query->catalogPriced()->whereColumn('sale_price', '<', 'regular_price'))->latest(),
             'new_arrival' => $query->where('is_new_arrival', true)->latest(),
             'new' => $query->where('is_new_arrival', true)->latest(),
@@ -225,6 +241,7 @@ class ProductBrowsingService
     {
         return [
             'category:id,name,slug',
+            'collections:id,name,slug',
             'primaryImage:id,product_id,image_url,alt_text',
             'images:id,product_id,image_url,alt_text,sort_order',
             'variants' => fn ($query) => $query
@@ -262,6 +279,8 @@ class ProductBrowsingService
             'is_featured' => (bool) $product->is_featured,
             'category' => $product->category?->name,
             'category_slug' => $product->category?->slug,
+            'collection' => $product->collections->first()?->name,
+            'collection_slug' => $product->collections->first()?->slug,
             'colors' => $variants
                 ->filter(fn ($variant) => filled($variant->color_hex))
                 ->unique('color_hex')
@@ -355,6 +374,7 @@ class ProductBrowsingService
         return [
             'search' => $search,
             'category' => (string) $request->query('category', ''),
+            'collection' => $search === '' ? (string) $request->query('collection', '') : '',
             'type' => $this->option($request, 'type', ['all', 'featured', 'new_arrival', 'best_seller', 'discount'], 'all'),
             'availability' => $this->option($request, 'availability', ['all', 'in_stock', 'out_of_stock', 'promo'], 'all'),
             'price' => isset($bounds['min_price']) || isset($bounds['max_price']) ? 'all' : $this->option($request, 'price', ['all', 'under_410', '410_830', '830_1200', 'above_1200'], 'all'),
@@ -406,6 +426,7 @@ class ProductBrowsingService
     private function filterOptions(): array
     {
         return [
+            'collections' => Collection::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
             'sorts' => [
                 ['value' => 'latest', 'order' => 'desc', 'label' => 'Newest to Oldest'],
                 ['value' => 'latest', 'order' => 'asc', 'label' => 'Oldest to Newest'],
@@ -417,6 +438,22 @@ class ProductBrowsingService
                 ['value' => 'best_seller', 'order' => 'desc', 'label' => 'Best Seller'],
             ],
         ];
+    }
+
+    private function journalPosts()
+    {
+        return Page::query()
+            ->where('is_active', true)
+            ->latest()
+            ->limit(4)
+            ->get(['id', 'title', 'slug', 'type', 'created_at'])
+            ->map(fn (Page $page) => [
+                'id' => $page->id,
+                'title' => $page->title,
+                'slug' => $page->slug,
+                'type' => $page->type,
+                'date' => $page->created_at?->format('M d, Y'),
+            ]);
     }
 
     private function activeBanners(string $placement)

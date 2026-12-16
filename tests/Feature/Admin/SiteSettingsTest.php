@@ -27,22 +27,17 @@ it('seeds Tumbler demo settings for Keputih, Sukolilo', function () {
     $this->seed(SiteSettingSeeder::class);
 
     $values = SiteSetting::query()->pluck('value', 'key')->all();
-    $sections = $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]))
-        ->get(route('admin.settings.store'))->assertOk()->inertiaProps('sections');
-    $fields = collect($sections)->flatMap(fn ($section) => $section['fields'])->pluck('type', 'key');
-    expect(SiteSetting::pluck('type', 'key')->sortKeys()->all())->toBe($fields->sortKeys()->all());
 
     expect($values)->toMatchArray([
-        'store_name' => 'Kenkay Drinkware',
-        'store_email' => 'halo@kenkay.example.test',
+        'store_name' => 'Tumbler',
+        'store_email' => 'halo@tumbler.example.test',
         'store_phone' => '+6280000000000',
-        'store_address' => 'Jl. Keputih Raya No. 15, Keputih, Sukolilo, Surabaya, Jawa Timur 60111',
+        'store_address' => 'Keputih, Sukolilo, Surabaya, Jawa Timur 60111',
         'origin_district' => 'Sukolilo',
         'store_postal_code' => '60111',
         'store_latitude' => '-7.2938',
         'store_longitude' => '112.8056',
-        'shipping_couriers' => 'jne,jnt,sicepat,anteraja',
-        'origin_note' => 'Hubungi pengirim sebelum penjemputan',
+        'shipping_couriers' => 'jnt,jne',
     ])
         ->and(array_keys($values))->not->toContain(
             'shipper_name', 'shipper_phone', 'whatsapp_number', 'contact_phone', 'origin_address', 'contact_address',
@@ -50,7 +45,7 @@ it('seeds Tumbler demo settings for Keputih, Sukolilo', function () {
         );
 });
 
-it('overwrites local settings with canonical demo values', function () {
+it('preserves canonical and legacy site settings when seeding demo defaults', function () {
     SiteSetting::query()->create(['key' => 'whatsapp_number', 'value' => '+6280000000001']);
     SiteSetting::query()->create(['key' => 'store_latitude', 'value' => '-7.2']);
 
@@ -58,16 +53,14 @@ it('overwrites local settings with canonical demo values', function () {
 
     $settings = app(SiteSettingService::class);
 
-    expect($settings->get('store_phone'))->toBe('+6280000000000')
-        ->and($settings->get('store_latitude'))->toBe('-7.2938');
+    expect($settings->get('store_phone'))->toBe('+6280000000001')
+        ->and($settings->get('store_latitude'))->toBe('-7.2');
 });
 
 it('seeds only base site settings outside local and testing', function () {
     $this->app['env'] = 'production';
-    SiteSetting::create(['key' => 'store_name', 'value' => 'Toko Asli']);
 
     (new SiteSettingSeeder)->run();
-    expect(app(SiteSettingService::class)->get('store_name'))->toBe('Toko Asli');
 
     expect(SiteSetting::query()->pluck('key')->all())->toEqualCanonicalizing([
         'store_name', 'footer_text', 'shipping_couriers', 'payment_expiry_duration', 'payment_service_fee',

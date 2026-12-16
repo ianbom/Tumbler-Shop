@@ -23,6 +23,7 @@ type Voucher = {
     usage_limit: number | null;
     used_count: number;
     paid_orders_count: number;
+    ends_at: string | null;
     is_active: boolean;
 };
 
@@ -47,7 +48,7 @@ export default function VouchersIndex({ vouchers, filters }: Props) {
                 <PageHeader
                     eyebrow="Marketing Management"
                     title="Vouchers"
-                    description="Kelola kode voucher, batas penggunaan, dan status aktif untuk seluruh produk."
+                    description="Kelola kode promo, limit penggunaan, periode aktif, dan status campaign."
                     action={
                         <Button asChild>
                             <Link href="/admin/vouchers/create">
@@ -118,6 +119,9 @@ export default function VouchersIndex({ vouchers, filters }: Props) {
                                         Usage
                                     </th>
                                     <th className="pr-4 pb-3 font-medium">
+                                        Ends
+                                    </th>
+                                    <th className="pr-4 pb-3 font-medium">
                                         Status
                                     </th>
                                     <th className="pb-3 text-right font-medium">
@@ -169,6 +173,9 @@ export default function VouchersIndex({ vouchers, filters }: Props) {
                                                 {voucher.paid_orders_count} paid
                                                 orders
                                             </div>
+                                        </td>
+                                        <td className="py-3 pr-4">
+                                            {voucher.ends_at ?? '-'}
                                         </td>
                                         <td className="py-3 pr-4">
                                             <ActiveBadge

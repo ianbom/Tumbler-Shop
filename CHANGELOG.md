@@ -6,13 +6,7 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 
 ## [Unreleased]
 
-### Removed
-
-- 2026-12-16. **Perubahan skema untuk instalasi bersih.** Hapus koleksi, blog, galeri konten, kampanye Produk Baru, serta pemetaan dan jadwal voucher dari migrasi awal, admin, storefront, laporan, dan seeder. Voucher aktif berlaku untuk seluruh katalog. Galeri foto produk dan Flash Sale tetap tersedia. Migrasi biasa tidak menghapus tabel lama. [Aturan database](docs/database/DATABASE-RULES.md) · [Skema](db.dbml)
-
 ### Added
-
-- 2026-12-16. [Panduan admin Kenkay](docs/ui-ux/admin/DESIGN.md) menetapkan tema terang Shadcn E-commerce Dashboard dengan palet Kenkay untuk perombakan berikutnya. Delapan aturan khusus admin dipindahkan ke [admin.css](resources/css/admin.css). Gaya terhitung di Chrome cocok pada dasbor, produk, pesanan, profil pengaturan, login, dan beranda di 390 serta 1440 px, termasuk dialog navigasi seluler. Build Vite di folder sementara, TypeScript, Prettier CSS, dan tautan lokal baru lulus. Prettier global melaporkan 12 berkas TSX. Formatter ESLint gagal dengan `Invalid string length`. Laporan JSON menunjukkan temuan di halaman pelanggan dan aset cache di luar perubahan.
 
 - 2026-12-16. [Seeder Flash Sale](database/seeders/FlashSaleSeeder.php) memilih satu produk demo per kategori pada lingkungan lokal dan pengujian serta menjaga pilihan admin. Dua kali seeding lokal menghasilkan enam kartu unik di data beranda. Delapan tes Pest dan Pint lulus.
 - 2026-12-16. Admin dapat menambahkan beberapa produk Flash Sale, mengganti dan mengeluarkan pilihan lewat [menu Flash Sale](resources/js/pages/admin/flash-sales/index.tsx). [Beranda](resources/js/pages/welcome.tsx) menampilkan carousel saat ada produk yang memenuhi syarat. Timer kembali ke 24 jam setiap pukul 00.00 WIB tanpa mengubah pilihan atau harga katalog. [Migrasi](database/migrations/2026_12_16_030737_create_flash_sale_table.php) SQLite lokal berhasil. Lulus 26 tes Pest terarah, 3 tes Node, TypeScript, ESLint, Prettier, Pint, build Vite, dan pemeriksaan Chromium pada 320–1440 px termasuk CRUD, wishlist serta pergantian hari WIB. Tes pencarian terpisah masih gagal pada `collectionBanner.title`.
@@ -20,8 +14,6 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 - 2026-12-02. Menambahkan dokumentasi produk, alur, database, keamanan, UI, engineering, dan kontribusi berdasarkan baseline repo. [Indeks](README.md#direktori-dan-dokumentasi)
 
 ### Changed
-
-- 2026-12-16. [SiteSettingSeeder](database/seeders/SiteSettingSeeder.php) menetapkan ulang 19 pengaturan Kenkay Drinkware di Keputih untuk lokal dan testing. Form admin mencakup jam operasional dan catatan asal. Samakan tampilan awal timer Flash Sale saat render server dan browser. Aktifkan isolasi database tes fitur dan verifikasi pengalihan dashboard untuk kedua peran. Migrasi bersih SQLite terisolasi dan seeding ulang menghasilkan 35 tabel, 389 kolom, 28 FK, 18 produk dan 70 SKU. Lulus 629 tes Pest, 9 tes Node terarah, Pint, ESLint, Prettier, TypeScript, build Vite, dan uji Chromium 18 halaman. Suite Node lengkap lulus 15 dari 16. Tes lama `order-tracking.test.mjs` masih mengharapkan teks pembatalan DOKU.
 
 - 2026-12-14. Menempatkan teks dan tombol hero di bawah foto pada layar kurang dari 768 px. Memasang logo Kenkay Drinkware di situs dan ikon tab. Dua tes Node, TypeScript, ESLint, build Vite, serta pemeriksaan browser terisolasi pada 320, 390, 767, 768, dan 1440 px lulus. [Beranda](resources/js/pages/welcome.tsx) · [Logo](public/img/icon.jpg)
 - 2026-12-11. Menyamakan bingkai foto Kategori Produk di beranda dengan kartu katalog. Radius 10 px menjadi 12 px mulai 768 px. Pemeriksaan CSS, Prettier, dan `git diff --check` lulus. [Sistem desain](docs/ui-ux/DESIGN-SYSTEM.md)

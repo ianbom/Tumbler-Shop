@@ -5,7 +5,16 @@ import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { Toaster } from '@/components/ui/sonner';
 import { normalizeWhatsappPhone } from '@/lib/utils';
-import { about, contact, list, login, myOrder } from '@/routes';
+import {
+    about,
+    blog,
+    contact,
+    gallery,
+    list,
+    login,
+    myOrder,
+    newProduct,
+} from '@/routes';
 import { noReturn, shipping, terms } from '@/routes/policy';
 
 type CatalogLink = { id: number; name: string; slug: string };
@@ -15,6 +24,7 @@ type SharedShopProps = {
     shop?: {
         cart_count?: number;
         categories?: CatalogLink[];
+        featured_collections?: CatalogLink[];
         contact_phone?: string | null;
     };
 };
@@ -33,6 +43,12 @@ export default function ShopLayout({
         label: name,
         href: list.url({ query: { category: slug } }),
     }));
+    const collections = (shop?.featured_collections ?? []).map(
+        ({ slug, name }) => ({
+            label: name,
+            href: list.url({ query: { collection: slug } }),
+        }),
+    );
     const help = [
         {
             label: 'Cek Status Pesanan',
@@ -62,7 +78,13 @@ export default function ShopLayout({
             </main>
             <Footer
                 categories={categories}
-                links={[{ label: 'Tentang Tumbler', href: about.url() }]}
+                collections={[
+                    ...collections,
+                    { label: 'Produk Baru', href: newProduct.url() },
+                    { label: 'Tentang Tumbler', href: about.url() },
+                    { label: 'Galeri', href: gallery.url() },
+                    { label: 'Jurnal', href: blog.url() },
+                ]}
                 help={help}
                 contactHref={contactHref}
                 contactPhone={phone}

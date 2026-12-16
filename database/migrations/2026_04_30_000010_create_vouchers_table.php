@@ -19,11 +19,13 @@ return new class extends Migration
             $table->decimal('min_order_amount', 15, 2)->nullable();
             $table->integer('usage_limit')->nullable();
             $table->integer('used_count')->default(0);
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('ends_at')->nullable();
             $table->boolean('is_active')->default(true);
             $table->softDeletes();
             $table->timestamps();
 
-            $table->index('is_active');
+            $table->index(['is_active', 'starts_at', 'ends_at']);
         });
     }
 

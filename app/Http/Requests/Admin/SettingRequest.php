@@ -40,7 +40,6 @@ class SettingRequest extends FormRequest
             'origin_city' => ['nullable', 'string', 'max:100'],
             'origin_district' => ['nullable', 'string', 'max:100'],
             'store_postal_code' => ['nullable', 'string', 'max:20'],
-            'origin_note' => ['nullable', 'string', 'max:255'],
             'shipping_couriers' => ['nullable', 'string', 'max:255'],
         ];
     }

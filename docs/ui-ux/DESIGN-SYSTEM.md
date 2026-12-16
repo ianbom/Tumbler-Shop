@@ -1,6 +1,6 @@
 # Sistem desain Tumbler
 
-Storefront, autentikasi, dan admin berbagi palet Kenkay. Ikuti [desain storefront](../../design.md) untuk toko dan [desain admin](admin/DESIGN.md) untuk seluruh panel admin. Aturan admin di bawah mencatat tampilan yang berjalan sebelum perombakan. [Spesifikasi halaman](PAGE-SPECIFICATION.md)
+Palet Tumbler berlaku pada storefront, autentikasi, dan panel admin. Dasbor dan halaman admin berbagi warna, tipografi, navigasi, dan keadaan kontrol. [Desain storefront](../../design.md) · [Spesifikasi halaman](PAGE-SPECIFICATION.md)
 
 Pengelompokan token dan prinsip pemakaian mengadaptasi format Awesome DESIGN.md. [Referensi struktur](https://github.com/VoltAgent/awesome-design-md)
 
@@ -63,7 +63,7 @@ Kontrol tampilan menawarkan terang, gelap, dan sistem. Hook saat ini menghapus k
 | Bagian | Aturan di sumber |
 | --- | --- |
 | Dasar | Funnel Sans untuk `font-sans` dan Funnel Display untuk `font-serif`, dengan Arial sebagai cadangan. Angka tabular dipakai untuk nilai transaksi. |
-| Admin saat ini | Funnel Display untuk judul halaman dan Funnel Sans untuk navigasi dan kontrol. [CSS admin](../../resources/css/admin.css) memakai token bersama. Target perombakan memakai DM Sans. |
+| Admin | Funnel Display untuk judul halaman. Funnel Sans untuk navigasi dan kontrol. Kartu putih, pilihan aktif pink muda, dan aksi utama merah. |
 | Bingkai toko | Funnel Sans untuk isi dan kontrol pada `.shop-surface` dan `.shop-main`. |
 | Judul storefront | Funnel Display. Judul katalog memakai huruf kapital, tinggi baris 1,05, dan `clamp(26px, 8.5vw, 34px)`, berubah menjadi `clamp(34px, 5vw, 52px)` mulai 768 px. |
 | Autentikasi | Form putih hingga 460 px, tautan logo ke beranda, dan judul Funnel Display. Panel ilustrasi pink muda tampil mulai `lg`. |
@@ -99,7 +99,7 @@ Blade memuat Funnel Display dan Funnel Sans dari Google Fonts. [Tipografi CSS](.
 | Penjualan dan pemasaran | Badge pembayaran/pesanan/pengiriman dan tanda sudah dibaca. Gunakan teks status bersama warna. | [Penjualan](../../resources/js/pages/admin/sales/shared.tsx) · [Pemasaran](../../resources/js/pages/admin/marketing/shared.tsx) |
 | Umpan balik | Pola kesalahan per bidang, toast Sonner, kontrol nonaktif saat mengirim, dan dialog konfirmasi pada tindakan yang memerlukannya. | [Primitif UI](../../resources/js/components/ui) · [Pesan flash](../../resources/js/hooks/use-flash-toast.ts) |
 
-Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Foto stok tumbler untuk beranda, kategori, akun, kontak, dan kebijakan disajikan sebagai WebP lokal. Beranda punya crop desktop dan seluler. Konten kelolaan admin mengambil gambar dari backend. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Aset toko](../../public/img/tumbler) · [Kredit foto dan lisensi](../../public/img/tumbler/products/credits.txt) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
+Lucide menyediakan ikon navigasi dan kontrol. Radix menyediakan primitif dialog, menu, tooltip, dan pemilih. Foto stok tumbler untuk beranda, kategori, akun, galeri, jurnal, kontak, dan kebijakan disajikan sebagai WebP lokal. Beranda punya crop desktop dan seluler. Konten kelolaan admin mengambil gambar dari backend. Peta alamat memakai Leaflet. [Dependensi](../../package.json) · [Aset toko](../../public/img/tumbler) · [Kredit foto dan lisensi](../../public/img/tumbler/products/credits.txt) · [Peta alamat](../../resources/js/pages/customer/manage-address/manage-address.tsx)
 
 ## Aksesibilitas dan selisih yang tercatat
 

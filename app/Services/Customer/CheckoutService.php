@@ -750,6 +750,8 @@ class CheckoutService
     {
         if (
             ! $voucher->is_active
+            || ($voucher->starts_at && $voucher->starts_at->isFuture())
+            || ($voucher->ends_at && $voucher->ends_at->isPast())
             || ($voucher->usage_limit !== null && $voucher->used_count >= $voucher->usage_limit)
             || ($voucher->min_order_amount !== null && $subtotal < (float) $voucher->min_order_amount)
         ) {

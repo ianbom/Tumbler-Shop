@@ -32,15 +32,15 @@ class LoadTestSeeder extends Seeder
 
         $runId = Str::lower(Str::random(10));
         $now = now();
-        $categoryId = $this->taxonomy($now);
+        [$categoryId, $collectionId] = $this->taxonomy($now);
         $userIds = $this->customers($runId, max(100, (int) ceil($orderCount / 20)), $batchSize, $now);
-        $variantIds = $this->products($runId, $productCount, $batchSize, $categoryId, $now);
+        $variantIds = $this->products($runId, $productCount, $batchSize, $categoryId, $collectionId, $now);
         $this->orders($runId, $orderCount, $batchSize, $userIds, $variantIds, $now);
 
         $this->command?->info("Load test seed {$runId}: {$productCount} products, {$orderCount} orders.");
     }
 
-    private function taxonomy(CarbonInterface $now): int
+    private function taxonomy(CarbonInterface $now): array
     {
         $categoryId = DB::table('categories')->where('slug', 'load-test')->value('id');
 
@@ -51,7 +51,17 @@ class LoadTestSeeder extends Seeder
             ]);
         }
 
-        return $categoryId;
+        $collectionId = DB::table('collections')->where('slug', 'load-test')->value('id');
+
+        if (! $collectionId) {
+            $collectionId = DB::table('collections')->insertGetId([
+                'name' => 'Load Test', 'slug' => 'load-test', 'description' => 'Synthetic catalog collection.',
+                'sort_order' => 9999, 'is_featured' => false, 'is_active' => true,
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+        }
+
+        return [$categoryId, $collectionId];
     }
 
     private function customers(string $runId, int $count, int $batchSize, CarbonInterface $now): array
@@ -75,7 +85,7 @@ class LoadTestSeeder extends Seeder
         return DB::table('users')->where('email', 'like', "load-test-{$runId}-%@example.test")->pluck('id')->all();
     }
 
-    private function products(string $runId, int $count, int $batchSize, int $categoryId, CarbonInterface $now): array
+    private function products(string $runId, int $count, int $batchSize, int $categoryId, int $collectionId, CarbonInterface $now): array
     {
         for ($start = 1; $start <= $count; $start += $batchSize) {
             $end = min($count, $start + $batchSize - 1);
@@ -100,16 +110,18 @@ class LoadTestSeeder extends Seeder
                 ];
             }
 
-            DB::transaction(function () use ($products, $skuData, $runId, $start, $now): void {
+            DB::transaction(function () use ($products, $skuData, $runId, $start, $collectionId, $now): void {
                 DB::table('products')->insert($products);
                 $productIds = DB::table('products')->whereIn('slug', array_column($products, 'slug'))->pluck('id', 'slug');
                 $images = [];
                 $variants = [];
+                $collections = [];
 
                 foreach ($products as $offset => $product) {
                     $index = $start + $offset;
                     $productId = $productIds["load-test-{$runId}-{$index}"];
                     $imageUrl = '/img/tumbler/products/harian-01.webp';
+                    $collections[] = ['product_id' => $productId, 'collection_id' => $collectionId, 'sort_order' => 1, 'created_at' => $now, 'updated_at' => $now];
 
                     foreach (range(0, ($index % 3) + 1) as $imageIndex) {
                         $images[] = ['product_id' => $productId, 'image_url' => $imageUrl, 'alt_text' => $product['name'], 'sort_order' => $imageIndex, 'is_primary' => $imageIndex === 0, 'created_at' => $now, 'updated_at' => $now];
@@ -128,6 +140,7 @@ class LoadTestSeeder extends Seeder
                     }
                 }
 
+                DB::table('product_collections')->insert($collections);
                 DB::table('product_images')->insert($images);
                 DB::table('product_variants')->insert($variants);
             });

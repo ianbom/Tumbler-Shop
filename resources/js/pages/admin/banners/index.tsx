@@ -46,7 +46,7 @@ export default function BannersIndex({ banners, filters, placements }: Props) {
                 <PageHeader
                     eyebrow="Content Management"
                     title="Banners"
-                    description="Atur banner beranda, promo, dan CTA berdasarkan status aktif."
+                    description="Atur banner homepage, collection, dan promo berdasarkan status aktif."
                     action={
                         <Button asChild>
                             <Link href="/admin/banners/create">

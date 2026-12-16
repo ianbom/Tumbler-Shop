@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Services\Customer\CartService;
 use App\Services\Settings\SiteSettingService;
 use Illuminate\Http\Request;
@@ -56,6 +57,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'shop' => [
                 'cart_count' => fn (): int => $this->cartCount($request),
+                'featured_collections' => fn (): array => $this->featuredCollections(),
                 ...($request->routeIs('admin.*') ? [] : [
                     'categories' => fn (): array => Category::query()
                         ->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])->all(),
@@ -77,6 +79,25 @@ class HandleInertiaRequests extends Middleware
             ->where('user_id', $request->user()->id)
             ->withSum('items', 'quantity')
             ->first()?->items_sum_quantity;
+    }
+
+    /**
+     * @return list<array{id: int, name: string, slug: string}>
+     */
+    private function featuredCollections(): array
+    {
+        return Collection::query()
+            ->where('is_active', true)
+            ->where('is_featured', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (Collection $collection): array => [
+                'id' => $collection->id,
+                'name' => $collection->name,
+                'slug' => $collection->slug,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

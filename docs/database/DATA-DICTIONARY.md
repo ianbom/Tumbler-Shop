@@ -1,6 +1,6 @@
 # Kamus data
 
-Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 35 tabel dan 389 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
+Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 45 tabel dan 481 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
 
 - [Akun dan audit](#akun-dan-audit)
 - [Katalog dan stok](#katalog-dan-stok)
@@ -136,6 +136,29 @@ PK `(id)`, UNIQUE `(slug)`, INDEX `(parent_id)`, INDEX `(slug)`, INDEX `(is_acti
 
 Aksi `ON DELETE` `parent_id` SET NULL.
 
+### `collections`
+
+Kelompok kurasi katalog dengan masa penayangan opsional. [Migrasi 2026-04-30 000003](../../database/migrations/2026_04_30_000003_create_collections_table.php) · [CollectionRequest](../../app/Http/Requests/Admin/CollectionRequest.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `name` | `varchar(150)` | Tidak | — | Nama yang ditampilkan atau digunakan untuk mengenali entri. |
+| `slug` | `varchar(180)` | Tidak | — | Pengenal yang dipakai pada URL atau pencarian konten. |
+| `description` | `text` | Ya | — | Deskripsi yang dapat ditampilkan. |
+| `banner_desktop_url` | `text` | Ya | — | URL gambar komponen koleksi untuk layar desktop. |
+| `banner_mobile_url` | `text` | Ya | — | URL gambar komponen koleksi untuk layar seluler. |
+| `sort_order` | `integer` | Tidak | `0` | Urutan tampilan. |
+| `is_featured` | `boolean` | Tidak | `false` | Penanda pilihan unggulan. |
+| `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
+| `starts_at` | `timestamp` | Ya | — | Awal masa aktif koleksi. |
+| `ends_at` | `timestamp` | Ya | — | Akhir masa aktif koleksi. |
+| `deleted_at` | `timestamp` | Ya | — | Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(slug)`, INDEX `(slug)`, INDEX `(is_featured)`, INDEX `(is_active)`, INDEX `(starts_at)`, INDEX `(ends_at)`.
+
 ### `products`
 
 Listing model tumbler. Harga dan dimensi pengiriman disimpan di SKU. [Migrasi 2026-04-30 000004](../../database/migrations/2026_04_30_000004_create_products_table.php) · [Product](../../app/Models/Product.php) · [ProductRequest](../../app/Http/Requests/Admin/ProductRequest.php)
@@ -223,6 +246,23 @@ PK `(id)`, INDEX `(product_id, is_primary)`, INDEX `(product_id, sort_order)`.
 
 Aksi `ON DELETE` `product_id` CASCADE.
 
+### `product_collections`
+
+Keanggotaan dan urutan produk dalam koleksi. [Migrasi 2026-06-12 125543](../../database/migrations/2026_06_12_125543_create_product_collections_table.php) · [Product](../../app/Models/Product.php) · [ProductCollection](../../app/Models/ProductCollection.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `product_id` | `bigint unsigned` | Tidak | — | ID produk. FK ke `products.id`. |
+| `collection_id` | `bigint unsigned` | Tidak | — | ID koleksi yang beranggotakan produk. FK ke `collections.id`. |
+| `sort_order` | `integer` | Tidak | `0` | Posisi produk dalam koleksi. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(product_id, collection_id)`, INDEX `(product_id)`, INDEX `(collection_id)`.
+
+Aksi `ON DELETE` `product_id` CASCADE, `collection_id` CASCADE.
+
 ### `stock_logs`
 
 Jejak perubahan jumlah stok fisik per varian. [Migrasi 2026-04-30 000007](../../database/migrations/2026_04_30_000007_create_stock_logs_table.php) · [StockLogService](../../app/Services/Stock/StockLogService.php) · [FinalizeReservedStockAction](../../app/Actions/Stock/FinalizeReservedStockAction.php)
@@ -301,7 +341,7 @@ Aksi `ON DELETE` `cart_id` CASCADE, `product_id` CASCADE, `product_variant_id` C
 
 ### `vouchers`
 
-Diskon untuk semua produk dengan status aktif dan batas pemakaian. [Migrasi 2026-04-30 000010](../../database/migrations/2026_04_30_000010_create_vouchers_table.php) · [VoucherRequest](../../app/Http/Requests/Admin/VoucherRequest.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
+Definisi diskon, periode berlaku, dan batas pemakaian. [Migrasi 2026-04-30 000010](../../database/migrations/2026_04_30_000010_create_vouchers_table.php) · [VoucherRequest](../../app/Http/Requests/Admin/VoucherRequest.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
@@ -315,12 +355,46 @@ Diskon untuk semua produk dengan status aktif dan batas pemakaian. [Migrasi 2026
 | `min_order_amount` | `decimal(15,2)` | Ya | — | Minimum subtotal yang memenuhi syarat dalam rupiah. |
 | `usage_limit` | `integer` | Ya | — | Batas total penggunaan yang diizinkan. |
 | `used_count` | `integer` | Tidak | `0` | Jumlah pemakaian yang dicadangkan atau dipertahankan checkout. |
+| `starts_at` | `timestamp` | Ya | — | Awal periode berlaku. |
+| `ends_at` | `timestamp` | Ya | — | Akhir periode berlaku. |
 | `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
 | `deleted_at` | `timestamp` | Ya | — | Waktu soft delete. Nilai kosong menandakan baris belum dihapus secara lunak. |
 | `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
 | `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
 
-PK `(id)`, UNIQUE `(code)`, INDEX `(is_active)`.
+PK `(id)`, UNIQUE `(code)`, INDEX `(is_active, starts_at, ends_at)`.
+
+### `voucher_products`
+
+Pemetaan voucher ke produk. Validasi checkout saat ini tidak memakai pivot ini. [Migrasi 2026-06-12 125551](../../database/migrations/2026_06_12_125551_create_voucher_products_table.php) · [Voucher](../../app/Models/Voucher.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `voucher_id` | `bigint unsigned` | Tidak | — | ID voucher yang dipakai. FK ke `vouchers.id`. |
+| `product_id` | `bigint unsigned` | Tidak | — | ID produk. FK ke `products.id`. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(voucher_id, product_id)`.
+
+Aksi `ON DELETE` `voucher_id` CASCADE, `product_id` CASCADE.
+
+### `voucher_categories`
+
+Pemetaan voucher ke kategori. Validasi checkout saat ini tidak memakai pivot ini. [Migrasi 2026-06-12 125552](../../database/migrations/2026_06_12_125552_create_voucher_categories_table.php) · [Voucher](../../app/Models/Voucher.php) · [CheckoutService](../../app/Services/Customer/CheckoutService.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `voucher_id` | `bigint unsigned` | Tidak | — | ID voucher yang dipakai. FK ke `vouchers.id`. |
+| `category_id` | `bigint unsigned` | Tidak | — | ID kategori katalog. FK ke `categories.id`. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(voucher_id, category_id)`.
+
+Aksi `ON DELETE` `voucher_id` CASCADE, `category_id` CASCADE.
 
 ### `orders`
 
@@ -613,6 +687,124 @@ Pengaturan situs berpasangan kunci dan nilai. [Migrasi 2026-04-30 000023](../../
 
 PK `(id)`, UNIQUE `(key)`.
 
+### `new_product_pages`
+
+Konten halaman pengenalan produk dengan hero dan bagian cerita. [Migrasi 2026-08-08 000001](../../database/migrations/2026_08_08_000001_create_new_product_pages_table.php) · [NewProductPageService](../../app/Services/Customer/NewProductPageService.php) · [NewProductPageRequest](../../app/Http/Requests/Admin/NewProductPageRequest.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `name` | `varchar(180)` | Tidak | — | Nama internal halaman pengenalan produk. |
+| `hero_eyebrow` | `varchar(100)` | Tidak | `'New Arrival'` | Label pendek di atas judul bagian hero. |
+| `hero_title` | `varchar(255)` | Tidak | — | Judul utama di bagian hero. |
+| `product_name` | `varchar(180)` | Tidak | — | Nama produk pada halaman. |
+| `hero_description` | `text` | Tidak | — | Deskripsi produk pada bagian hero. |
+| `price_label` | `varchar(100)` | Tidak | — | Teks harga yang ditampilkan. |
+| `shop_now_text` | `varchar(100)` | Tidak | `'Shop Now'` | Label tombol menuju pembelian. |
+| `shop_now_url` | `text` | Tidak | — | Tujuan tombol pembelian. |
+| `specifications_text` | `varchar(100)` | Tidak | `'View Specifications'` | Label tombol spesifikasi. |
+| `hero_image_url` | `text` | Tidak | — | URL gambar bagian hero. |
+| `story_eyebrow` | `varchar(180)` | Tidak | — | Label pendek di atas judul bagian cerita. |
+| `story_title` | `varchar(255)` | Tidak | — | Judul bagian cerita. |
+| `story_body` | `longtext` | Tidak | — | Isi bagian cerita. |
+| `story_image_url` | `text` | Tidak | — | URL gambar bagian cerita. |
+| `gallery_heading` | `varchar(180)` | Tidak | — | Judul bagian galeri. |
+| `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, INDEX `(is_active)`.
+
+### `new_product_gallery_images`
+
+Gambar galeri untuk halaman pengenalan produk. [Migrasi 2026-08-08 000003](../../database/migrations/2026_08_08_000003_create_new_product_gallery_images_table.php) · [NewProductGalleryImage](../../app/Models/NewProductGalleryImage.php) · [NewProductPageManagementService](../../app/Services/Admin/NewProductPageManagementService.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `new_product_page_id` | `bigint unsigned` | Tidak | — | ID halaman pengenalan produk. FK ke `new_product_pages.id`. |
+| `image_url` | `text` | Tidak | — | URL atau path gambar. |
+| `alt_text` | `varchar(255)` | Ya | — | Teks alternatif gambar. |
+| `sort_order` | `integer` | Tidak | `0` | Urutan tampilan. |
+| `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, INDEX `(new_product_page_id, is_active, sort_order)` bernama `new_product_gallery_page_active_sort_index`.
+
+Aksi `ON DELETE` `new_product_page_id` CASCADE.
+
+### `blog_articles`
+
+Artikel blog, isi terstruktur, dan status terbit. [Migrasi 2026-08-15 000002](../../database/migrations/2026_08_15_000002_create_blog_articles_table.php) · [BlogArticle](../../app/Models/BlogArticle.php) · [BlogArticleRequest](../../app/Http/Requests/Admin/BlogArticleRequest.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `title` | `varchar(255)` | Tidak | — | Judul yang ditampilkan. |
+| `slug` | `varchar(255)` | Tidak | — | Pengenal yang dipakai pada URL atau pencarian konten. |
+| `category` | `varchar(120)` | Tidak | — | Kategori editorial teks, tanpa FK kategori katalog. |
+| `author_name` | `varchar(180)` | Tidak | `'Redaksi Tumbler'` | Nama penulis artikel. |
+| `excerpt` | `text` | Tidak | — | Ringkasan artikel. |
+| `intro` | `longtext` | Tidak | — | Paragraf pembuka artikel. |
+| `sections` | `json` | Tidak | — | Daftar JSON bagian dengan heading dan daftar paragraf. |
+| `quote` | `text` | Ya | — | Kutipan opsional artikel. |
+| `tips` | `json` | Ya | — | Daftar JSON tip dalam teks. |
+| `conclusion` | `longtext` | Ya | — | Bagian penutup artikel. |
+| `image_url` | `text` | Tidak | — | URL atau path gambar. |
+| `reading_minutes` | `smallint unsigned` | Tidak | `1` | Estimasi lama membaca dalam menit. |
+| `published_at` | `date` | Ya | — | Tanggal terbit artikel. |
+| `is_published` | `boolean` | Tidak | `false` | Penanda artikel telah dipublikasikan. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(slug)`, INDEX `(is_published, published_at)`, INDEX `(category)`.
+
+### `gallery_categories`
+
+Kategori untuk galeri gambar situs. [Migrasi 2026-08-15 000003](../../database/migrations/2026_08_15_000003_create_gallery_categories_table.php) · [GalleryCategory](../../app/Models/GalleryCategory.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `name` | `varchar(120)` | Tidak | — | Nama yang ditampilkan atau digunakan untuk mengenali entri. |
+| `slug` | `varchar(140)` | Tidak | — | Pengenal yang dipakai pada URL atau pencarian konten. |
+| `sort_order` | `integer unsigned` | Tidak | `0` | Urutan tampilan. |
+| `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, UNIQUE `(slug)`, INDEX `(is_active, sort_order)`.
+
+### `gallery_images`
+
+Gambar galeri situs, yang dapat memiliki beberapa kategori. [Migrasi 2026-08-15 000004](../../database/migrations/2026_08_15_000004_create_gallery_images_table.php) · [GalleryImage](../../app/Models/GalleryImage.php) · [GalleryImageRequest](../../app/Http/Requests/Admin/GalleryImageRequest.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
+| `image_url` | `text` | Tidak | — | URL atau path gambar. |
+| `alt_text` | `varchar(255)` | Tidak | — | Teks alternatif gambar. |
+| `sort_order` | `integer unsigned` | Tidak | `0` | Urutan tampilan. |
+| `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
+| `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
+| `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
+
+PK `(id)`, INDEX `(is_active, sort_order)`.
+
+### `gallery_category_image`
+
+Pemetaan banyak-ke-banyak gambar dan kategori galeri. [Migrasi 2026-08-15 000005](../../database/migrations/2026_08_15_000005_create_gallery_category_image_table.php) · [GalleryImage](../../app/Models/GalleryImage.php) · [GalleryCategory](../../app/Models/GalleryCategory.php)
+
+| Kolom | Tipe deklaratif | NULL | Default | Fungsi |
+|---|---|---|---|---|
+| `gallery_image_id` | `bigint unsigned` | Tidak | — | ID gambar galeri. FK ke `gallery_images.id`. |
+| `gallery_category_id` | `bigint unsigned` | Tidak | — | ID kategori galeri. FK ke `gallery_categories.id`. |
+
+PK `(gallery_image_id, gallery_category_id)`.
+
+Aksi `ON DELETE` `gallery_image_id` CASCADE, `gallery_category_id` CASCADE.
+
 ### `email_notification`
 
 Alamat penerima email pesanan dibayar yang dapat diaktifkan admin. [Migrasi 2026-11-12 144538](../../database/migrations/2026_11_12_144538_create_email_notification_table.php) · [ApplyDokuPaymentStatusAction](../../app/Actions/Payments/ApplyDokuPaymentStatusAction.php) · [SendPaidOrderNotificationJob](../../app/Jobs/SendPaidOrderNotificationJob.php) · [EmailNotificationRequest](../../app/Http/Requests/Admin/EmailNotificationRequest.php)
@@ -774,7 +966,7 @@ Tipe, panjang, `NULL`, default, PK, FK dan UNIQUE pada tabel di atas adalah kont
 | `product_variants.product_id`, `sku`, `color_hex`, `regular_price`, `sale_price`, `weight`, `length`, `width`, `height`, `stock`, `reserved_stock` | Form varian mandiri memerlukan produk yang ada, SKU unik, dan validasi hex bila diisi. Kedua form mewajibkan harga normal dan dimensi minimal satu untuk varian aktif. Harga promo boleh kosong dan, bila diisi, tidak melebihi harga normal. `0 ≤ reserved_stock ≤ stock`. Checkout memerlukan seluruh dimensi varian minimal satu. | [Form varian](../../app/Http/Requests/Admin/ProductVariantRequest.php) · [Form gabungan](../../app/Http/Requests/Admin/ProductRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |
 | `product_images.image_url`, `alt_text`, `sort_order`, `is_primary` | URL input form produk bukan URL `blob:` dan maksimum 255 karakter pada jalur itu, meski kolom fisik sudah diperluas. `sort_order` opsional dan non-negatif. Penanda gambar utama dipilih melalui layanan katalog. | [Form produk](../../app/Http/Requests/Admin/ProductRequest.php) · [Layanan produk](../../app/Services/Admin/ProductManagementService.php) |
 | `cart_items.quantity`; `stock_logs.type`, `quantity` | Mutasi keranjang membatasi jumlah menurut stok jual. Penulis log mencatat perubahan dan jenis operasi stok. Penyesuaian admin memvalidasi jenis serta jumlah. | [Kuantitas](../../app/Http/Requests/Customer/UpdateCartItemQuantityRequest.php) · [Keranjang](../../app/Services/Customer/CartService.php) · [Penyesuaian](../../app/Http/Requests/Admin/StockAdjustmentRequest.php) |
-| `vouchers.discount_type`, `discount_value`, `max_discount`, `min_order_amount`, `usage_limit` | `fixed` atau `percentage`. Nilai, plafon, dan minimum non-negatif. Persen maksimal 100. Batas pemakaian jika ada minimal satu. Admin mengaktifkan voucher secara manual untuk seluruh katalog. | [Form voucher](../../app/Http/Requests/Admin/VoucherRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |
+| `vouchers.discount_type`, `discount_value`, `max_discount`, `min_order_amount`, `usage_limit`, `starts_at`, `ends_at` | `fixed` atau `percentage`. Nilai, plafon, dan minimum non-negatif. Persen maksimal 100. Batas pemakaian jika ada minimal satu. Akhir tidak mendahului awal. | [Form voucher](../../app/Http/Requests/Admin/VoucherRequest.php) · [Checkout](../../app/Services/Customer/CheckoutService.php) |
 | `orders.customer_address_id`, `checkout_idempotency_key`, `no_return_refund_agreed`, `payment_status`, `order_status`, `shipping_status` | Alamat yang dipilih harus milik pembeli. Request menerima kunci idempotensi dan persetujuan ketentuan sesuai validasi checkout. Nilai status dan transisi tercantum pada aturan bisnis. | [Form checkout](../../app/Http/Requests/Customer/PlaceOrderRequest.php) · [Aturan bisnis](../product/BUSINESS-RULES.md#arti-status-dan-batasnya) |
 | `payments.payment_method`, `transaction_status`; `shipments.shipping_status` | Checkout hanya menerima `qris`. `transaction_status` memakai `pending`, `success`, `expired`, `failed` sesuai jalur pembayaran. Status pengiriman mengikuti enum dan transisi service, dengan CHECK bersyarat sesuai driver. | [DOKU](../../app/Services/Integrations/DokuService.php) · [Penerapan status](../../app/Actions/Payments/ApplyDokuPaymentStatusAction.php) · [Aturan database](DATABASE-RULES.md#driver-dan-constraint) |
-| `categories`, `banners`, `pages`, `email_notification` | Validasi form mengatur nilai input seperti nama, status, urutan, slug, media, dan tampilan per modul. Daftar persis field wajib, panjang, serta opsi berada pada Form Request. | [Kategori](../../app/Http/Requests/Admin/CategoryRequest.php) · [Banner](../../app/Http/Requests/Admin/BannerRequest.php) · [Halaman](../../app/Http/Requests/Admin/PageRequest.php) · [Penerima email](../../app/Http/Requests/Admin/EmailNotificationRequest.php) |
+| `categories`, `collections`, `banners`, `pages`, `blog_articles`, `gallery_images`, `new_product_pages`, `email_notification` | Validasi form mengatur nilai input seperti nama, status, urutan, slug, media, dan tampilan per modul. Daftar persis field wajib, panjang, serta opsi berada pada Form Request. | [Kategori](../../app/Http/Requests/Admin/CategoryRequest.php) · [Koleksi](../../app/Http/Requests/Admin/CollectionRequest.php) · [Banner](../../app/Http/Requests/Admin/BannerRequest.php) · [Halaman](../../app/Http/Requests/Admin/PageRequest.php) · [Artikel](../../app/Http/Requests/Admin/BlogArticleRequest.php) · [Galeri](../../app/Http/Requests/Admin/GalleryImageRequest.php) · [Produk baru](../../app/Http/Requests/Admin/NewProductPageRequest.php) · [Penerima email](../../app/Http/Requests/Admin/EmailNotificationRequest.php) |

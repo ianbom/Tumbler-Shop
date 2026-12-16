@@ -73,6 +73,7 @@ type StockLog = {
 type Product = {
     id: number;
     category_id: number | string;
+    collection_id: number | string;
     name: string;
     slug: string;
     sku: string;
@@ -84,6 +85,7 @@ type Product = {
     is_new_arrival: boolean;
     is_best_seller: boolean;
     category: string | null;
+    collection: string | null;
     images: ProductImage[];
     variants: ProductVariant[];
     orders: OrderItem[];
@@ -155,7 +157,8 @@ export default function ProductShow({ product }: Props) {
                             </h1>
                             <p className="text-sm break-words text-muted-foreground">
                                 SKU: {product.sku || '-'} ·{' '}
-                                {product.category ?? 'No Category'}
+                                {product.category ?? 'No Category'} ·{' '}
+                                {product.collection ?? 'No Collection'}
                             </p>
                         </div>
                         <Badge
@@ -371,6 +374,10 @@ export default function ProductShow({ product }: Props) {
                                 <InfoRow
                                     label="Category"
                                     value={product.category ?? '-'}
+                                />
+                                <InfoRow
+                                    label="Collection"
+                                    value={product.collection ?? '-'}
                                 />
                                 <InfoRow
                                     label="SKU"

@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
         }
 
         foreach (['admin' => 'Admin Demo Tumbler', 'customer' => 'Pembeli Demo Tumbler'] as $role => $name) {
-            User::withTrashed()->firstOrCreate(['email' => "{$role}@gmail.com"], [
+            User::withTrashed()->firstOrCreate(['email' => "{$role}@tumbler.example.test"], [
                 'name' => $name,
                 'password' => 'admin123',
                 'role' => $role,

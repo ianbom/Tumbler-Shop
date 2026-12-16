@@ -9,6 +9,9 @@ import {
     Heart,
     Home,
     Image,
+    Images,
+    Newspaper,
+    Layers3,
     LayoutGrid,
     Mail,
     Package,
@@ -43,10 +46,14 @@ import { index as adminAdminUsers } from '@/routes/admin/admin-users';
 import { index as adminAuditLogs } from '@/routes/admin/audit-logs';
 import { index as adminBanners } from '@/routes/admin/banners';
 import { index as adminBiteshipWebhookLogs } from '@/routes/admin/biteship-webhook-logs';
+import { index as adminBlogs } from '@/routes/admin/blogs';
 import { index as adminCategories } from '@/routes/admin/categories';
+import { index as adminCollections } from '@/routes/admin/collections';
 import { index as adminCustomerAddresses } from '@/routes/admin/customer-addresses';
 import { index as adminCustomers } from '@/routes/admin/customers';
 import { index as adminFlashSales } from '@/routes/admin/flash-sales';
+import { index as adminGallery } from '@/routes/admin/gallery';
+import { edit as adminNewProduct } from '@/routes/admin/new-product';
 import { index as adminNotifications } from '@/routes/admin/notifications';
 import { index as adminOrders } from '@/routes/admin/orders';
 import { index as adminPaymentLogs } from '@/routes/admin/payment-logs';
@@ -98,6 +105,11 @@ const adminNavGroups: NavGroup[] = [
                 title: 'Kategori',
                 href: adminCategories(),
                 icon: Tags,
+            },
+            {
+                title: 'Koleksi',
+                href: adminCollections(),
+                icon: Layers3,
             },
             {
                 title: 'Stok',
@@ -183,6 +195,21 @@ const adminNavGroups: NavGroup[] = [
                 title: 'Banner',
                 href: adminBanners(),
                 icon: Image,
+            },
+            {
+                title: 'Blog',
+                href: adminBlogs(),
+                icon: Newspaper,
+            },
+            {
+                title: 'Galeri',
+                href: adminGallery(),
+                icon: Images,
+            },
+            {
+                title: 'Produk Baru',
+                href: adminNewProduct(),
+                icon: Package,
             },
         ],
     },

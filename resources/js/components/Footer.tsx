@@ -6,7 +6,7 @@ import { home, list } from '@/routes';
 
 type FooterProps = {
     categories: ShopLink[];
-    links: ShopLink[];
+    collections: ShopLink[];
     help: ShopLink[];
     contactHref: string;
     contactPhone: string | null;
@@ -14,7 +14,7 @@ type FooterProps = {
 
 export default function Footer({
     categories,
-    links,
+    collections,
     help,
     contactHref,
     contactPhone,
@@ -27,7 +27,7 @@ export default function Footer({
         ...categories,
     ];
     const popularLinks = [
-        ...links,
+        ...collections,
         ...categories,
         {
             href: list.url({ query: { sort: 'best_seller' } }),
@@ -52,7 +52,7 @@ export default function Footer({
                         </p>
                     </div>
                     <div>
-                        <h2>Kategori Produk</h2>
+                        <h2>Kategori &amp; Koleksi</h2>
                         <ul>
                             {categoryLinks
                                 .slice(0, 8)
@@ -102,9 +102,9 @@ export default function Footer({
                 </div>
                 <nav
                     className="shop-footer-popular"
-                    aria-label="Tautan populer"
+                    aria-label="Koleksi populer"
                 >
-                    <h2>Tautan Populer</h2>
+                    <h2>Koleksi Populer</h2>
                     <div>
                         {popularLinks.map(({ href, label }) => (
                             <Link key={href} href={href}>
@@ -118,7 +118,9 @@ export default function Footer({
                         © {new Date().getFullYear()} Tumbler. Seluruh hak cipta
                         dilindungi.
                     </p>
-                    <a href="/img/tumbler/products/credits.txt">Kredit foto</a>
+                    <a href="/img/tumbler/products/credits.txt">
+                        Kredit foto
+                    </a>
                 </div>
             </div>
         </footer>

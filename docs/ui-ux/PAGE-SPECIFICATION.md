@@ -59,17 +59,43 @@ Ketujuh halaman memakai `AuthLayout` bertema Tumbler. Form satu kolom tampil pad
 
 ## Pengaturan akun
 
-Akun asli memakai `SettingsLayout`. URL lama `/admin/settings/profile` dan `/admin/settings/security` mengalihkan ke layar akun masing-masing.
+Admin mengelola akun di tab Account Settings. Pelanggan membuka `/my-profile`.
 
 | Layar | Rute GET | Komponen dan props khusus | Kontrol dan keadaan |
 | --- | --- | --- | --- |
-| Profil pengaturan | `/settings/profile` | [`settings/profile`](../../resources/js/pages/settings/profile.tsx) · `mustVerifyEmail`, `status` | `auth`. Form nama/email, status verifikasi dan penghapusan akun. Form update dan hapus menuju `/settings/profile`. |
-| Keamanan | `/settings/security` | [`settings/security`](../../resources/js/pages/settings/security.tsx) · `canManageTwoFactor`, `requiresConfirmation`, `twoFactorEnabled` | `auth` dan `verified`. Ubah kata sandi. Kelola konfigurasi 2FA, QR, konfirmasi, dan kode pemulihan saat fitur aktif. |
+| Akun admin | `/admin/settings` | [Account Settings](../../resources/js/pages/admin/settings/index.tsx) | Profil, verifikasi email, kata sandi, 2FA dan hapus akun. |
 | Tampilan | `/settings/appearance` | [`settings/appearance`](../../resources/js/pages/settings/appearance.tsx) | `auth` dan `verified`. Pilihan terang, gelap, dan sistem tampil. Hook hanya menyimpan dan menerapkan terang. |
 
-## Demo admin Kenkay
+## Panel admin Kenkay
 
-[Daftar 12 halaman dan interaksi](admin/DESIGN.md) berlaku untuk admin aktif yang sudah masuk. GET /admin mengarah ke dasbor. Data bisnis hanya berupa contoh dalam memori. Rute detail produk dan pesanan menerima ID tanpa kueri model. Rute bisnis lama di [arsip](../../routes/admin-old.php) tidak didaftarkan. Email pesanan dibayar tidak menawarkan tautan ke pesanan demo.
+### Analytics
+
+[Analytics](../../resources/js/pages/admin/analytics/index.tsx) di `/admin/analytics` menampilkan Overview, Sales, Products, Variants, Customers, Geography, Inventory, Marketing dan Operations. Setiap permintaan hanya menghitung tab aktif. URL menyimpan tab, periode WIB (awal 30 hari), interval dan filter. Ekspor CSV menyertakan data semua panel tab aktif sebelum pencarian dan paginasi tabel lokal. Ikon perluas menampilkan rincian. Klik kategori, produk, wilayah atau sel kapasitas × warna untuk memfilter.
+
+- Demo memuat pesanan dengan `source_channel=demo`. Live menjadi pilihan awal jika ada pesanan asli atau daftar kosong. All menggabungkan keduanya. Stok fisik, keranjang dan wishlist menunjukkan kondisi saat ini lintas sumber.
+- Pembayaran memakai `paid_at` dan status paid. Operations mengelompokkan pesanan berdasarkan `created_at`. Total pembayaran memakai seluruh nilai pesanan yang cocok. Penjualan dan unit produk hanya memakai item terpilih. Potongan pesanan dialokasikan sesuai proporsi subtotal. Kategori lama memakai katalog saat ini. Nama produk dan kategori yang sama dikelompokkan bersama.
+- Compare memakai jumlah hari yang sama tepat sebelum periode aktif. All time menonaktifkan pembanding. Garis putus-putus mengikuti posisi hari dalam periode pembanding. Grafik penjualan harian memakai nol untuk hari kosong.
+- Repeat menghitung dua pembayaran atau lebih dalam periode. Pelanggan baru ditentukan dari pembayaran pertama pada sumber yang sama. RFM memakai pembelian di rentang terpilih, ambang 45 dan 90 hari, tiga pembelian serta median belanja. Retensi menampilkan hingga 12 bulan sejak pembelian awal.
+- Peta memakai titik pusat kota yang dikenal, tanpa koordinat penerima. Tabel mencakup kota yang tidak terpetakan. Estimasi stok memakai rata-rata unit harian × 30 dibulatkan ke atas, dikurangi stok tersedia untuk restock. Estimasi belum mengoreksi kehabisan stok atau waktu pengadaan.
+- Record costs menyimpan modal per SKU untuk checkout berikutnya atau mengganti biaya iklan harian per `utm_campaign`. Laba kotor memerlukan modal seluruh item. ROI iklan memakai laba kotor dikurangi biaya iklan lalu dibagi biaya. CAC memakai pembeli pertama. Atribusi memakai kampanye terakhir dalam sesi. Biaya kampanye harian tetap utuh saat penjualan difilter.
+- Marketing menampilkan aktivitas situs dengan sumber Live atau All. Sesi pembelian dan pencarian baru tersedia sejak pelacakan aktif. Keranjang tanpa pembayaran setelah 24 jam tidak aktif dalam periode adalah estimasi. Flash Sale menampilkan tanggal keanggotaan yang tercatat dan menandai transaksi yang punya snapshot.
+
+
+[Vouchers](../../resources/js/pages/admin/vouchers/index.tsx) di `/admin/vouchers` menerima `vouchers`, `filters` dan `stats`. Filter `search`, `availability` dan `discount_type` berlaku pada tabel. Total penggunaan mencakup reservasi, jumlah pesanan lunas tampil terpisah. Modal membuat lewat POST, mengubah lewat PUT dan menghapus secara lunak lewat DELETE. Kode disimpan dalam huruf kapital dan tetap unik setelah penghapusan.
+
+[Settings](../../resources/js/pages/admin/settings/index.tsx) menerima `activeSection`, `account`, `sections` dan `values` dari [SettingController](../../app/Http/Controllers/Admin/SettingController.php).
+
+- `/admin/settings` menyimpan profil, foto dan kata sandi pengguna sesi lewat `POST /admin/settings/account`.
+- Tab `/admin/settings/store`, `/admin/settings/payment` dan `/admin/settings/shipping` mengirim bidang aktif lewat `PUT /admin/settings`. Tab toko mencakup kontak dan alamat. Pembayaran memakai menit dan biaya tetap dalam rupiah.
+- `GET /admin/settings/areas?postal_code=60111` mencari provinsi, kota dan kecamatan dengan kode pos yang sama persis. Periksa koordinat di peta sebelum menyimpan asal pengiriman.
+
+[Flash Sale](../../resources/js/pages/admin/flash-sales/index.tsx) di `/admin/flash-sales` menerima `flashSales`, `pagination`, `filters` dan `products`. Admin aktif dapat memilih beberapa produk saat menambah dan satu pengganti saat mengedit. Foto memakai gambar utama atau gambar pertama yang tersedia. Tabel menampilkan semua entri tanpa kolom atau filter status. Kelayakan beranda mengikuti aturan pada [BR-107](../product/BUSINESS-RULES.md). Mengeluarkan produk dari daftar mempertahankan produk di katalog.
+
+[Email Notifications](../../resources/js/pages/admin/email-notifications/index.tsx) di `/admin/email-notifications` menerima `recipients` dan `filters` dari [EmailNotificationController](../../app/Http/Controllers/Admin/EmailNotificationController.php). Admin aktif dapat menambah, mengubah dan menghapus penerima. URL edit membuka modal di halaman yang sama. Hanya alamat yang masih aktif dan cocok saat job diproses yang menerima email pesanan dibayar.
+
+Halaman [Product Variants](../../resources/js/pages/admin/product-variants/index.tsx) pada `/admin/product-variants` menerima `variants`, `stats` dan `filters` dari [ProductVariantService](../../app/Services/Admin/ProductVariantService.php). Pencarian, filter stok dan status, pengurutan dan paginasi dilakukan di server. [Aturan tampilan varian](admin/DESIGN.md#daftar-varian).
+
+[Daftar halaman dan interaksi](admin/DESIGN.md) berlaku untuk admin aktif yang sudah masuk. GET /admin mengarah ke [dasbor berbasis database](admin/DESIGN.md#dashboard). Daftar, tambah, edit, detail dan aksi produk memakai [ProductController](../../app/Http/Controllers/Admin/ProductController.php) dengan model binding dan database. Daftar kategori memakai [CategoryController](../../app/Http/Controllers/Admin/CategoryController.php) dan menautkan produk berdasarkan `category_id`. Modal tambah dan edit menyimpan nama, slug unik, deskripsi, posisi, status dan gambar opsional (JPG, PNG atau WebP hingga 2 MB) lewat `POST /admin/categories` dan `PUT /admin/categories/{category}`. Daftar dan detail pesanan membaca database melalui [OrderController](../../app/Http/Controllers/Admin/OrderController.php). Daftar dan detail pelanggan, penambahan, perubahan profil dan pengaturan status memakai [CustomerController](../../app/Http/Controllers/Admin/CustomerController.php). Rute bisnis lama di [arsip](../../routes/admin-old.php) tidak didaftarkan. Email pesanan dibayar tidak menawarkan tautan ke panel pesanan.
 
 <details>
 <summary>Kontrak historis panel lama, dinonaktifkan selama demo</summary>
@@ -125,8 +151,6 @@ Daftar mengikuti query filter masing-masing. Form menggunakan field errors dan i
 | Form voucher | `/admin/vouchers/create`, `/admin/vouchers/{voucher}/edit` | [`admin/vouchers/form`](../../resources/js/pages/admin-old/vouchers/form.tsx) · `mode`, `voucher` | Kode, jenis/nilai diskon, batas pesanan/pemakaian, dan status aktif untuk seluruh produk. |
 | Notifikasi pembeli | `/admin/notifications` | [`admin/notifications/index`](../../resources/js/pages/admin-old/notifications/index.tsx) · `notifications`, `filters`, `types` | Filter pencarian, tipe dan status baca. Lihat daftar notifikasi serta penerima. Parameter filter `search`, `type`, `read`. |
 | Kirim notifikasi | `/admin/notifications/create` | [`admin/notifications/form`](../../resources/js/pages/admin-old/notifications/form.tsx) · `customers`, `types` | Pilih penerima dan tipe, lalu isi judul dan pesan sesuai validasi. |
-| Penerima email | `/admin/email-notifications` | [`admin/email-notifications/index`](../../resources/js/pages/admin-old/email-notifications/index.tsx) · `recipients`, `filters` | Cari dan paginasi penerima email. Tambah melalui form di indeks, buka edit atau hapus penerima. Parameter filter `search`. |
-| Edit penerima email | `/admin/email-notifications/{emailNotification}/edit` | [`admin/email-notifications/form`](../../resources/js/pages/admin-old/email-notifications/form.tsx) · `recipient` | Ubah data penerima yang tersimpan dan tampilkan kesalahan validasi. |
 | Insight wishlist | `/admin/wishlists` | [`admin/wishlists/index`](../../resources/js/pages/admin-old/wishlists/index.tsx) · `products`, `filters`, `categories`, `recent` | Cari/filter produk favorit, tampilkan agregat penyimpanan serta aktivitas terbaru. Parameter filter `search`, `category_id`. |
 | Banner | `/admin/banners` | [`admin/banners/index`](../../resources/js/pages/admin-old/banners/index.tsx) · `banners`, `filters`, `placements` | Cari/filter penempatan dan status. Tampilkan urutan serta tautan edit. Parameter filter `search`, `placement`, `is_active`. |
 | Form banner | `/admin/banners/create`, `/admin/banners/{banner}/edit` | [`admin/banners/form`](../../resources/js/pages/admin-old/banners/form.tsx) · `mode`, `banner`, `placements` | Judul, penempatan, CTA, gambar desktop/seluler, urutan, dan status. Penempatan tersedia untuk `homepage`, `promo`, dan `cta`. |
@@ -153,14 +177,14 @@ Path mutasi di bawah berasal dari rute Laravel. Gunakan Wayfinder untuk pemanggi
 | Pesanan dan notifikasi | `POST /my-order/{order}/cancel`, `POST /notifications/{notification}/read`, `POST /notifications/read-all` | Berlaku untuk data pengguna sendiri. Endpoint pembatalan memeriksa kepemilikan lalu mengembalikan pesan validasi. Layar pesanan saat ini menampilkan status batal. |
 | Autentikasi | `POST /login`, `POST /logout`, `POST /register`, `POST /forgot-password`, `POST /reset-password`, `POST /user/confirm-password`, `POST /two-factor-challenge` | Fortify mengelola validasi, sesi, status, serta pembatasan permintaan. |
 | Verifikasi dan 2FA | `GET /email/verify/{id}/{hash}`, `POST /email/verification-notification`, `GET /user/confirmed-password-status`, `POST` dan `DELETE /user/two-factor-authentication`, `POST /user/confirmed-two-factor-authentication`, `GET /user/two-factor-qr-code`, `GET /user/two-factor-secret-key`, `GET` dan `POST /user/two-factor-recovery-codes` | Tautan verifikasi bertanda tangan. Pengelolaan 2FA bergantung pada sesi dan persyaratan konfirmasi kata sandi. |
-| Profil dan keamanan | `PATCH` dan `DELETE /settings/profile`, `PUT /settings/password` | Gunakan validasi profil, kata sandi saat dibutuhkan, dan rate limit server untuk update kata sandi. |
+| Profil dan keamanan | `POST` dan `DELETE /admin/settings/account`, `PUT /settings/password` | Gunakan validasi profil, kata sandi saat dibutuhkan, dan rate limit server untuk update kata sandi. |
 
 [Request pembeli](../../app/Http/Requests/Customer) · [Request admin](../../app/Http/Requests/Admin) · [Layanan katalog publik](../../app/Services/Customer/ProductBrowsingService.php) · [Layanan checkout](../../app/Services/Customer/CheckoutService.php) · [Layanan admin](../../app/Services/Admin) · [Aturan frontend](../engineering/FRONTEND-RULES.md)
 
 ## Pengalihan dan batas inventaris
 
 - `GET /dashboard` mengalihkan admin ke `/admin/dashboard` dan pengguna lain ke `/my-profile`. Rute ini memerlukan autentikasi serta verifikasi.
-- `/settings` mengalihkan ke `/settings/profile`.
+- `/settings` mengalihkan admin ke `/admin/settings` dan pelanggan ke `/my-profile`.
 - `GET /auth/google` memulai OAuth. Callback berada di `GET /auth/google/callback`. Keduanya berada di grup tamu.
 - `GET /payments/doku/finish` mengalihkan pembeli terverifikasi ke `/my-order`. Status transaksi berasal dari alur pembayaran backend.
 - Resolver mengecualikan seluruh arsip `admin-old`.

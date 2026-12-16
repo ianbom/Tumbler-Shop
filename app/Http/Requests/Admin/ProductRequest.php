@@ -31,7 +31,7 @@ class ProductRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:200'],
-            'slug' => ['required', 'string', 'max:220', Rule::unique('products', 'slug')->ignore($product)],
+            'slug' => ['nullable', 'string', 'max:220', Rule::unique('products', 'slug')->ignore($product)],
             'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product)],
             'description' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
@@ -40,7 +40,7 @@ class ProductRequest extends FormRequest
             'is_best_seller' => ['sometimes', 'boolean'],
             'images' => ['nullable', 'array'],
             'images.*' => ['array'],
-            'images.*.id' => ['nullable', 'integer', $imageIdRule],
+            'images.*.id' => ['nullable', 'distinct', 'integer', $productId ? $imageIdRule : 'prohibited'],
             'images.*.image_url' => ['nullable', 'string', 'max:255', 'not_regex:/^blob:/i'],
             'images.*.image' => ['nullable', 'file', 'image', 'max:4096'],
             'images.*.alt_text' => ['nullable', 'string', 'max:255'],
@@ -48,10 +48,11 @@ class ProductRequest extends FormRequest
             'images.*.is_primary' => ['sometimes', 'boolean'],
             'variants' => ['nullable', 'array'],
             'variants.*' => ['array'],
-            'variants.*.id' => ['nullable', 'integer', $variantIdRule],
-            'variants.*.sku' => ['nullable', 'string', 'max:100'],
+            'variants.*.id' => ['nullable', 'distinct', 'integer', $productId ? $variantIdRule->whereNull('deleted_at') : 'prohibited'],
+            'variants.*.original_stock' => ['nullable', 'integer', 'min:0'],
+            'variants.*.sku' => ['nullable', 'required_with:variants.*.id', 'required_if:variants.*.is_active,true,1', 'string', 'max:100'],
             'variants.*.color_name' => ['nullable', 'string', 'max:100'],
-            'variants.*.color_hex' => ['nullable'],
+            'variants.*.color_hex' => ['nullable', 'string', 'max:16'],
             'variants.*.size' => ['nullable', 'string', 'max:100'],
             'variants.*.regular_price' => ['nullable', 'required_if:variants.*.is_active,true,1', 'required_with:variants.*.sale_price', 'numeric', 'min:0', 'max:9999999999999.99'],
             'variants.*.sale_price' => ['nullable', 'numeric', 'min:0', 'lte:variants.*.regular_price'],
@@ -115,11 +116,25 @@ class ProductRequest extends FormRequest
     {
         return [
             function ($validator): void {
+                $combinations = [];
                 foreach ((array) $this->input('variants', []) as $index => $variant) {
-                    if (! is_array($variant) || ! (bool) ($variant['is_active'] ?? false)) {
+                    if (! is_array($variant) || ! is_scalar($variant['size'] ?? '') || ! is_scalar($variant['color_name'] ?? '') || ! is_scalar($variant['color_hex'] ?? '') || blank($variant['sku'] ?? null)) {
                         continue;
                     }
 
+                    $size = preg_replace('/\s*ml$/i', '', trim((string) ($variant['size'] ?? '')));
+                    $color = Str::lower(trim((string) ($variant['color_name'] ?? $variant['color_hex'] ?? '')));
+                    if ($size !== '' && $color !== '') {
+                        $key = Str::lower($size).'|'.$color;
+                        if (isset($combinations[$key])) {
+                            $validator->errors()->add("variants.{$index}.size", 'Capacity and color must be unique.');
+                        }
+                        $combinations[$key] = true;
+                    }
+
+                    if (! (bool) ($variant['is_active'] ?? false)) {
+                        continue;
+                    }
                     foreach (['weight' => 'Berat', 'length' => 'Panjang', 'width' => 'Lebar', 'height' => 'Tinggi'] as $field => $label) {
                         if ((int) ($variant[$field] ?? 0) < 1) {
                             $validator->errors()->add("variants.{$index}.{$field}", "{$label} varian aktif wajib diisi dengan bilangan bulat minimal 1.");

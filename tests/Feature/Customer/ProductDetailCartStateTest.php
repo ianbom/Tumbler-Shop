@@ -12,6 +12,15 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
+it('renders formatted product descriptions with safe links and no executable attributes', function () {
+    $description = '<h2>Care</h2><ul><li><mark><strong>Wash</strong></mark></li></ul><a href="https://example.com" onclick=bad>Guide</a><a href="javascript:bad">Text</a><script>bad</script>';
+    $product = createDetailProduct(['description' => $description]);
+    $this->get(route('detail', ['product' => $product->slug]))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('product.description',
+            '<h2>Care</h2><ul><li><mark><strong>Wash</strong></mark></li></ul><a href="https://example.com" target="_blank" rel="noopener noreferrer">Guide</a>Text'));
+    expect($product->refresh()->description)->toBe($description);
+});
+
 it('includes existing cart quantity for each product detail variant', function () {
     $user = User::factory()->create();
     $product = createDetailProduct();

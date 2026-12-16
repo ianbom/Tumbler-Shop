@@ -1,132 +1,90 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
     ArrowUpDown,
     ArrowUpRight,
     ChevronLeft,
     ChevronRight,
-    Download,
-    ListFilter,
-    Plus,
-    SlidersHorizontal,
 } from 'lucide-react';
-import { useState } from 'react';
-import { exportRows, useDemo } from '@/components/admin/demo';
-import { Find, Item, Menu, Modal, Tabs } from '@/components/admin/shared';
-import { orders } from '@/data/admin/orders';
-import type { Order } from '@/data/admin/orders';
-import { show } from '@/routes/admin/orders';
-export default function Orders() {
-    const [rows, set] = useDemo('orders', orders);
-    const [query, search] = useState(''),
-        [tab, select] = useState('All'),
-        [filter, by] = useState('Any payment'),
-        [window, period] = useState('Week');
-    const [checked, check] = useState<string[]>([]),
-        [adding, add] = useState(false);
-    const [size, limit] = useState(10),
-        [page, go] = useState(0);
-    const [sorting, sort] = useState<{ key: keyof Order; dir: number }>({
-        key: 'id',
-        dir: 1,
-    });
-    const filtered = rows
-        .filter(
-            (r) =>
-                (tab === 'All' ||
-                    (tab === 'Completed'
-                        ? r.status === 'Delivered'
-                        : r.status === tab)) &&
-                (filter === 'Any payment' || filter === r.payment) &&
-                (r.product + r.id)
-                    .toLowerCase()
-                    .includes(query.replace('#', '').toLowerCase()),
-        )
-        .sort(
-            (a, b) =>
-                String(a[sorting.key]).localeCompare(
-                    String(b[sorting.key]),
-                    'en',
-                    { numeric: true },
-                ) * sorting.dir,
+import { useEffect, useRef, useState } from 'react';
+import { OrderBadge } from '@/components/admin/order-badge';
+import { Find, money, Tabs, title } from '@/components/admin/shared';
+import type { OrderRow } from '@/data/admin/orders';
+import { index, show } from '@/routes/admin/orders';
+
+const columns = ['id', 'product', 'date', 'price', 'amount', 'status'] as const;
+const tabs: Record<string, string> = {
+    All: '',
+    Completed: 'completed',
+    Pending: 'pending_payment',
+    Cancelled: 'cancelled',
+};
+
+type Props = {
+    orders: {
+        data: OrderRow[];
+        current_page: number;
+        per_page: number;
+        total: number;
+        from: number | null;
+        to: number | null;
+        last_page: number;
+    };
+    filters: {
+        search: string | null;
+        status: string | null;
+        period: string;
+        sort: string;
+        direction: string;
+        per_page: number;
+        page?: number;
+    };
+    orderStatuses: string[];
+    stats: { count: number; change: number | null }[];
+};
+export default function Orders({
+    orders,
+    filters,
+    stats,
+    orderStatuses,
+}: Props) {
+    const { data: visible, current_page: page, per_page: size } = orders;
+    const [query, search] = useState(filters.search ?? '');
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const tab =
+        Object.keys(tabs).find((t) => tabs[t] === (filters.status ?? '')) ?? '';
+    function visit(patch: Partial<Props['filters']>) {
+        clearTimeout(timer.current);
+        router.get(
+            index.url(),
+            { ...filters, page: 1, search: query, ...patch },
+            { preserveState: true, preserveScroll: true, replace: true },
         );
-    const offset =
-        Math.min(page, Math.max(0, Math.ceil(filtered.length / size) - 1)) *
-        size;
-    const visible = filtered.slice(offset, offset + size);
-    const columns = [
-        'id',
-        'product',
-        'date',
-        'price',
-        'amount',
-        'payment',
-        'status',
-    ] as const;
-    function change(id: string, status: string) {
-        set(rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    }
+    function select(t: string) {
+        visit({ status: tabs[t] });
+    }
+    function sort(key: string) {
+        visit({
+            sort: key,
+            direction:
+                filters.sort === key && filters.direction === 'asc'
+                    ? 'desc'
+                    : 'asc',
+        });
     }
 
     return (
         <>
             <div className="ka-title">
                 <h1 className="font-bold">Orders</h1>
-                <div className="flex flex-wrap gap-2 max-lg:[&_.ka-btn]:px-2">
-                    <select
-                        aria-label="Period"
-                        className="ka-input"
-                        value={window}
-                        onChange={(e) => period(e.target.value)}
-                    >
-                        {['Week', 'Month', 'Year'].map((t) => (
-                            <option key={t}>{t}</option>
-                        ))}
-                    </select>
-                    <Menu
-                        label="Order filters"
-                        trigger={<SlidersHorizontal />}
-                        className="ka-btn"
-                    >
-                        {['Any payment', 'Paid', 'Unpaid'].map((t) => (
-                            <button key={t} onClick={() => by(t)}>
-                                {t}
-                            </button>
-                        ))}
-                    </Menu>
-                    <button
-                        className="ka-btn"
-                        onClick={() =>
-                            exportRows('orders', [
-                                [...columns],
-                                ...filtered
-                                    .filter(
-                                        (r) =>
-                                            !checked.length ||
-                                            checked.includes(r.id),
-                                    )
-                                    .map((r) => columns.map((c) => r[c])),
-                            ])
-                        }
-                    >
-                        <Download />
-                        <span className="sr-only lg:not-sr-only">
-                            Download Report
-                        </span>
-                    </button>
-                    <button
-                        className="ka-btn primary"
-                        onClick={() => add(true)}
-                    >
-                        <Plus />
-                        Create Order
-                    </button>
-                </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                     'Total orders',
-                    'New orders',
+                    'Pending orders',
                     'Completed orders',
-                    'Canceled orders',
+                    'Cancelled orders',
                 ].map((t, i) => (
                     <button
                         key={t}
@@ -137,33 +95,34 @@ export default function Orders() {
                             )
                         }
                     >
-                        <span className="ka-between text-muted-foreground">
+                        <span className="ka-between font-medium text-muted-foreground">
                             {t}
                             <ArrowUpRight size={16} />
                         </span>
                         <span className="ka-between mt-5">
-                            <b className="text-3xl">
-                                {(
-                                    ([1240, 240, 960, 87][i] +
-                                        (i < 2
-                                            ? rows.length - orders.length
-                                            : 0)) *
-                                    ({ Week: 1, Month: 4, Year: 52 }[window] ??
-                                        1)
-                                ).toLocaleString('en-US')}
+                            <b className="text-3xl font-bold">
+                                {stats[i].count.toLocaleString('en-US')}
                             </b>
                             <span className="text-xs">
                                 <span
                                     className={
-                                        i === 3
-                                            ? 'text-primary'
-                                            : 'text-emerald-700'
+                                        (stats[i].change ?? 0) < 0
+                                            ? 'text-sm font-medium text-red-500'
+                                            : 'text-sm font-medium text-green-600'
                                     }
                                 >
-                                    {['↗ 11.4%', '↗ 8%', '↗ 36%', '↘ 5%'][i]}
+                                    {stats[i].change === null
+                                        ? '—'
+                                        : (stats[i].change < 0
+                                              ? '↘ '
+                                              : stats[i].change > 0
+                                                ? '↗ '
+                                                : '') +
+                                          Math.abs(stats[i].change) +
+                                          '%'}
                                 </span>
                                 <br />
-                                From last {window.toLowerCase()}
+                                From last {filters.period.toLowerCase()}
                             </span>
                         </span>
                     </button>
@@ -172,172 +131,89 @@ export default function Orders() {
             <section className="ka-card">
                 <div className="ka-title p-6 pb-4">
                     <Tabs
-                        items={['All', 'Completed', 'Pending', 'Cancelled']}
+                        items={Object.keys(tabs)}
                         value={tab}
-                        onChange={(v) => {
-                            select(v);
-                            go(0);
-                        }}
+                        onChange={select}
                     />
-                    <div className="flex min-w-0 gap-2">
+                    <div className="flex min-w-0 flex-wrap gap-2">
                         <Find
                             value={query}
                             onChange={(v) => {
                                 search(v);
-                                go(0);
+                                clearTimeout(timer.current);
+                                timer.current = setTimeout(
+                                    () => visit({ search: v }),
+                                    300,
+                                );
                             }}
                         />
-                        <Menu
-                            label="Sort"
-                            className="ka-btn"
-                            trigger={<SlidersHorizontal />}
+                        <select
+                            aria-label="Filter by order status"
+                            className="ka-input"
+                            value={filters.status ?? ''}
+                            onChange={(event) =>
+                                visit({ status: event.target.value })
+                            }
                         >
-                            {columns.map((key) => (
-                                <button
-                                    key={key}
-                                    onClick={() => sort({ key, dir: 1 })}
-                                >
-                                    {key}
-                                </button>
+                            <option value="">All statuses</option>
+                            {orderStatuses.map((status) => (
+                                <option key={status} value={status}>
+                                    {title(status)}
+                                </option>
                             ))}
-                        </Menu>
-                        <Menu
-                            label="Filter payments"
-                            className="ka-btn"
-                            trigger={<ListFilter />}
-                        >
-                            {['Any payment', 'Paid', 'Unpaid'].map((t) => (
-                                <button key={t} onClick={() => by(t)}>
-                                    {t}
-                                </button>
-                            ))}
-                        </Menu>
+                        </select>
                     </div>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="ka-table [&_td]:py-3">
                         <thead>
                             <tr>
-                                <th>
-                                    <input
-                                        type="checkbox"
-                                        aria-label="Select all"
-                                        checked={
-                                            !!visible.length &&
-                                            visible.every((r) =>
-                                                checked.includes(r.id),
-                                            )
-                                        }
-                                        onChange={(e) =>
-                                            check(
-                                                e.target.checked
-                                                    ? visible.map((r) => r.id)
-                                                    : [],
-                                            )
-                                        }
-                                    />
-                                </th>
                                 {columns.map((key) => (
                                     <th key={key}>
                                         <button
                                             className="flex items-center gap-1 capitalize"
-                                            onClick={() =>
-                                                sort({
-                                                    key,
-                                                    dir:
-                                                        sorting.key === key
-                                                            ? -sorting.dir
-                                                            : 1,
-                                                })
-                                            }
+                                            onClick={() => sort(key)}
                                         >
                                             {key === 'id' ? 'Order ID' : key}
                                             <ArrowUpDown size={13} />
                                         </button>
                                     </th>
                                 ))}
-                                <th />
                             </tr>
                         </thead>
                         <tbody>
                             {visible.map((r) => (
                                 <tr key={r.id}>
                                     <td>
-                                        <input
-                                            aria-label={'Select ' + r.id}
-                                            type="checkbox"
-                                            checked={checked.includes(r.id)}
-                                            onChange={(e) =>
-                                                check(
-                                                    e.target.checked
-                                                        ? [...checked, r.id]
-                                                        : checked.filter(
-                                                              (x) => x !== r.id,
-                                                          ),
-                                                )
-                                            }
-                                        />
-                                    </td>
-                                    <td>
-                                        <Link href={show(r.id)}>#{r.id}</Link>
+                                        <Link
+                                            className="font-medium"
+                                            href={show(r.key)}
+                                        >
+                                            #{r.id}
+                                        </Link>
                                     </td>
                                     <td>
                                         <Link
-                                            className="flex items-center gap-3"
-                                            href={show(r.id)}
+                                            className="flex items-center gap-3 font-medium"
+                                            href={show(r.key)}
                                         >
-                                            <Item id={r.image} />
+                                            {r.image ? (
+                                                <img
+                                                    src={r.image}
+                                                    alt=""
+                                                    className="size-10 shrink-0 rounded-xl object-cover"
+                                                />
+                                            ) : (
+                                                <span className="size-10 shrink-0 rounded-xl bg-muted" />
+                                            )}
                                             {r.product}
                                         </Link>
                                     </td>
                                     <td>{r.date}</td>
-                                    <td>${r.price.toFixed(2)}</td>
+                                    <td>{money(r.price)}</td>
                                     <td>{r.amount}</td>
-                                    <td
-                                        className={
-                                            r.payment === 'Paid'
-                                                ? 'text-emerald-700'
-                                                : 'text-amber-700'
-                                        }
-                                    >
-                                        {r.payment}
-                                    </td>
                                     <td>
-                                        <span
-                                            className={
-                                                'rounded-full px-2 py-0.5 text-xs ' +
-                                                (r.status === 'Delivered'
-                                                    ? 'bg-emerald-50 text-emerald-700'
-                                                    : r.status === 'Pending'
-                                                      ? 'bg-yellow-100 text-amber-800'
-                                                      : r.status === 'Shipped'
-                                                        ? 'bg-blue-50 text-blue-700'
-                                                        : 'bg-muted text-primary')
-                                            }
-                                        >
-                                            {r.status}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <Menu>
-                                            <Link href={show(r.id)}>
-                                                View order
-                                            </Link>
-                                            <button
-                                                onClick={() =>
-                                                    change(r.id, 'Delivered')
-                                                }
-                                            >
-                                                Mark completed
-                                            </button>
-                                            <button
-                                                onClick={() =>
-                                                    change(r.id, 'Cancelled')
-                                                }
-                                            >
-                                                Cancel order
-                                            </button>
-                                        </Menu>
+                                        <OrderBadge status={r.status} />
                                     </td>
                                 </tr>
                             ))}
@@ -348,25 +224,23 @@ export default function Orders() {
                     )}
                 </div>
                 <div className="ka-title border-t p-6 text-muted-foreground">
-                    Showing {filtered.length ? offset + 1 : 0} to{' '}
-                    {offset + visible.length} of {filtered.length} results
+                    Showing {orders.from ?? 0} to {orders.to ?? 0} of{' '}
+                    {orders.total} results
                     <div className="flex items-center gap-2">
                         <button
                             aria-label="Previous"
                             className="ka-btn"
-                            disabled={!offset}
-                            onClick={() => go(offset / size - 1)}
+                            disabled={page <= 1}
+                            onClick={() => visit({ page: page - 1 })}
                         >
                             <ChevronLeft />
                         </button>
-                        <span className="ka-icon primary">
-                            {1 + offset / size}
-                        </span>
+                        <span className="ka-icon primary">{page}</span>
                         <button
                             aria-label="Next"
                             className="ka-btn"
-                            disabled={offset + size >= filtered.length}
-                            onClick={() => go(offset / size + 1)}
+                            disabled={page >= orders.last_page}
+                            onClick={() => visit({ page: page + 1 })}
                         >
                             <ChevronRight />
                         </button>
@@ -375,8 +249,7 @@ export default function Orders() {
                             className="ka-input"
                             value={size}
                             onChange={(e) => {
-                                limit(+e.target.value);
-                                go(0);
+                                visit({ per_page: +e.target.value });
                             }}
                         >
                             {[5, 10, 20].map((n) => (
@@ -387,61 +260,6 @@ export default function Orders() {
                     </div>
                 </div>
             </section>
-            {adding && (
-                <Modal title="Create Order" close={() => add(false)}>
-                    <form
-                        className="grid gap-4"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            const d = new FormData(e.currentTarget);
-                            set([
-                                {
-                                    ...orders[Number(d.get('item'))],
-                                    id:
-                                        'ORD' +
-                                        String(rows.length + 1).padStart(
-                                            4,
-                                            '0',
-                                        ),
-                                    amount: Number(d.get('qty')),
-                                    payment: 'Unpaid',
-                                    status: 'Pending',
-                                },
-                                ...rows,
-                            ]);
-                            select('All');
-                            by('Any payment');
-                            search('');
-                            sort({ key: 'id', dir: -1 });
-                            go(0);
-                            add(false);
-                        }}
-                    >
-                        <select
-                            name="item"
-                            className="ka-input"
-                            aria-label="Product"
-                        >
-                            {orders.map((o, i) => (
-                                <option key={o.id} value={i}>
-                                    {o.product}
-                                </option>
-                            ))}
-                        </select>
-                        <input
-                            aria-label="Quantity"
-                            className="ka-input"
-                            type="number"
-                            min="1"
-                            max="999"
-                            name="qty"
-                            required
-                            defaultValue={1}
-                        />
-                        <button className="ka-btn primary">Create Order</button>
-                    </form>
-                </Modal>
-            )}
         </>
     );
 }

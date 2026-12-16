@@ -1,126 +1,121 @@
 import { Link } from '@inertiajs/react';
 import {
+    Check,
+    CircleX,
+    CreditCard,
+    Package,
+    PackageCheck,
+    Truck,
+    X,
     ChevronLeft,
     ChevronRight,
     Mail,
     Map,
-    Pen,
-    Trash2,
+    Phone,
     User,
 } from 'lucide-react';
-import { useState } from 'react';
-import { notify, useDemo } from '@/components/admin/demo';
-import { Item, Menu, Modal } from '@/components/admin/shared';
-import { orders } from '@/data/admin/orders';
-import type { Order } from '@/data/admin/orders';
+import { OrderBadge } from '@/components/admin/order-badge';
+import { money } from '@/components/admin/shared';
+import { orderTimeline } from '@/data/admin/orders';
+import type { TimelineOrder } from '@/data/admin/orders';
 import { index, show } from '@/routes/admin/orders';
-export default function OrderDetails({ id }: { id: string }) {
-    return <Details key={id} id={id} />;
-}
-function Details({ id }: { id: string }) {
-    const [rows, set] = useDemo('orders', orders);
-    const [notes, save] = useDemo<Record<string, string>>(id, {
-        Notes: 'No notes',
-        'Contact Information': 'jdoe.mobbing@example.test',
-        'Shipping address':
-            'Jane Doe\n1226 University Drive\nMenlo Park CA 94025\nUnited States\n+16282679041',
-        'Billing address': 'Same as shipping address',
-    });
-    const [comments, post] = useDemo<string[]>(id + 'timeline', []);
-    const [editing, edit] = useState('');
-    const n = rows.findIndex((r) => r.id === id),
-        r = rows[n];
 
-    if (!r) {
-        return <Link href={index()}>Order unavailable. Back to orders</Link>;
-    }
-
-    const discount = r.amount ? 2 : 0;
-    const total = (r.price * r.amount - discount).toFixed(2);
-    function update(patch: Partial<Order>) {
-        set(rows.map((x) => (x.id === id ? { ...x, ...patch } : x)));
-    }
-    const badge = (s: string) => (
-        <span className="rounded-full bg-emerald-50 px-2 text-xs font-medium text-emerald-800">
-            {s}
-        </span>
-    );
-    function heading(s: string) {
-        return (
-            <div className="ka-between">
-                <h2>{s}</h2>
-                <button
-                    className="ka-icon"
-                    aria-label={'Edit ' + s}
-                    onClick={() => edit(s)}
-                >
-                    <Pen />
-                </button>
-            </div>
-        );
-    }
+type Order = TimelineOrder & {
+    order_number: string;
+    created_at: string;
+    customer_name: string;
+    customer_email: string;
+    customer_phone: string;
+    notes: string | null;
+    subtotal: string;
+    discount_amount: string;
+    shipping_cost: string;
+    service_fee: string;
+    grand_total: string;
+    voucher_code: string | null;
+    items: {
+        id: number;
+        product_name: string;
+        product_image_url: string | null;
+        color_name: string | null;
+        size: string | null;
+        quantity: number;
+        price: string;
+        subtotal: string;
+    }[];
+    address: {
+        recipient_name: string;
+        recipient_phone: string;
+        full_address: string;
+        district: string;
+        city: string;
+        province: string;
+        postal_code: string;
+    } | null;
+    shipping_issue: { description: string } | null;
+    courier: string | null;
+    waybill_id: string | null;
+};
+const label = (s: string) => s.replaceAll('_', ' ');
+const orderDate = (value: string) =>
+    new Date(value).toLocaleDateString('en-GB', { dateStyle: 'long' });
+const date = (s: string) => new Date(s).toLocaleString('id-ID');
+export default function OrderDetails({
+    order: r,
+    previous,
+    next,
+}: {
+    order: Order;
+    previous: number | null;
+    next: number | null;
+}) {
+    const address = r.address;
+    const destination = address
+        ? [
+              address.full_address,
+              address.district,
+              address.city,
+              address.province,
+              address.postal_code,
+          ]
+              .filter(Boolean)
+              .join(', ')
+        : '';
 
     return (
         <>
             <div className="ka-title">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <h1>Order ID: #{id}</h1>
-                        {badge(r.payment)}
-                        {badge(
-                            r.status === 'Delivered' ? 'Fulfilled' : r.status,
-                        )}
+                        <h1>Order ID: #{r.order_number}</h1>
+                        <OrderBadge status={r.order_status} />
                     </div>
                     <p className="mt-1 text-muted-foreground">
-                        {r.date} from Draft Orders
+                        {orderDate(r.created_at)}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <button
-                        className="ka-btn"
-                        onClick={() =>
-                            update({
-                                status: 'Pending',
-                                amount: r.amount || 1,
-                                payment: r.amount ? r.payment : 'Unpaid',
-                            })
-                        }
-                    >
-                        Restock
-                    </button>
-                    <button
-                        className="ka-btn"
-                        onClick={() => edit('Shipping address')}
-                    >
-                        <Pen />
-                        Edit
-                    </button>
-                    <Menu trigger="More actions" className="ka-btn">
-                        <button onClick={() => window.print()}>Print</button>
-                        <button onClick={() => update({ status: 'Cancelled' })}>
-                            Cancel order
-                        </button>
-                    </Menu>
-                    {[-1, 1].map((i) =>
-                        rows[n + i] ? (
+                    <Link className="ka-btn" href={index()}>
+                        Orders
+                    </Link>
+                    {[previous, next].map((id, i) =>
+                        id ? (
                             <Link
-                                key={i}
+                                key={id}
                                 className="ka-btn"
-                                aria-label={
-                                    i < 0 ? 'Previous order' : 'Next order'
-                                }
-                                href={show(rows[n + i].id)}
+                                aria-label={i ? 'Next order' : 'Previous order'}
+                                href={show(id)}
                             >
-                                {i < 0 ? <ChevronLeft /> : <ChevronRight />}
+                                {i ? <ChevronRight /> : <ChevronLeft />}
                             </Link>
                         ) : (
                             <button
-                                key={i}
+                                key={-i}
                                 disabled
-                                aria-label="End of list"
                                 className="ka-btn"
+                                aria-label="End of list"
                             >
-                                {i < 0 ? <ChevronLeft /> : <ChevronRight />}
+                                {i ? <ChevronRight /> : <ChevronLeft />}
                             </button>
                         ),
                     )}
@@ -130,284 +125,299 @@ function Details({ id }: { id: string }) {
                 <div className="min-w-0 space-y-4 lg:col-span-2">
                     <section className="ka-card overflow-hidden">
                         <div className="p-6">
-                            <h2>
-                                Order Items{' '}
-                                {badge(
-                                    r.status === 'Delivered'
-                                        ? 'Fulfilled'
-                                        : r.status,
-                                )}
-                            </h2>
-                            <div className="ka-between mt-6">
-                                <div className="flex items-center gap-4">
-                                    <Item size={64} id={r.image} />
-                                    <div>
-                                        {r.product}
-                                        <p className="mt-1 font-bold">
-                                            ${r.price.toFixed(2)}
-                                        </p>
+                            <h2>Order Items</h2>
+                            {r.items.map((item) => (
+                                <div key={item.id} className="ka-between mt-6">
+                                    <div className="flex items-center gap-4">
+                                        {item.product_image_url && (
+                                            <img
+                                                className="size-16 shrink-0 rounded-xl object-cover"
+                                                alt=""
+                                                src={item.product_image_url}
+                                            />
+                                        )}
+                                        <div>
+                                            <p className="font-medium">
+                                                {item.product_name}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                                {[item.color_name, item.size]
+                                                    .filter(Boolean)
+                                                    .join(' · ')}
+                                            </p>
+                                            {money(item.price)}
+                                        </div>
                                     </div>
+                                    <span>× {item.quantity}</span>
+                                    <strong>{money(item.subtotal)}</strong>
                                 </div>
-                                <input
-                                    className="ka-input w-20"
-                                    type="number"
-                                    min={r.amount ? 1 : 0}
-                                    disabled={!r.amount}
-                                    max={999}
-                                    aria-label="Quantity"
-                                    value={r.amount}
-                                    onChange={(e) => {
-                                        if (
-                                            e.target.validity.valid &&
-                                            +e.target.value
-                                        ) {
-                                            update({ amount: +e.target.value });
-                                        }
-                                    }}
-                                />
-                                <div className="flex items-center gap-4">
-                                    ${(r.price * r.amount).toFixed(2)}
-                                    <button
-                                        className="ka-icon"
-                                        aria-label="Remove item"
-                                        disabled={!r.amount}
-                                        onClick={() => edit('Remove item')}
-                                    >
-                                        <Trash2 />
-                                    </button>
-                                </div>
-                            </div>
+                            ))}
                         </div>
-                        <div className="ka-between border-t bg-muted/50 p-6">
-                            <p className="text-muted-foreground">
-                                Effortlessly manage your orders with our
-                                intuitive Order List page.
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                                <button
-                                    className="ka-btn"
-                                    onClick={() =>
-                                        update({ status: 'Delivered' })
-                                    }
-                                >
-                                    Fulfill item
-                                </button>
-                                <button
-                                    disabled={!r.amount}
-                                    className="ka-btn primary"
-                                    onClick={() => edit('Shipping label')}
-                                >
-                                    Create shipping label
-                                </button>
-                            </div>
+                        <div className="ka-between border-t bg-muted/50 p-6 capitalize">
+                            <span>{label(r.shipping_status)}</span>{' '}
+                            {[r.courier, r.waybill_id]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </div>
                     </section>
                     <section className="ka-card overflow-hidden">
-                        <div className="space-y-3 p-6">
-                            <h2 className="mb-6">
-                                Order Summary {badge(r.payment)}
-                            </h2>
+                        <div className="space-y-4 p-6">
+                            <h2>Order Summary</h2>
                             {[
                                 [
                                     'Subtotal',
-                                    r.amount + ' item',
-                                    '$' + (r.price * r.amount).toFixed(2),
+                                    r.items.reduce(
+                                        (sum, i) => sum + i.quantity,
+                                        0,
+                                    ) + ' items',
+                                    money(r.subtotal),
                                 ],
                                 [
                                     'Discount',
-                                    'New customer',
-                                    '-$' + discount.toFixed(2),
+                                    r.voucher_code,
+                                    money(-Number(r.discount_amount)),
                                 ],
-                                ['Shipping', 'Free shipping', '$0.00'],
-                                ['Total', '', '$' + total],
-                                [
-                                    'Paid by customer',
-                                    '',
-                                    r.payment === 'Paid'
-                                        ? '$' + total
-                                        : '$0.00',
-                                ],
+                                ['Shipping', '', money(r.shipping_cost)],
+                                ['Service fee', '', money(r.service_fee)],
+                                ['Total', '', money(r.grand_total)],
                             ].map(([k, v, f]) => (
                                 <p
                                     key={k}
                                     className={
                                         'flex gap-3 ' +
                                         (k === 'Total'
-                                            ? 'border-t pt-3 text-base font-bold'
+                                            ? 'border-t pt-3 text-base font-semibold'
                                             : '')
                                     }
                                 >
                                     <span className="min-w-24">{k}</span>
                                     {v}
-                                    <span className="ml-auto">{f}</span>
+                                    <span
+                                        className={
+                                            k === 'Discount'
+                                                ? 'ml-auto font-medium text-red-600'
+                                                : k === 'Total'
+                                                  ? 'ml-auto'
+                                                  : 'ml-auto font-medium'
+                                        }
+                                    >
+                                        {f}
+                                    </span>
                                 </p>
                             ))}
                         </div>
-                        <div className="ka-between border-t bg-muted/50 p-6">
-                            <span className="text-muted-foreground">
-                                Review your order at a glance on the Order
-                                Summary page.
-                            </span>
-                            <div className="flex gap-2">
-                                <button
-                                    className="ka-btn"
-                                    onClick={() => notify('Invoice simulated')}
-                                >
-                                    Send invoice
-                                </button>
-                                <button
-                                    disabled={!r.amount}
-                                    className="ka-btn primary"
-                                    onClick={() => {
-                                        update({ payment: 'Paid' });
-                                        notify('Demo payment collected');
-                                    }}
-                                >
-                                    Collect payment
-                                </button>
-                            </div>
-                        </div>
                     </section>
-                    <section className="ka-card space-y-4 p-6">
-                        <h2>Timeline</h2>
-                        <p>JS John Smith</p>
-                        {comments.map((c, i) => (
-                            <p key={i}>{c}</p>
-                        ))}
-                        <textarea
-                            className="ka-input h-24 w-full p-3"
-                            placeholder="Leave a comment…"
-                            aria-label="Leave a comment"
-                            onKeyDown={(e) => {
-                                if (
-                                    e.key === 'Enter' &&
-                                    !e.shiftKey &&
-                                    e.currentTarget.value.trim()
-                                ) {
-                                    e.preventDefault();
-                                    post([...comments, e.currentTarget.value]);
-                                    e.currentTarget.value = '';
-                                }
-                            }}
-                        />
-                    </section>
+                    <OrderTimeline order={r} />
                 </div>
-                <div className="min-w-0 space-y-4">
+                <div className="min-w-0 space-y-4 break-words">
                     <section className="ka-card p-6">
-                        {heading('Notes')}
-                        <p className="mt-8 text-muted-foreground">
-                            {notes.Notes}
+                        <h2>Notes</h2>
+                        <p className="mt-3 whitespace-pre-line">
+                            {r.notes || 'No notes'}
                         </p>
                     </section>
                     <section className="ka-card space-y-3 p-6">
                         <h2>Customers</h2>
                         <p>
-                            <User size={16} className="inline" /> Jane Doe
-                        </p>
-                        <p>No orders</p>
-                        <p className="text-muted-foreground">
-                            Customer is tax-exempt
+                            <User size={16} className="inline" />{' '}
+                            {r.customer_name}
                         </p>
                     </section>
                     <section className="ka-card divide-y px-6">
-                        {Object.keys(notes)
-                            .slice(1)
-                            .map((k) => (
-                                <div key={k} className="py-4">
-                                    {heading(k)}
-                                    <p className="mt-2 break-words whitespace-pre-line text-muted-foreground">
-                                        {k === 'Contact Information' && (
-                                            <Mail
-                                                size={16}
-                                                className="inline"
-                                            />
-                                        )}{' '}
-                                        {notes[k]}
+                        <div className="space-y-2 py-6">
+                            <h2>Contact Information</h2>
+                            <p>
+                                <Mail size={16} className="inline" />{' '}
+                                {r.customer_email}
+                            </p>
+                            <p>
+                                <Phone
+                                    size={16}
+                                    className="inline"
+                                    aria-hidden
+                                />{' '}
+                                {r.customer_phone}
+                            </p>
+                        </div>
+                        <div className="space-y-2 py-6">
+                            <h2>Shipping address</h2>
+                            {address ? (
+                                <>
+                                    <p>
+                                        {address.recipient_name} ·{' '}
+                                        {address.recipient_phone}
                                     </p>
-                                    {k === 'Shipping address' && (
-                                        <a
-                                            className="ka-btn mt-2"
-                                            href={
-                                                'https://maps.google.com/?q=' +
-                                                encodeURIComponent(notes[k])
-                                            }
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            <Map />
-                                            View Map
-                                        </a>
-                                    )}
-                                </div>
-                            ))}
+                                    <p>{destination}</p>
+                                    <a
+                                        className="ka-btn mt-2"
+                                        href={
+                                            'https://maps.google.com/?q=' +
+                                            encodeURIComponent(destination)
+                                        }
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <Map />
+                                        View Map
+                                    </a>
+                                </>
+                            ) : (
+                                '—'
+                            )}
+                        </div>
                     </section>
-                    <section className="ka-card space-y-5 p-6">
-                        <h2>Conversion summary</h2>
-                        <p>
-                            There aren't any conversion details available for
-                            this order.
-                        </p>
-                        <details>
-                            <summary>Learn more</summary>Conversion details
-                            require a tracked visit.
-                        </details>
-                    </section>
-                    <section className="ka-card space-y-4 p-6">
-                        <h2>Fraud analysis</h2>
-                        <p>◉ Low ◉ Medium High</p>
-                        <p>Recommendation: Fulfill order</p>
-                        <p className="text-muted-foreground">
-                            There is a low chance that you will receive a
-                            chargeback on this order.
-                        </p>
-                    </section>
+                    {r.shipping_issue && (
+                        <section className="ka-card space-y-4 p-6">
+                            <h2>Shipping issue</h2>
+                            <p>{r.shipping_issue.description}</p>
+                        </section>
+                    )}
                 </div>
             </div>
-            {editing && (
-                <Modal title={editing} close={() => edit('')}>
-                    {editing === 'Shipping label' ? (
-                        <pre>{notes['Shipping address']}</pre>
-                    ) : editing === 'Remove item' ? (
-                        <button
-                            className="ka-btn primary"
-                            onClick={() => {
-                                update({
-                                    status: 'Cancelled',
-                                    amount: 0,
-                                    payment: 'Voided',
-                                });
-                                edit('');
-                            }}
-                        >
-                            Remove and cancel order
-                        </button>
-                    ) : (
-                        <form
-                            className="grid gap-4"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                save({
-                                    ...notes,
-                                    [editing]: String(
-                                        new FormData(e.currentTarget).get(
-                                            'value',
-                                        ),
-                                    ),
-                                });
-                                edit('');
-                            }}
-                        >
-                            <textarea
-                                name="value"
-                                aria-label={editing}
-                                defaultValue={notes[editing]}
-                                className="ka-input h-36 p-4"
-                            />
-                            <button className="ka-btn primary">Save</button>
-                        </form>
-                    )}
-                </Modal>
-            )}
         </>
+    );
+}
+
+const stages = [
+    ['Paid', CreditCard],
+    ['Process', Package],
+    ['Shipped', Truck],
+    ['Delivered', PackageCheck],
+    ['Completed', Check],
+] as const;
+
+function OrderTimeline({ order }: { order: Order }) {
+    const { current, times, cancellation, cancelledAt } = orderTimeline(order);
+    const stop = cancellation ? Math.max(0, current) : -1;
+    const reasons = order.status_history.filter((h) => h.reason);
+
+    return (
+        <section className="ka-card min-w-0 space-y-5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2>Timeline</h2>
+                <span className="text-xs text-muted-foreground">
+                    {orderDate(order.created_at)}
+                </span>
+            </div>
+            <div className="@container overflow-x-auto py-1">
+                <ol aria-label="Order progress" className="flex min-w-[310px]">
+                    {stages.map(([name, Icon], i) => {
+                        const stopped = i === stop;
+                        const reached = i <= current;
+                        const time = times[i];
+
+                        return (
+                            <li
+                                key={name}
+                                aria-current={
+                                    i === (cancellation ? stop : current)
+                                        ? 'step'
+                                        : undefined
+                                }
+                                className="relative flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
+                            >
+                                {i > 0 && (
+                                    <span
+                                        aria-hidden
+                                        className={
+                                            'absolute top-4 right-1/2 h-0.5 w-full @md:top-5 ' +
+                                            (reached
+                                                ? 'bg-primary'
+                                                : 'bg-border')
+                                        }
+                                    />
+                                )}
+                                <span
+                                    className={
+                                        'relative z-10 grid size-8 place-items-center rounded-full ring-4 ring-background @md:size-10 ' +
+                                        (stopped
+                                            ? 'bg-red-600 text-white'
+                                            : reached
+                                              ? 'bg-primary text-primary-foreground'
+                                              : 'bg-muted text-muted-foreground')
+                                    }
+                                >
+                                    {stopped ? (
+                                        <X size={20} />
+                                    ) : (
+                                        <Icon size={18} />
+                                    )}
+                                </span>
+                                <span
+                                    className={
+                                        'text-[11px] font-medium @md:text-sm ' +
+                                        (stopped
+                                            ? 'text-red-700'
+                                            : reached
+                                              ? ''
+                                              : 'text-muted-foreground')
+                                    }
+                                >
+                                    {name}
+                                    <span className="sr-only">
+                                        {stopped
+                                            ? ' cancelled'
+                                            : reached
+                                              ? ' reached'
+                                              : ' pending'}
+                                    </span>
+                                </span>
+                                {time && (
+                                    <time
+                                        dateTime={time}
+                                        className="text-xs leading-4 text-muted-foreground"
+                                    >
+                                        {new Date(time).toLocaleDateString(
+                                            'en-GB',
+                                            { day: 'numeric', month: 'short' },
+                                        )}
+                                        <br />
+                                        {new Date(time).toLocaleTimeString(
+                                            'en-GB',
+                                            {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            },
+                                        )}
+                                    </time>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
+            {cancellation && (
+                <div className="flex items-center gap-3 rounded-2xl bg-red-50 px-4 py-3 text-red-800">
+                    <CircleX className="size-5 shrink-0" />
+                    <div>
+                        <p className="font-medium">
+                            {cancellation} cancelled{' '}
+                            {current < 0
+                                ? 'before payment'
+                                : [
+                                      'after payment',
+                                      'during processing',
+                                      'in transit',
+                                      'after delivery',
+                                      'after completion',
+                                  ][current]}
+                        </p>
+                        {cancelledAt && (
+                            <time className="text-xs" dateTime={cancelledAt}>
+                                {date(cancelledAt)}
+                            </time>
+                        )}
+                    </div>
+                </div>
+            )}
+            {reasons.map((h) => (
+                <p
+                    key={h.id}
+                    className="text-sm break-words text-muted-foreground"
+                >
+                    {date(h.created_at)} · {label(h.status ?? '')} · {h.reason}
+                </p>
+            ))}
+        </section>
     );
 }

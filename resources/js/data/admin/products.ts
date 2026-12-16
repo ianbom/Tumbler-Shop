@@ -1,3 +1,17 @@
+export function productStatus({
+    stock,
+    publication,
+}: {
+    stock: number;
+    publication?: string;
+}) {
+    if (publication === 'Archived') {
+        return 'Archived';
+    }
+
+    return stock === 0 ? 'Out of Stock' : stock <= 5 ? 'Low Stock' : 'In Stock';
+}
+
 export const products = [
     {
         id: 1,
@@ -10,7 +24,6 @@ export const products = [
         rating: 4.9,
         reviews: 778,
         stock: 45,
-        status: 'In Stock',
     },
     {
         id: 2,
@@ -23,7 +36,6 @@ export const products = [
         rating: 4,
         reviews: 512,
         stock: 28,
-        status: 'In Stock',
     },
     {
         id: 3,
@@ -36,7 +48,6 @@ export const products = [
         rating: 4.5,
         reviews: 341,
         stock: 5,
-        status: 'Low Stock',
     },
     {
         id: 4,
@@ -49,7 +60,6 @@ export const products = [
         rating: 4.2,
         reviews: 264,
         stock: 0,
-        status: 'Out of Stock',
     },
     {
         id: 5,
@@ -62,7 +72,6 @@ export const products = [
         rating: 4.7,
         reviews: 689,
         stock: 32,
-        status: 'In Stock',
     },
     {
         id: 6,
@@ -75,7 +84,6 @@ export const products = [
         rating: 4.8,
         reviews: 923,
         stock: 18,
-        status: 'In Stock',
     },
     {
         id: 7,
@@ -88,7 +96,6 @@ export const products = [
         rating: 3.9,
         reviews: 187,
         stock: 3,
-        status: 'Low Stock',
     },
     {
         id: 8,
@@ -101,7 +108,6 @@ export const products = [
         rating: 4.4,
         reviews: 456,
         stock: 0,
-        status: 'Out of Stock',
     },
     {
         id: 9,
@@ -114,7 +120,6 @@ export const products = [
         rating: 3.6,
         reviews: 142,
         stock: 22,
-        status: 'In Stock',
     },
     {
         id: 10,
@@ -127,7 +132,6 @@ export const products = [
         rating: 3.2,
         reviews: 98,
         stock: 15,
-        status: 'In Stock',
     },
     {
         id: 11,
@@ -140,7 +144,6 @@ export const products = [
         rating: 4.6,
         reviews: 305,
         stock: 8,
-        status: 'Low Stock',
     },
     {
         id: 12,
@@ -153,6 +156,9 @@ export const products = [
         rating: 4.1,
         reviews: 274,
         stock: 25,
-        status: 'In Stock',
     },
-];
+].map((product) => ({
+    ...product,
+    sku: 'KNY-' + String(product.id).padStart(4, '0'),
+    created: new Date(2026, 11, 17 - product.id).getTime(),
+}));

@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Hidden(['analytics_snapshot'])]
 #[Fillable([
+    'analytics_snapshot',
     'order_id',
     'product_id',
     'product_variant_id',
@@ -46,6 +49,7 @@ class OrderItem extends Model
     protected function casts(): array
     {
         return [
+            'analytics_snapshot' => 'array',
             'height' => 'integer',
             'length' => 'integer',
             'price' => 'decimal:2',

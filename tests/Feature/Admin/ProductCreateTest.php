@@ -79,7 +79,7 @@ it('creates a product with images, variants, and stock logs from the admin form 
         ->color_hex->toBe('#000000')
         ->size->toBe('M')
         ->stock->toBe(12)
-        ->reserved_stock->toBe(2)
+        ->reserved_stock->toBe(0)
         ->is_active->toBeTrue();
 
     expect((float) $variant->regular_price)->toBe(15000.00);
@@ -101,7 +101,7 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'regular_price' => 15000,
         'sale_price' => 12000,
         'stock' => 12,
-        'reserved_stock' => 2,
+        'reserved_stock' => 0,
         'weight' => 510,
         'length' => 31,
         'width' => 26,
@@ -119,6 +119,47 @@ it('creates a product with images, variants, and stock logs from the admin form 
         'reference_type' => 'manual_adjustment',
         'note' => 'Initial variant stock.',
     ]);
+});
+
+it('republishes an archived product only when it is ready for the storefront', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+    $category = Category::create(['name' => 'Bottle', 'slug' => 'bottle', 'is_active' => true]);
+    $this->post(route('admin.products.store'), productPayload($category))->assertSessionHasNoErrors();
+    $product = Product::sole();
+    $this->from(route('admin.products.index'));
+    $this->post(route('admin.products.archive', $product))->assertSessionHasNoErrors();
+    expect($product->refresh()->status)->toBe('archived');
+    $this->post(route('admin.products.publish', $product))->assertSessionHasNoErrors()->assertRedirect(route('admin.products.index'));
+    expect($product->refresh()->status)->toBe('published');
+
+    $this->post(route('admin.products.archive', $product));
+    $product->variants()->update(['is_active' => false]);
+    $this->post(route('admin.products.publish', $product))->assertSessionHasErrors('product');
+    expect($product->refresh()->status)->toBe('archived');
+});
+
+it('publishes selected drafts and archives atomically and opens their storefront detail', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+    $category = Category::create(['name' => 'Bottle', 'slug' => 'bottle', 'is_active' => true]);
+    foreach (['draft', 'archived'] as $status) {
+        $data = productPayload($category);
+        $data['sku'] = $status;
+        $data['slug'] = 'bottle-'.$status;
+        $data['status'] = $status;
+        $data['variants'][0]['sku'] = $status.'-black';
+        $this->post(route('admin.products.store'), $data)->assertSessionHasNoErrors();
+    }
+    $ids = Product::orderBy('id')->pluck('id')->all();
+    $invalid = Product::create(['name' => 'Empty', 'slug' => 'empty', 'status' => 'draft']);
+    $this->post(route('admin.products.bulk'), ['action' => 'publish', 'ids' => [...$ids, $invalid->id]])
+        ->assertSessionHasErrors('product');
+    expect(Product::whereKey($ids)->orderBy('id')->pluck('status')->all())->toBe(['draft', 'archived']);
+    $this->post(route('admin.products.bulk'), ['action' => 'publish', 'ids' => $ids])->assertSessionHasNoErrors();
+    expect(Product::whereKey($ids)->where('status', 'published')->count())->toBe(2);
+    $this->get(route('admin.products.show', $ids[0]))->assertRedirect('/detail?product=bottle-draft');
+    $this->get('/detail?product=bottle-draft')->assertOk();
 });
 
 /**

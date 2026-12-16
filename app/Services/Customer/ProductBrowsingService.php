@@ -9,6 +9,9 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Closure;
+use Dom\Element;
+use Dom\HTMLDocument;
+use Dom\Node;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -276,6 +279,46 @@ class ProductBrowsingService
         ];
     }
 
+    private function descriptionHtml(?string $html): ?string
+    {
+        if (! $html || ! preg_match('/<\/?[a-z][^>]*>/i', $html)) {
+            return $html;
+        }
+
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+
+        return $this->descriptionChildren($document->body);
+    }
+
+    private function descriptionChildren(Node $parent): string
+    {
+        $html = '';
+        foreach ($parent->childNodes as $node) {
+            if ($node->nodeType === XML_TEXT_NODE) {
+                $html .= e($node->textContent);
+
+                continue;
+            }
+            if (! $node instanceof Element || in_array($node->localName, ['script', 'style', 'iframe', 'svg', 'math'], true)) {
+                continue;
+            }
+
+            $tag = $node->localName;
+            $content = $this->descriptionChildren($node);
+            if (in_array($tag, ['br', 'hr'], true)) {
+                $html .= "<{$tag}>";
+            } elseif (in_array($tag, ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'mark', 'code', 'pre', 'blockquote', 'ol', 'ul', 'li'], true)) {
+                $html .= "<{$tag}>{$content}</{$tag}>";
+            } elseif ($tag === 'a' && preg_match('~^https?://~i', $href = trim($node->getAttribute('href') ?? ''))) {
+                $html .= '<a href="'.e($href).'" target="_blank" rel="noopener noreferrer">'.$content.'</a>';
+            } else {
+                $html .= $content;
+            }
+        }
+
+        return $html;
+    }
+
     private function productDetail(Product $product, ?User $user = null): array
     {
         $variants = $product->variants;
@@ -297,7 +340,7 @@ class ProductBrowsingService
 
         return [
             ...$this->productCard($product),
-            'description' => $product->description,
+            'description' => $this->descriptionHtml($product->description),
             'images' => $images,
             'variants' => $variants
                 ->map(fn ($variant) => [

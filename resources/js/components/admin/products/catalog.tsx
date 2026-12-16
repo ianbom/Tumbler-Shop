@@ -1,13 +1,10 @@
-import { Link } from '@inertiajs/react';
-import { Download, Search, Star } from 'lucide-react';
+import { Download, Star } from 'lucide-react';
 import { useState } from 'react';
 import { exportRows, notify, useDemo } from '@/components/admin/demo';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { products } from '@/data/admin/products';
-import { show } from '@/routes/admin/products';
+import { products, productStatus } from '@/data/admin/products';
 
 export type Product = (typeof products)[number] & {
-    sku?: string;
     barcode?: string;
     description?: string;
     images?: string[];
@@ -18,32 +15,17 @@ export type Product = (typeof products)[number] & {
 };
 export const useProducts = () => useDemo<Product[]>('products', products);
 export const money = (n: number) => '$' + n.toFixed(2);
-export function downloadProducts(items: Product[], format = 'csv') {
-    if (format === 'csv') {
-        exportRows('products', [
-            ['Product', 'Category', 'Price', 'Stock', 'Status'],
-            ...items.map((p) => [
-                p.productName,
-                p.category,
-                p.price,
-                p.stock,
-                p.status,
-            ]),
-        ]);
-
-        return;
-    }
-
-    const url = URL.createObjectURL(
-        new Blob([JSON.stringify(items, null, 2)], {
-            type: 'application/json',
-        }),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'products.' + format;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+function downloadProducts(items: Product[]) {
+    exportRows('products', [
+        ['Product', 'Category', 'Price', 'Stock', 'Status'],
+        ...items.map((p) => [
+            p.productName,
+            p.category,
+            p.price,
+            p.stock,
+            productStatus(p),
+        ]),
+    ]);
 }
 export function ExportButton({ items }: { items: Product[] }) {
     return (
@@ -51,36 +33,6 @@ export function ExportButton({ items }: { items: Product[] }) {
             <Download size={16} />
             Export
         </button>
-    );
-}
-export function SearchBox({
-    value,
-    set,
-    placeholder = 'Search',
-    wide = false,
-}: {
-    value: string;
-    set: (s: string) => void;
-    placeholder?: string;
-    wide?: boolean;
-}) {
-    return (
-        <label
-            className={
-                'flex h-9 max-w-full items-center gap-2 rounded-full bg-muted px-3 text-muted-foreground ' +
-                (wide ? 'w-80' : 'w-50')
-            }
-        >
-            <Search size={16} />
-            <input
-                type="search"
-                aria-label={placeholder}
-                placeholder={placeholder}
-                className="min-w-0 flex-1 bg-transparent outline-none"
-                value={value}
-                onChange={(e) => set(e.target.value)}
-            />
-        </label>
     );
 }
 export function Stars({ value = 5 }: { value?: number }) {
@@ -130,14 +82,6 @@ export function Overview({
             >
                 <SheetTitle>Product Overview</SheetTitle>
                 {product && (
-                    <Link
-                        className="text-primary underline"
-                        href={show(product.id)}
-                    >
-                        Open in full view
-                    </Link>
-                )}
-                {product && (
                     <>
                         <img
                             className="max-h-56 w-full rounded-xl object-cover"
@@ -168,7 +112,7 @@ export function Overview({
                         <p>
                             {product.description ||
                                 product.productName + ' by ' + product.brand}
-                            {expanded && ' · ' + product.status}
+                            {expanded && ' · ' + productStatus(product)}
                         </p>
                         <button
                             className="self-start underline"
@@ -249,11 +193,6 @@ export function Overview({
                                                       stock,
                                                       price,
                                                       productName,
-                                                      status: !stock
-                                                          ? 'Out of Stock'
-                                                          : stock <= 5
-                                                            ? 'Low Stock'
-                                                            : 'In Stock',
                                                   }
                                                 : row,
                                         ),

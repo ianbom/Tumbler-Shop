@@ -11,18 +11,8 @@ test('admin demo pages load without shop or business props', function () {
     $this->get('/admin')->assertRedirect('/admin/dashboard');
 
     foreach ([
-        'dashboard' => 'dashboard',
-        'products' => 'products/index',
-        'products/create' => 'products/create',
-        'products/1' => 'products/show',
-        'orders' => 'orders/index',
-        'orders/ORD0001' => 'orders/show',
         'filters' => 'filters/index',
-        'customers' => 'customers/index',
-        'customers/detail' => 'customers/detail',
-        'analytics' => 'analytics/index',
         'messages' => 'messages/index',
-        'settings' => 'settings/index',
     ] as $uri => $component) {
         $this->get('/admin/'.$uri)->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('admin/'.$component)
@@ -33,11 +23,12 @@ test('admin demo pages load without shop or business props', function () {
         );
     }
 
-    $this->post('/admin/products')->assertMethodNotAllowed();
+    $this->get('/admin/products/999999')->assertNotFound();
     $this->get('/admin/orders/1')->assertNotFound();
     $this->get('/admin-old/dashboard')->assertNotFound();
-    $this->get('/admin/settings/profile')->assertRedirect('/settings/profile');
-    $this->get('/settings/profile')->assertOk();
+    foreach (['/settings/profile', '/settings/security', '/admin/settings/profile', '/admin/settings/security'] as $removed) {
+        $this->get($removed)->assertNotFound();
+    }
 });
 
 test('admin demo excludes guests, customers and inactive admins', function () {
@@ -45,5 +36,6 @@ test('admin demo excludes guests, customers and inactive admins', function () {
     foreach ([['customer', true], ['admin', false]] as [$role, $active]) {
         $this->actingAs(User::factory()->create(['role' => $role, 'is_active' => $active]))
             ->get('/admin/products')->assertForbidden();
+        $this->post('/admin/products/bulk', ['ids' => [1], 'action' => 'delete'])->assertForbidden();
     }
 });

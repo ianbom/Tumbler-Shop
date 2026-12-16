@@ -7,71 +7,75 @@ use App\Enums\PaymentStatus;
 use App\Enums\ShippingStatus;
 use App\Models\AdminActivityLog;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Shipment;
 use App\Models\StockLog;
 use App\Services\Integrations\DokuService;
 use App\Services\Notifications\NotificationService;
-use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrderManagementService
 {
-    use ResolvesAdminPagination;
-
     public function __construct(private readonly NotificationService $notifications) {}
 
-    public function indexData(Request $request): array
+    public function listing(array $filters): Builder
     {
-        $filters = [
-            'search' => $request->string('search')->toString(),
-            'payment_status' => $request->string('payment_status')->toString(),
-            'order_status' => $request->string('order_status')->toString(),
-            'shipping_status' => $request->string('shipping_status')->toString(),
-            'courier' => $request->string('courier')->toString(),
-            'voucher_code' => $request->string('voucher_code')->toString(),
-            'date_from' => $request->string('date_from')->toString(),
-            'date_to' => $request->string('date_to')->toString(),
-            'sort' => $request->string('sort')->toString(),
-            'direction' => $request->string('direction')->toString(),
+        $first = OrderItem::query()->whereColumn('order_id', 'orders.id')->oldest('id')->limit(1);
+        $columns = [
+            'id' => 'order_number', 'date' => 'created_at', 'price' => 'grand_total',
+            'amount' => 'amount', 'payment' => 'payment_status', 'status' => 'order_status', 'product' => 'product',
         ];
-        $sort = in_array($filters['sort'], ['date', 'customer'], true) ? $filters['sort'] : 'date';
-        $direction = $filters['direction'] === 'asc' ? 'asc' : 'desc';
-        $filters['sort'] = $sort;
-        $filters['direction'] = $direction;
 
+        return Order::query()
+            ->select(['id', 'order_number', 'created_at', 'grand_total', 'payment_status', 'order_status'])
+            ->addSelect(['product' => (clone $first)->select('product_name'), 'image' => $first->select('product_image_url')])
+            ->withSum('items as amount', 'quantity')
+            ->withCount('items')
+            ->when(filled($filters['search']), function ($query) use ($filters) {
+                $term = '%'.ltrim($filters['search'], '#').'%';
+                $query->where(fn ($q) => $q->where('order_number', 'like', $term)
+                    ->orWhereHas('items', fn ($items) => $items->where('product_name', 'like', $term)));
+            })
+            ->when($filters['status'], fn ($q, $status) => $q->where('order_status', $status))
+            ->when($filters['payment'], fn ($q, $payment) => $q->whereIn('payment_status', $payment === 'Paid'
+                ? [PaymentStatus::Paid->value] : ['pending', 'expired', 'failed', 'cancelled']))
+            ->orderBy($columns[$filters['sort']], $filters['direction'])
+            ->orderByDesc('id');
+    }
+
+    public function listRow(Order $order): array
+    {
         return [
-            'orders' => Order::query()
-                ->with('shipment:id,order_id,courier_company,courier_type,waybill_id')
-                ->when($filters['search'] !== '', fn ($query) => $query->where(fn ($query) => $query
-                    ->where('order_number', 'like', "%{$filters['search']}%")
-                    ->orWhere('customer_name', 'like', "%{$filters['search']}%")
-                    ->orWhere('customer_email', 'like', "%{$filters['search']}%")
-                    ->orWhere('customer_phone', 'like', "%{$filters['search']}%")))
-                ->when($filters['payment_status'] !== '', fn ($query) => $query->where('payment_status', $filters['payment_status']))
-                ->when($filters['order_status'] !== '', fn ($query) => $query->where('order_status', $filters['order_status']))
-                ->when($filters['shipping_status'] !== '', fn ($query) => $query->where('shipping_status', $filters['shipping_status']))
-                ->when($filters['voucher_code'] !== '', fn ($query) => $query->where('voucher_code', $filters['voucher_code']))
-                ->when($filters['date_from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $filters['date_from']))
-                ->when($filters['date_to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $filters['date_to']))
-                ->when($filters['courier'] !== '', fn ($query) => $query->whereHas('shipment', fn ($query) => $query->where('courier_company', $filters['courier'])))
-                ->when($sort === 'date', fn ($query) => $query->orderBy('created_at', $direction))
-                ->when($sort === 'customer', fn ($query) => $query->orderBy('customer_name', $direction))
-                ->orderByDesc('id')
-                ->paginate($this->perPage($request))
-                ->withQueryString()
-                ->through(fn (Order $order): array => $this->row($order)),
-            'filters' => $filters,
-            'options' => $this->options(),
-            'stats' => [
-                'total' => Order::query()->count(),
-                'new_orders' => Order::query()->where('order_status', 'pending_payment')->count(),
-                'processing' => Order::query()->where('order_status', 'processing')->count(),
-                'shipped' => Order::query()->where('shipping_status', ShippingStatus::InTransit->value)->count(),
-                'completed' => Order::query()->where('order_status', OrderStatus::Completed->value)->count(),
-                'cancelled' => Order::query()->where('order_status', OrderStatus::Cancelled->value)->count(),
-            ],
+            'key' => $order->id,
+            'id' => $order->order_number,
+            'product' => ($order->product ?? '—').($order->items_count > 1 ? ' +'.($order->items_count - 1) : ''),
+            'image' => $order->image,
+            'date' => $order->created_at?->format('d M Y'),
+            'price' => (float) $order->grand_total,
+            'amount' => (int) $order->amount,
+            'payment' => Str::headline($order->payment_status),
+            'status' => Str::headline($order->order_status),
         ];
+    }
+
+    public function metrics(string $period): array
+    {
+        $days = ['Week' => 7, 'Month' => 30, 'Year' => 365][$period];
+        $start = today()->subDays($days - 1);
+        $counts = Order::query()->where('created_at', '>=', $start->copy()->subDays($days))
+            ->selectRaw('order_status, count(*) as total, sum(case when created_at >= ? then 1 else 0 end) as current_count', [$start])
+            ->groupBy('order_status')->get();
+
+        return collect([null, 'pending_payment', 'completed', 'cancelled'])->map(function ($status) use ($counts) {
+            $rows = $status ? $counts->where('order_status', $status) : $counts;
+            $current = (int) $rows->sum('current_count');
+            $previous = $rows->sum('total') - $current;
+
+            return ['count' => $current, 'change' => $previous ? round(100 * ($current - $previous) / $previous, 1) : null];
+        })->all();
     }
 
     public function detailData(Order $order): array
@@ -218,6 +222,9 @@ class OrderManagementService
             'cancelled_at' => $order->cancelled_at?->toISOString(),
             'expired_at' => $order->expired_at?->toISOString(),
             'completed_at' => $order->completed_at?->toISOString(),
+            'shipped_at' => $order->shipment?->shipped_at?->toISOString(),
+            'delivered_at' => $order->shipment?->delivered_at?->toISOString(),
+            'shipment_cancelled_at' => $order->shipment?->cancelled_at?->toISOString(),
             'no_return_refund_agreed' => $order->no_return_refund_agreed,
             'no_return_refund_agreed_at' => $order->no_return_refund_agreed_at?->toISOString(),
             'items' => $order->items->map(fn ($item): array => [

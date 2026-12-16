@@ -1,5 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EmailNotificationController;
+use App\Http\Controllers\Admin\FlashSaleController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductVariantController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Customer\AddressController;
@@ -75,20 +86,39 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => to_route('admin.dashboard'))->name('home');
-    Route::inertia('dashboard', 'admin/dashboard')->name('dashboard');
-    Route::inertia('products', 'admin/products/index')->name('products.index');
-    Route::inertia('products/create', 'admin/products/create')->name('products.create');
-    Route::get('products/{id}', fn (string $id) => inertia('admin/products/show', ['id' => $id]))
-        ->whereNumber('id')->name('products.show');
-    Route::inertia('orders', 'admin/orders/index')->name('orders.index');
-    Route::get('orders/{id}', fn (string $id) => inertia('admin/orders/show', ['id' => $id]))
-        ->where('id', 'ORD[0-9]+')->name('orders.show');
+    Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::post('products/bulk', [AdminProductController::class, 'bulk'])->name('products.bulk');
+    Route::resource('flash-sales', FlashSaleController::class)
+        ->parameters(['flash-sales' => 'flashSale'])->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('vouchers', VoucherController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update']);
+    Route::get('product-variants', [ProductVariantController::class, 'index'])->name('product-variants.index');
+    Route::resource('products', AdminProductController::class);
+    Route::post('products/{product}/archive', [AdminProductController::class, 'archive'])->name('products.archive');
+    Route::post('products/{product}/publish', [AdminProductController::class, 'publish'])->name('products.publish');
+    Route::resource('email-notifications', EmailNotificationController::class)
+        ->parameters(['email-notifications' => 'emailNotification'])
+        ->except('show');
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::inertia('filters', 'admin/filters/index')->name('filters.index');
-    Route::inertia('customers', 'admin/customers/index')->name('customers.index');
-    Route::inertia('customers/detail', 'admin/customers/detail')->name('customers.detail');
-    Route::inertia('analytics', 'admin/analytics/index')->name('analytics.index');
+    Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/detail', [AdminCustomerController::class, 'show'])->name('customers.detail');
+    Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
+    Route::patch('customers/{customer}', [AdminCustomerController::class, 'update'])->whereNumber('customer')->name('customers.update');
+    Route::patch('customers/{customer}/status', [AdminCustomerController::class, 'status'])->whereNumber('customer')->name('customers.status');
+    Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+    Route::post('analytics/costs', [AnalyticsController::class, 'costs'])->name('analytics.costs');
     Route::inertia('messages', 'admin/messages/index')->name('messages.index');
-    Route::inertia('settings', 'admin/settings/index')->name('settings.index');
+    Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    foreach (['store', 'payment', 'shipping', 'contact'] as $section) {
+        Route::get('settings/'.$section, [AdminSettingController::class, 'index'])
+            ->defaults('section', $section === 'contact' ? 'store' : $section)->name('settings.'.$section);
+    }
+    Route::post('settings/account', [AdminSettingController::class, 'account'])->middleware('throttle:6,1')->name('settings.account');
+    Route::delete('settings/account', [ProfileController::class, 'destroy'])->middleware(['verified', 'throttle:6,1'])->name('settings.account.destroy');
+    Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    Route::get('settings/areas', [AdminSettingController::class, 'areas'])->middleware('throttle:30,1')->name('settings.areas');
 });
 
 require __DIR__.'/settings.php';

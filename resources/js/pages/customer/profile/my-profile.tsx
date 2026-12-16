@@ -94,7 +94,7 @@ export default function MyProfile() {
             ...data,
             _method: 'patch',
         }));
-        profileForm.post(ProfileController.update['/my-profile'].url(), {
+        profileForm.post(ProfileController.update.url(), {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {

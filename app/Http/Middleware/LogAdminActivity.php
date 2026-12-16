@@ -43,7 +43,7 @@ class LogAdminActivity
      */
     private function safeNewValues(Request $request): array
     {
-        return $this->sanitizeForJson($request->except(['password', 'password_confirmation', '_token']));
+        return $this->sanitizeForJson($request->except(['current_password', 'password', 'password_confirmation', '_token']));
     }
 
     /**

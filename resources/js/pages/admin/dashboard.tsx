@@ -1,53 +1,84 @@
-import { Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Banknote,
     CalendarDays,
     ChartColumn,
-    ChevronDown,
-    ChevronRight,
-    Download,
     ShoppingCart,
     Tag,
-    TrendingUp,
-    Users,
-    DollarSign,
-    Crown,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
     Area,
     AreaChart,
-    Bar,
-    BarChart,
-    CartesianGrid,
-    Pie,
-    PieChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
-import { exportRows, useDemo } from '@/components/admin/demo';
-import { Avatar, Item, Menu, Modal, Stars } from '@/components/admin/shared';
-import {
-    best,
-    comments,
-    countries,
-    days,
-    metrics,
-    months,
-    reviewers,
-    stores,
-} from '@/data/admin/dashboard';
+import { OrderBadge } from '@/components/admin/order-badge';
+import { Menu, Modal, title } from '@/components/admin/shared';
 import admin from '@/routes/admin';
-const red = '#b91c3c';
+
+const money = (value: number) => 'Rp' + value.toLocaleString('id-ID');
+type Item = { id: number; name: string; variant: string; image: string | null };
+type DashboardProps = {
+    today: string;
+    range: [string | null, string];
+    totalOrders: number;
+    revenue: number;
+    average: number;
+    sold: number;
+    series: { date: string; orders: number; revenue: number }[];
+    statuses: Record<string, number>;
+    recent: {
+        id: number;
+        number: string;
+        customer: string;
+        date: string;
+        status: string;
+    }[];
+    best: (Item & { units: number; revenue: number })[];
+    lowStock: (Item & { stock: number; productId: number })[];
+};
+const statusColors: Record<string, string> = {
+    paid: 'bg-sky-500',
+    processing: 'bg-blue-500',
+    shipped: 'bg-violet-500',
+    delivered: 'bg-teal-500',
+    completed: 'bg-emerald-500',
+    cancelled: 'bg-red-400',
+};
+function Product({ item }: { item: Item }) {
+    return (
+        <div className="flex items-center gap-3">
+            {item.image && (
+                <img
+                    alt=""
+                    className="size-11 rounded-lg object-cover"
+                    src={item.image}
+                />
+            )}
+            <div className="min-w-0 font-medium break-words">
+                {item.name}
+                {item.variant && (
+                    <div className="text-sm font-normal text-muted-foreground">
+                        {item.variant}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+const salesBlue = 'hsl(217 91% 60%)';
 const grid = 'grid grid-cols-1 gap-4 lg:grid-cols-3';
 function Widget({
     title,
     children,
     actions,
+    showMenu = true,
 }: {
+    showMenu?: boolean;
     title: string;
     children: ReactNode;
     actions?: ReactNode;
@@ -60,12 +91,14 @@ function Widget({
                 <h2>{title}</h2>
                 <div className="flex items-center gap-2">
                     {actions}
-                    <Menu label={title + ' options'}>
-                        <button onClick={() => open(true)}>View details</button>
-                        <Link href={admin.analytics.index()}>
-                            View analytics
-                        </Link>
-                    </Menu>
+                    {showMenu && (
+                        <Menu label={title + ' options'}>
+                            <button onClick={() => open(true)}>
+                                View details
+                            </button>
+                            <Link href={admin.orders.index()}>View orders</Link>
+                        </Menu>
+                    )}
                 </div>
             </div>
             {children}
@@ -77,68 +110,69 @@ function Widget({
         </section>
     );
 }
+
 function AreaGraph({
-    labels,
-    values,
-    small = false,
+    series,
+    metric,
 }: {
-    labels: string[];
-    values: number[];
-    small?: boolean;
+    series: DashboardProps['series'];
+    metric: 'orders' | 'revenue';
 }) {
-    const name = small ? 'mini' : 'report';
+    const name = useId();
+    const currency = metric === 'revenue';
 
     return (
-        <ResponsiveContainer width="100%" height={small ? 128 : 250}>
-            <AreaChart
-                data={labels.map((label, i) => ({ label, sales: values[i] }))}
-            >
+        <ResponsiveContainer width="100%" height={250}>
+            <AreaChart data={series} margin={{ top: 10, right: 12 }}>
                 <defs>
                     <linearGradient id={name} x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stopColor={red} stopOpacity={0.25} />
-                        <stop offset="100%" stopColor={red} stopOpacity={0} />
+                        <stop
+                            offset="0%"
+                            stopColor={salesBlue}
+                            stopOpacity={0.3}
+                        />
+                        <stop
+                            offset="100%"
+                            stopColor={salesBlue}
+                            stopOpacity={0.05}
+                        />
                     </linearGradient>
                 </defs>
-                {!small && (
-                    <CartesianGrid
-                        vertical={false}
-                        strokeDasharray="4 4"
-                        stroke="#eee"
-                    />
-                )}
+
                 <XAxis
-                    dataKey="label"
+                    dataKey="date"
+                    tickFormatter={(v) => date(v).slice(0, -5)}
                     axisLine={false}
                     tickLine={false}
                     fontSize={12}
+                    minTickGap={24}
                 />
-                {!small && (
-                    <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        fontSize={12}
-                        tickFormatter={(n) => (n ? n + 'h' : '0')}
-                    />
-                )}
-                <Tooltip />
+                <YAxis
+                    width={currency ? 72 : 32}
+                    domain={[0, 'auto']}
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    fontSize={12}
+                    tickFormatter={(n) => (currency ? money(n) : String(n))}
+                />
+                <Tooltip
+                    labelFormatter={(v) => date(String(v))}
+                    formatter={(v) => (currency ? money(Number(v)) : String(v))}
+                />
                 <Area
                     type="monotone"
-                    dataKey="sales"
-                    stroke={red}
+                    dataKey={metric}
+                    name={currency ? 'Revenue' : 'Orders'}
+                    stroke={salesBlue}
                     strokeWidth={2.5}
+                    dot={series.length === 1}
                     fill={'url(#' + name + ')'}
                     isAnimationActive={false}
                 />
             </AreaChart>
         </ResponsiveContainer>
     );
-}
-function day(d: Date) {
-    return [
-        d.getFullYear(),
-        String(d.getMonth() + 1).padStart(2, '0'),
-        String(d.getDate()).padStart(2, '0'),
-    ].join('-');
 }
 function date(v: string) {
     return new Date(v + 'T12:00:00').toLocaleDateString('en-GB', {
@@ -147,568 +181,305 @@ function date(v: string) {
         year: 'numeric',
     });
 }
-export default function Dashboard() {
-    const now = new Date(),
-        start = new Date(now);
-    start.setDate(now.getDate() - 27);
-    const [range, setRange] = useDemo('dates', [day(start), day(now)]);
-    const [dialog, open] = useState(''),
-        [period, set] = useState('Monthly');
-    const series =
-        period === 'Monthly'
-            ? [2, 4, 3, 6, 5, 7, 4]
-            : period === 'Weekly'
-              ? [1, 5, 3, 4, 7, 2, 3]
-              : [5, 7, 2, 4, 6, 3, 8];
-    const span =
-        Math.round((Date.parse(range[1]) - Date.parse(range[0])) / 86400000) +
-        1;
-    const totals = metrics.map(([label, value, delta]) => [
-        label,
-        span === 28
-            ? value
-            : (value.startsWith('$') ? '$' : '') +
-              Math.round(
-                  (+value.replace(/[$,]/g, '') * span) / 28,
-              ).toLocaleString('en-US'),
-        delta,
-    ]);
-    const countriesList = (n: number) =>
-        countries.slice(0, n).map(([code, name, growth, sales]) => (
-            <div className="flex flex-wrap items-center gap-3" key={code}>
-                <img
-                    className="size-10 shrink-0 rounded-full object-cover"
-                    src={'/img/admin/' + code + '.png'}
-                    alt=""
-                />
-                <div className="min-w-0 flex-1">
-                    <p className="font-medium">{name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                        <span
-                            className={
-                                +growth > 0
-                                    ? 'text-emerald-700'
-                                    : 'text-primary'
-                            }
-                        >
-                            {+growth > 0 ? '+' : ''}
-                            {growth}%
-                        </span>{' '}
-                        from last month
-                    </p>
-                </div>
-                <span className="font-medium">+${sales}.00</span>
-            </div>
-        ));
-    const reviews = (n: number) =>
-        reviewers.slice(0, n).map((name, i) => (
-            <div
-                className="flex gap-4 border-b px-2 py-4 last:border-none"
-                key={i}
-            >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-400 font-bold text-white">
-                    {name[0]}
-                </span>
-                <div className="min-w-0 grow">
-                    <div className="ka-between">
-                        <strong>{name}</strong>
-                        <span className="flex gap-2 text-muted-foreground">
-                            <span className="text-amber-400">
-                                <Stars rating={i % 2 ? 4 : 5} />
-                            </span>
-                            ({i % 2 ? 4 : 5})
-                        </span>
-                    </div>
-                    <p className="mt-1 leading-6 text-muted-foreground">
-                        {comments[i % 3 === 0 && i ? 1 : i % 3]}
-                    </p>
-                </div>
-            </div>
-        ));
+export default function Dashboard({
+    today,
+    range,
+    totalOrders,
+    revenue,
+    average,
+    sold,
+    series,
+    statuses,
+    recent,
+    lowStock,
+    best,
+}: DashboardProps) {
+    const [dialog, open] = useState('');
+    const [metric, setMetric] = useState<'orders' | 'revenue'>('revenue');
+    const form = useForm({ date_from: range[0] ?? '', date_to: range[1] });
+    const totals = [
+        { label: 'Total Revenue', value: money(revenue), icon: ChartColumn },
+        { label: 'Total Orders', value: totalOrders, icon: ShoppingCart },
+        { label: 'Average Order Value', value: money(average), icon: Banknote },
+        { label: 'Products Sold', value: sold, icon: Tag },
+    ];
 
     return (
         <>
+            <Head title="Dashboard" />
             <div className="ka-title min-h-14">
                 <div>
-                    <h1>Welcome Toby</h1>
+                    <h1>Dashboard</h1>
                     <p className="mt-1 text-muted-foreground">
-                        {now.toLocaleDateString('en-US', {
-                            weekday: 'long',
-                            month: 'long',
-                            day: 'numeric',
-                        })}{' '}
-                        — Here's what's happening at Kenkay today.
+                        {new Date(today + 'T12:00:00').toLocaleDateString(
+                            'en-US',
+                            {
+                                weekday: 'long',
+                                month: 'long',
+                                day: 'numeric',
+                            },
+                        )}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <button
                         className="ka-btn"
-                        onClick={() => open('Date range')}
+                        onClick={() => {
+                            form.clearErrors();
+                            form.setData({
+                                date_from: range[0] ?? '',
+                                date_to: range[1],
+                            });
+                            open('Date range');
+                        }}
                     >
                         <CalendarDays />
-                        <span className="sr-only sm:not-sr-only">
-                            {date(range[0])} - {date(range[1])}
+                        <span className="sr-only font-normal sm:not-sr-only">
+                            {range[0]
+                                ? date(range[0]) + ' - ' + date(range[1])
+                                : 'All Time'}
                         </span>
-                    </button>
-                    <button
-                        className="ka-btn"
-                        onClick={() =>
-                            exportRows('sales', [
-                                ['Metric', 'Total', 'Change'],
-                                ...totals,
-                            ])
-                        }
-                    >
-                        <Download />
-                        Export
                     </button>
                 </div>
             </div>
-            <div className="ka-card grid divide-y lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-                {totals.map(([label, value, growth], i) => {
-                    const Icon = [ChartColumn, Tag, Banknote, Banknote][i];
-
-                    return (
-                        <div key={label} className="space-y-3 px-6 py-5">
-                            <div className="flex items-center gap-2 font-medium">
-                                <Icon
-                                    size={16}
-                                    className="text-muted-foreground"
-                                />
-                                {label}
-                            </div>
-                            <div className="flex flex-wrap items-baseline gap-x-1 gap-y-1 xl:flex-nowrap">
-                                <strong className="text-3xl font-bold tracking-tight tabular-nums">
-                                    {value}
-                                </strong>
-                                <span
-                                    className={
-                                        (i === 3
-                                            ? 'text-primary'
-                                            : 'text-emerald-700') +
-                                        ' whitespace-nowrap'
-                                    }
-                                >
-                                    {i === 3 ? '↘' : '↗'} {growth}
-                                </span>
-                                <span className="text-muted-foreground">
-                                    vs last month
-                                </span>
-                            </div>
+            <div className="ka-card grid divide-y sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-y-0">
+                {totals.map(({ label, value, icon: Icon }) => (
+                    <div key={label} className="space-y-3 px-6 py-5">
+                        <div className="flex items-center gap-2 font-medium">
+                            <Icon size={16} className="text-muted-foreground" />
+                            {label}
                         </div>
-                    );
-                })}
+                        <strong className="block text-2xl font-bold tracking-tight tabular-nums 2xl:text-3xl">
+                            {value}
+                        </strong>
+                    </div>
+                ))}
             </div>
             <div className={grid}>
-                <Widget title="Performance Goal">
-                    <div className="relative mx-auto grid h-[250px] max-w-[250px] place-items-center">
-                        <ResponsiveContainer width="100%" height={250}>
-                            <PieChart>
-                                <Pie
-                                    data={[
-                                        {
-                                            name: 'Visitors',
-                                            value: 1125,
-                                            fill: red,
-                                        },
-                                        {
-                                            name: 'Remaining',
-                                            value: 375,
-                                            fill: '#fff1f4',
-                                        },
-                                    ]}
-                                    dataKey="value"
-                                    innerRadius="80%"
-                                    outerRadius="98%"
-                                    startAngle={90}
-                                    endAngle={-270}
-                                    cornerRadius={14}
-                                    isAnimationActive={false}
-                                />
-                                <Tooltip />
-                            </PieChart>
-                        </ResponsiveContainer>
-                        <div className="pointer-events-none absolute text-center">
-                            <strong className="block text-3xl">1,125</strong>
-                            Visitors
-                        </div>
-                    </div>
-                    <div className="space-y-1 text-center">
-                        <span className="text-muted-foreground">Sales</span>
-                        <p className="text-2xl font-bold">$5.65K</p>
-                        <Link
-                            className="ka-btn primary mt-4 w-full"
-                            href={admin.analytics.index()}
-                        >
-                            View Reports
-                        </Link>
-                    </div>
-                </Widget>
-                <Widget title="Monthly Earning">
-                    <div className="mb-5 flex items-center gap-3">
-                        <strong className="text-2xl">32.46K</strong>
-                        <span className="rounded-full bg-emerald-50 px-2 text-emerald-700">
-                            +12.4%
-                        </span>
-                    </div>
-                    <ResponsiveContainer width="100%" height={320}>
-                        <BarChart
-                            data={[186, 305, 237, 73, 209, 214, 150].map(
-                                (value, i) => ({ value, month: months[i] }),
-                            )}
-                        >
-                            <CartesianGrid
-                                horizontal={false}
-                                stroke="#f3e8eb"
-                            />
-                            <XAxis dataKey="month" hide />
-                            <Tooltip />
-                            <Bar
-                                isAnimationActive={false}
-                                dataKey="value"
-                                radius={24}
-                                fill={red}
-                                background={{ fill: '#fff1f4', radius: 24 }}
-                            />
-                        </BarChart>
-                    </ResponsiveContainer>
-                </Widget>
-                <section className="ka-card p-6">
-                    <div className="ka-between">
-                        <h2>Sales by Countries</h2>
-                        <button
-                            className="ka-btn"
-                            onClick={() => open('Sales by Countries')}
-                        >
-                            View All
-                            <ChevronRight />
-                        </button>
-                    </div>
-                    <p className="text-muted-foreground">Last {span} days</p>
-                    <div className="mt-5 grid gap-6">{countriesList(6)}</div>
-                </section>
-            </div>
-            <div className={grid}>
-                <div className="min-w-0 lg:col-span-2">
+                <div className="grid min-w-0 lg:col-span-2">
                     <Widget
                         title="Sales Report"
                         actions={
-                            <Menu
-                                label="Report period"
+                            <select
+                                aria-label="Sales metric"
                                 className="ka-btn"
-                                trigger={
-                                    <>
-                                        <CalendarDays />
-                                        {period}
-                                        <ChevronDown />
-                                    </>
+                                value={metric}
+                                onChange={(e) =>
+                                    setMetric(
+                                        e.target.value === 'orders'
+                                            ? 'orders'
+                                            : 'revenue',
+                                    )
                                 }
                             >
-                                {['Weekly', 'Monthly', 'Yearly'].map((p) => (
-                                    <button key={p} onClick={() => set(p)}>
-                                        {p}
-                                    </button>
-                                ))}
-                            </Menu>
+                                <option value="revenue">Revenue</option>
+                                <option value="orders">Orders</option>
+                            </select>
                         }
                     >
-                        <div className="mb-4 flex items-center gap-3">
-                            <strong className="text-2xl">$84,994.80</strong>
-                            <span className="text-emerald-700">↗ 16%</span>from
-                            last period
-                        </div>
-                        <AreaGraph labels={days} values={series} />
+                        {series.length ? (
+                            <AreaGraph series={series} metric={metric} />
+                        ) : (
+                            <p>No orders in this period.</p>
+                        )}
+                        <p className="mt-3 text-sm text-muted-foreground">
+                            Orders use the creation date. Revenue, average value
+                            and units sold use the payment date (UTC).
+                        </p>
                     </Widget>
                 </div>
-                <Widget title="Store Overview">
-                    {['Store Sales', 'Visits', 'Avg Earnings', 'Refunds'].map(
-                        (s, i) => {
-                            const Icon = [
-                                ShoppingCart,
-                                Users,
-                                DollarSign,
-                                Banknote,
-                            ][i];
+                <Widget title="Order Status">
+                    <div className="space-y-4">
+                        {Object.entries(statusColors).map(([status, color]) => {
+                            const count = statuses[status] ?? 0;
 
                             return (
-                                <Link
-                                    href={admin.analytics.index()}
-                                    key={s}
-                                    className="mb-6 flex items-center gap-4"
-                                >
-                                    <span
-                                        className={
-                                            'grid size-10 place-items-center rounded-lg ' +
-                                            [
-                                                'bg-orange-50 text-orange-600',
-                                                'bg-orange-50 text-orange-600',
-                                                'bg-emerald-50 text-emerald-700',
-                                                'bg-rose-50 text-primary',
-                                            ][i]
-                                        }
-                                    >
-                                        <Icon size={20} />
-                                    </span>
-                                    <div className="flex-1">
-                                        <strong>
-                                            {
-                                                [
-                                                    '$89,585',
-                                                    '$42,455',
-                                                    '$38,625',
-                                                    '$1,245',
-                                                ][i]
-                                            }
-                                        </strong>
-                                        <p className="text-muted-foreground">
-                                            {s}
-                                        </p>
+                                <div key={status}>
+                                    <div className="ka-between mb-2 text-sm">
+                                        {status === 'processing'
+                                            ? 'Process'
+                                            : title(status)}
+                                        <strong>{count}</strong>
                                     </div>
-                                    <ChevronRight size={16} />
-                                </Link>
+                                    <div className="h-1.5 rounded-full bg-muted">
+                                        <div
+                                            className={
+                                                'h-full rounded-full ' + color
+                                            }
+                                            style={{
+                                                width:
+                                                    (100 * count) /
+                                                        (totalOrders || 1) +
+                                                    '%',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
                             );
-                        },
-                    )}
+                        })}
+                    </div>
                 </Widget>
-            </div>
-            <div className={grid}>
-                <Widget title="Weekly Stats">
-                    <ResponsiveContainer width="100%" height={256}>
-                        <BarChart
-                            data={days.map((label, i) => ({
-                                label,
-                                sales: series[i],
-                            }))}
-                        >
-                            <Bar
-                                dataKey="sales"
-                                fill={red}
-                                radius={12}
-                                isAnimationActive={false}
-                            />
-                            <Tooltip />
-                        </BarChart>
-                    </ResponsiveContainer>
-                    {[ShoppingCart, TrendingUp].map((Icon, i) => (
-                        <div className="mt-5 flex items-center gap-4" key={i}>
-                            <Icon className="size-10 rounded-lg bg-accent p-2 text-primary" />
-                            <div className="grow">
-                                {i ? 'Total Revenue' : 'Total Sales'}
-                                <p className="text-muted-foreground">
-                                    {i ? 'Revenue target' : '2,458 Today'}
-                                </p>
+                <div className="grid min-w-0 lg:col-span-2">
+                    <Widget title="Recent Orders" showMenu={false}>
+                        {totalOrders ? (
+                            <div className="overflow-x-auto">
+                                <table className="ka-table [&_td]:py-3">
+                                    <thead>
+                                        <tr>
+                                            {[
+                                                'Order ID',
+                                                'Customer',
+                                                'Date',
+                                                'Status',
+                                            ].map((h) => (
+                                                <th key={h}>{h}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {recent.map((o) => (
+                                            <tr key={o.id}>
+                                                <td className="font-medium">
+                                                    <Link
+                                                        className="hover:underline"
+                                                        href={admin.orders.show(
+                                                            o.id,
+                                                        )}
+                                                    >
+                                                        {o.number}
+                                                    </Link>
+                                                </td>
+                                                <td>{o.customer}</td>
+                                                <td>{date(o.date)}</td>
+                                                <td>
+                                                    <OrderBadge
+                                                        status={o.status}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
-                            <strong className="text-lg">
-                                {i ? '$4,958' : '$5,258'}
-                            </strong>
-                        </div>
-                    ))}
-                </Widget>
-                <Widget title="Sales History">
-                    <AreaGraph
-                        small
-                        labels={months}
-                        values={[4, 8, 6, 10, 5, 7, 12, 14, 10, 12, 9, 13]}
-                    />
-                    {[
-                        'Timothy Boyd',
-                        'Adrian Monino',
-                        'Socrates Ituray',
-                        'Althea Cabardo',
-                    ].map((t, i) => (
-                        <div key={t} className="mt-4 flex items-center gap-4">
-                            <Avatar size={40} id={i} />
-                            <div className="flex-1">
-                                {t}
-                                <p className="text-muted-foreground">
-                                    {[14, 23, 24, 1][i]} Dec, 2023
-                                </p>
-                            </div>
-                            <strong>${[750, 820, 180, 190][i]}.00</strong>
-                        </div>
-                    ))}
-                </Widget>
-                <Widget title="Best Selling">
-                    {best.map((t, i) => (
-                        <div
-                            key={t}
-                            className="mt-4 flex flex-wrap items-center gap-3"
-                        >
-                            <Item id={[1, 4, 6, 2, 8, 10][i]} size={48} />
-                            <div className="flex-1">
-                                {t}
-                                <p className="text-muted-foreground">
-                                    RWL-H-00{i + 1}
-                                </p>
-                            </div>
-                            <div className="text-right">
-                                <span className="text-amber-400">
-                                    <Stars />
+                        ) : (
+                            <p>No orders in this period.</p>
+                        )}
+                    </Widget>
+                </div>
+                <Widget title="Low Stock" showMenu={false}>
+                    <div className="space-y-5">
+                        {!lowStock.length && <p>No low stock variants.</p>}
+                        {lowStock.map((p) => (
+                            <div key={p.id} className="ka-between">
+                                <Link
+                                    href={
+                                        admin.products.show.url(p.productId) +
+                                        '#variant-' +
+                                        p.id
+                                    }
+                                    className="min-w-0 hover:underline"
+                                >
+                                    <Product item={p} />
+                                </Link>
+                                <span
+                                    className={
+                                        p.stock
+                                            ? 'text-amber-700'
+                                            : 'text-red-600'
+                                    }
+                                >
+                                    {p.stock
+                                        ? p.stock + ' left'
+                                        : 'Out of stock'}
                                 </span>
-                                <p className="text-muted-foreground">
-                                    {[380, 750, 420, 543, 467, 350][i]} Reviews
-                                </p>
                             </div>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                 </Widget>
             </div>
-            <div className={grid}>
-                <section className="ka-card p-6">
-                    <div className="ka-between mb-5">
-                        <h2>Recent Reviews</h2>
-                        <button
-                            className="ka-icon w-auto"
-                            onClick={() => open('Recent Reviews')}
-                        >
-                            View All
-                        </button>
-                    </div>
-                    {reviews(4)}
-                </section>
-                <section className="ka-card overflow-hidden lg:col-span-2">
-                    <div className="p-6">
-                        <h2>Top Selling Stores</h2>
-                        <p className="text-muted-foreground">
-                            Performance ranking based on sales, revenue, and
-                            growth metrics
-                        </p>
-                    </div>
-                    <div className="overflow-auto">
-                        <table className="ka-table">
+            <Widget title="Best Selling Products" showMenu={false}>
+                {best.length ? (
+                    <div className="overflow-x-auto">
+                        <table className="ka-table [&_td]:py-3">
                             <thead>
                                 <tr>
-                                    {[
-                                        'Rank',
-                                        'Store',
-                                        'Score',
-                                        'Revenue',
-                                        'Sales',
-                                        'Orders',
-                                        'Growth',
-                                    ].map((t) => (
-                                        <th key={t}>{t}</th>
-                                    ))}
+                                    <th>Product / Variant</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {stores.map((s, i) => (
-                                    <tr key={s}>
+                                {best.map((p) => (
+                                    <tr key={p.id}>
                                         <td>
-                                            {i < 3 ? (
-                                                <Crown
-                                                    size={18}
-                                                    className="text-amber-500"
-                                                />
-                                            ) : (
-                                                '#' + (i + 1)
-                                            )}
+                                            <Product item={p} />
                                         </td>
-                                        <td className="flex items-center gap-2">
-                                            <Item id={i} size={32} />
-                                            {s}
-                                        </td>
-                                        <td>
-                                            <div
-                                                className="h-3 w-12 rounded-full bg-primary"
-                                                style={{
-                                                    opacity: 1 - i * 0.12,
-                                                }}
-                                            />
-                                        </td>
-                                        <td>
-                                            {
-                                                [
-                                                    '$2,340,000',
-                                                    '$1,890,000',
-                                                    '$1,560,000',
-                                                    '$1,340,000',
-                                                    '$1,120,000',
-                                                ][i]
-                                            }
-                                        </td>
-                                        <td>
-                                            {[
-                                                156789, 134567, 98765, 87654,
-                                                76543,
-                                            ][i].toLocaleString('en-US')}
-                                        </td>
-                                        <td>{[1234, 987, 756, 654, 543][i]}</td>
-                                        <td
-                                            className={
-                                                i === 2
-                                                    ? 'text-primary'
-                                                    : 'text-emerald-700'
-                                            }
-                                        >
-                                            {
-                                                [
-                                                    '+12.5',
-                                                    '+8.3',
-                                                    '-2.1',
-                                                    '+15.7',
-                                                    '+6.9',
-                                                ][i]
-                                            }
-                                            %
-                                        </td>
+                                        <td>{p.units}</td>
+                                        <td>{money(p.revenue)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                </section>
-            </div>
+                ) : (
+                    <p>No paid orders in this period.</p>
+                )}
+            </Widget>
             {dialog && (
                 <Modal title={dialog} close={() => open('')}>
-                    {dialog === 'Recent Reviews' ? (
-                        reviews(5)
-                    ) : dialog === 'Sales by Countries' ? (
-                        countriesList(8)
-                    ) : (
-                        <form
-                            className="grid gap-4"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                const d = new FormData(e.currentTarget);
-                                const dates = [
-                                    String(d.get('From')),
-                                    String(d.get('To')),
-                                ];
-
-                                if (dates[0] > dates[1]) {
-                                    return;
-                                }
-
-                                setRange(dates);
-                                open('');
-                            }}
-                        >
-                            {['From', 'To'].map((k, i) => (
-                                <label className="grid gap-2" key={k}>
-                                    {k}
-                                    <input
-                                        required
-                                        name={k}
-                                        type="date"
-                                        max={day(now)}
-                                        defaultValue={range[i]}
-                                        className="ka-input"
-                                        onChange={(e) => {
-                                            if (!i) {
-                                                (
-                                                    e.target.form!.elements.namedItem(
-                                                        'To',
-                                                    ) as HTMLInputElement
-                                                ).min = e.target.value;
-                                            }
-                                        }}
-                                    />
-                                </label>
-                            ))}
-                            <button className="ka-btn primary">Apply</button>
-                        </form>
-                    )}
+                    <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.get(admin.dashboard.url(), {
+                                preserveScroll: true,
+                                preserveState: true,
+                                onSuccess: () => open(''),
+                            });
+                        }}
+                    >
+                        {(['date_from', 'date_to'] as const).map((key, i) => (
+                            <label className="grid gap-2" key={key}>
+                                {i ? 'To' : 'From'}
+                                <input
+                                    required
+                                    type="date"
+                                    name={key}
+                                    className="ka-input"
+                                    max={today}
+                                    min={i ? form.data.date_from : undefined}
+                                    value={form.data[key]}
+                                    onChange={(e) =>
+                                        form.setData(key, e.target.value)
+                                    }
+                                />
+                                {form.errors[key] && (
+                                    <span
+                                        role="alert"
+                                        className="text-destructive"
+                                    >
+                                        {form.errors[key]}
+                                    </span>
+                                )}
+                            </label>
+                        ))}
+                        <div className="flex justify-end gap-2">
+                            <Link
+                                href={admin.dashboard()}
+                                className="ka-btn"
+                                preserveScroll
+                                onSuccess={() => open('')}
+                            >
+                                All Time
+                            </Link>
+                            <button
+                                disabled={form.processing}
+                                className="ka-btn primary"
+                            >
+                                Apply
+                            </button>
+                        </div>
+                    </form>
                 </Modal>
             )}
         </>

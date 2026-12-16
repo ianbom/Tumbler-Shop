@@ -8,6 +8,13 @@ trait ResolvesAdminPagination
 {
     private const ADMIN_PER_PAGE_OPTIONS = [10, 50, 100];
 
+    private function catalogPerPage(Request $request): int
+    {
+        $size = $request->integer('per_page');
+
+        return in_array($size, [5, 20], true) ? $size : $this->perPage($request);
+    }
+
     private function perPage(Request $request): int
     {
         $perPage = (int) $request->integer('per_page', 10);

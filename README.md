@@ -28,6 +28,8 @@ Seeder mengisi katalog dan konten demo Tumbler. Untuk mengisi basis data yang su
 
 Pada `APP_ENV=local` atau `testing`, seeder membuat [akun demo](database/seeders/UserSeeder.php), memilih enam produk Flash Sale, dan menimpa 19 pengaturan toko dengan data dummy Kenkay Drinkware di Keputih, Sukolilo. Periksa kontak dan asal pengiriman sebelum integrasi nyata. Kredensial provider tetap di `.env`.
 
+Untuk mengisi dashboard, daftar pelanggan, dan pesanan setelah katalog tersedia, jalankan `php artisan db:seed --class=StoreActivitySeeder` di lingkungan lokal. [Seeder aktivitas toko](database/seeders/StoreActivitySeeder.php) menambahkan 60 hari riwayat fiktif tanpa reset, perubahan saldo stok, email, atau permintaan ke DOKU dan Biteship. Angka demo ikut dihitung dalam laporan. Perintah berikutnya melewati data jika pesanan demo sudah ada. [Batas data demo](docs/database/DATABASE-RULES.md#data-awal-tumbler)
+
 Database lama dengan migrasi tertunda perlu menyelesaikan rantai migrasi pada commit `2df3347` sebelum memakai versi gabungan. [Panduan migrasi](docs/database/DATABASE-RULES.md#sumber-dan-cakupan-skema)
 
 ### Konfigurasi integrasi

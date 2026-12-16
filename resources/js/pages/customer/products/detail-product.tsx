@@ -913,7 +913,7 @@ function ProductSpecs({
                 {description && (
                     <HTMLRender
                         html={description}
-                        className="mt-4 text-sm leading-7 font-medium break-words text-ink sm:text-base [&_a]:text-primary [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
+                        className="product-description mt-4 text-sm leading-7 font-medium break-words text-ink sm:text-base [&_a]:text-primary [&_h1]:text-xl [&_h2]:text-lg [&_ol]:mt-3 [&_p+p]:mt-3 [&_strong]:font-black [&_strong]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
                     />
                 )}
             </section>

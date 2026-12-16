@@ -12,6 +12,13 @@ class VoucherRequest extends FormRequest
         return $this->user()?->role === 'admin' && (bool) $this->user()?->is_active;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('code'))) {
+            $this->merge(['code' => $this->string('code')->trim()->upper()->toString()]);
+        }
+    }
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -28,11 +35,13 @@ class VoucherRequest extends FormRequest
                 'required',
                 'numeric',
                 'min:0',
+                'decimal:0,2',
+                'max:9999999999999.99',
                 Rule::when($this->input('discount_type') === 'percentage', ['max:100']),
             ],
-            'max_discount' => ['nullable', 'numeric', 'min:0'],
-            'min_order_amount' => ['nullable', 'numeric', 'min:0'],
-            'usage_limit' => ['nullable', 'integer', 'min:1'],
+            'max_discount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'min_order_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'usage_limit' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

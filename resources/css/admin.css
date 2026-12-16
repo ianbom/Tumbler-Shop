@@ -1,41 +1,47 @@
 @font-face {
     font-family: 'DM Sans';
     font-style: normal;
-    font-weight: 400 700;
+    font-weight: 100 1000;
     font-display: swap;
-    src: url('/fonts/dm-sans/latin.woff2') format('woff2');
+    src: url('../fonts/dm-sans/dm-sans.woff2') format('woff2');
 }
 @layer components {
     body:has([data-admin-layout]) {
         --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-        --primary: #b91c3c;
-        --primary-foreground: white;
-        --primary-hover: #8f1730;
-        --primary-soft: #fff1f4;
-        --ring: var(--primary);
+        --foreground: oklch(14.5% 0 0);
+        --ka-header: oklch(97% 0.001 106.424 / 20%);
+        --primary: oklch(20.5% 0 0);
+        --primary-foreground: oklch(98.5% 0 0);
+        --primary-hover: oklch(20.5% 0 0 / 90%);
+        --muted: oklch(97% 0 0);
+        --muted-foreground: oklch(55.6% 0 0);
+        --accent: var(--muted);
+        --border: oklch(92.2% 0 0);
+        --input: var(--border);
+        --ring: oklch(70.8% 0 0);
+        --sidebar: oklch(98.5% 0 0);
+        --sidebar-foreground: oklch(45.597% 0.00388 16.565);
+        --ka-nav-active: oklch(94.007% 0.00011 271.152);
+        --destructive: oklch(57.7% 0.245 27.325);
+
         --background: white;
-        --foreground: #261b20;
-        --muted: #f8f2f4;
-        --muted-foreground: #71565d;
-        --input: #9d6c78;
-        --border: #f1e6e9;
         --card: white;
         --card-foreground: var(--foreground);
         --popover: white;
         --popover-foreground: var(--foreground);
-        --accent: var(--primary-soft);
         --accent-foreground: var(--primary);
         --secondary: var(--muted);
-        --secondary-foreground: var(--foreground);
+        --secondary-foreground: var(--primary);
         --radius: 22px;
         font-family: var(--font-sans);
+        text-rendering: auto;
         color: var(--foreground);
         background: white;
         color-scheme: light;
         font-variant-numeric: normal;
     }
     body:has([data-admin-layout]) :focus-visible {
-        outline: 2px solid var(--primary);
+        outline: 2px solid var(--ring);
         outline-offset: 2px;
     }
     .ka {
@@ -56,6 +62,10 @@
         font-size: 16px;
         line-height: 24px;
     }
+    .ka small {
+        font-size: 12px;
+        line-height: 16px;
+    }
     .ka button:enabled {
         cursor: pointer;
     }
@@ -74,9 +84,7 @@
     .ka-card {
         background: white;
         border-radius: 26px;
-        box-shadow:
-            0 0 0 1px #4613240a,
-            0 2px 10px #46132406;
+        box-shadow: 0 0 0 1px oklch(14.5% 0 0 / 5%);
         min-width: 0;
     }
     .ka-btn,
@@ -115,7 +123,7 @@
     .ka-btn.primary,
     .ka-icon.primary {
         background: var(--primary);
-        color: white;
+        color: var(--primary-foreground);
         border-color: transparent;
     }
     .ka-btn.primary:hover,
@@ -157,7 +165,7 @@
         border-bottom: 1px solid var(--border);
     }
     .ka-table tbody tr:hover {
-        background: #fff8fa;
+        background: oklch(97% 0 0 / 50%);
     }
     .ka-nav {
         display: flex;
@@ -171,7 +179,10 @@
     .ka-nav:hover,
     .ka-nav[aria-current='page'] {
         color: var(--primary);
-        background: var(--accent);
+        background: var(--ka-nav-active);
+    }
+    .ka-nav[aria-current='page'] {
+        font-weight: 500;
     }
     .ka-nav svg {
         width: 16px;
@@ -189,6 +200,7 @@
         overflow-x: auto;
     }
     .ka-tabs button {
+        font-weight: 500;
         border-radius: 20px;
         white-space: nowrap;
         color: var(--muted-foreground);
@@ -211,7 +223,7 @@
         background: white;
         border-radius: 16px;
         border: 1px solid var(--border);
-        box-shadow: 0 8px 24px #46132416;
+        box-shadow: 0 8px 24px #00000016;
         z-index: 80;
         font: 14px/20px var(--font-sans);
     }
@@ -227,4 +239,17 @@
     .ka-menu :is(a, button):hover {
         background: var(--accent);
     }
+}
+
+.ka-account > section {
+    min-width: 0;
+    gap: 16px;
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.ka-account > section > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-width: 0;
 }

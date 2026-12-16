@@ -1,7 +1,8 @@
 # Kamus data
 
-Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 35 tabel dan 389 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
+Skema saat seluruh migrasi `up()` pada checkout ini diterapkan ke basis data kosong. Cakupan 39 tabel dan 409 kolom, termasuk `migrations` yang dibuat Laravel. Tipe mengikuti deklarasi Blueprint dalam bentuk yang diseragamkan. Panjang string tanpa ukuran eksplisit adalah 255. `NULL` mengikuti deklarasi kolom. Tanda `—` menandakan ketiadaan default eksplisit. Daftar kunci mencakup PK, UNIQUE, dan indeks yang dideklarasikan di skema. Mesin dapat membuat indeks tambahan untuk FK. Baca [ERD](ERD.md) untuk kardinalitas dan [aturan database](DATABASE-RULES.md) untuk kondisi per driver dan batas data lama.
 
+- [Analytics](#analytics)
 - [Akun dan audit](#akun-dan-audit)
 - [Katalog dan stok](#katalog-dan-stok)
 - [Keranjang, voucher, dan pesanan](#keranjang-voucher-dan-pesanan)
@@ -778,3 +779,16 @@ Tipe, panjang, `NULL`, default, PK, FK dan UNIQUE pada tabel di atas adalah kont
 | `orders.customer_address_id`, `checkout_idempotency_key`, `no_return_refund_agreed`, `payment_status`, `order_status`, `shipping_status` | Alamat yang dipilih harus milik pembeli. Request menerima kunci idempotensi dan persetujuan ketentuan sesuai validasi checkout. Nilai status dan transisi tercantum pada aturan bisnis. | [Form checkout](../../app/Http/Requests/Customer/PlaceOrderRequest.php) · [Aturan bisnis](../product/BUSINESS-RULES.md#arti-status-dan-batasnya) |
 | `payments.payment_method`, `transaction_status`; `shipments.shipping_status` | Checkout hanya menerima `qris`. `transaction_status` memakai `pending`, `success`, `expired`, `failed` sesuai jalur pembayaran. Status pengiriman mengikuti enum dan transisi service, dengan CHECK bersyarat sesuai driver. | [DOKU](../../app/Services/Integrations/DokuService.php) · [Penerapan status](../../app/Actions/Payments/ApplyDokuPaymentStatusAction.php) · [Aturan database](DATABASE-RULES.md#driver-dan-constraint) |
 | `categories`, `banners`, `pages`, `email_notification` | Validasi form mengatur nilai input seperti nama, status, urutan, slug, media, dan tampilan per modul. Daftar persis field wajib, panjang, serta opsi berada pada Form Request. | [Kategori](../../app/Http/Requests/Admin/CategoryRequest.php) · [Banner](../../app/Http/Requests/Admin/BannerRequest.php) · [Halaman](../../app/Http/Requests/Admin/PageRequest.php) · [Penerima email](../../app/Http/Requests/Admin/EmailNotificationRequest.php) |
+
+## Analytics
+
+[Migrasi Analytics](../../database/migrations/2026_12_16_170000_add_store_analytics.php) menambahkan data berikut. Riwayat checkout lama tetap nullable.
+
+| Tabel | Kolom dan batas |
+| --- | --- |
+| orders | `visit_key` varchar(64) nullable terindeks, `campaign` varchar(100) nullable. |
+| order_items | `analytics_snapshot` JSON nullable mencatat kategori (ID dan nama), harga reguler dan diskon SKU, modal satuan dan keikutsertaan Flash Sale. |
+| store_events | PK id, visit_key varchar(64), event varchar(50), term varchar(80) nullable, results integer unsigned nullable, product_id bigint unsigned nullable dan created_at datetime terindeks. |
+| variant_costs | PK variant_id, FK product_variants.id dengan cascade delete. cost decimal(14,2) dalam rupiah per unit. |
+| campaign_spend | PK gabungan day date WIB dan campaign varchar(100), amount decimal(14,2) dalam rupiah. |
+| flash_sale_history | PK id, product_id bigint unsigned terindeks, started_at datetime, ended_at datetime nullable, price decimal(14,2) nullable. Entri awal memakai waktu perubahan terakhir dan harga historis kosong. |

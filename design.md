@@ -77,7 +77,7 @@ Gunakan satu H1 per halaman. Gunakan H2 untuk bagian utama dan H3 untuk rincian 
 
 | Halaman | Maksud pengunjung | H1 dan H2 utama | Judul tab dan deskripsi ringkas |
 | --- | --- | --- | --- |
-| Beranda | Menemukan toko dan jenis produk | H1 Tumbler. H2 Kategori produk, Produk baru, Bantuan belanja. | **Tumbler · Tumbler dan botol minum**. Lihat pilihan tumbler dan botol minum berdasarkan model, kapasitas, dan warna. |
+| Beranda | Menemukan toko dan jenis produk | H1 Tumbler. H2 Kategori produk, Flash Sale bila tersedia, Best Sellers dan Our New Arrivals. Footer langsung mengikuti produk baru. | **Tumbler · Tumbler dan botol minum**. Lihat pilihan tumbler dan botol minum berdasarkan model, kapasitas, dan warna. |
 | Katalog | Mencari atau membandingkan produk | H1 Semua produk atau nama kategori. H2 nama produk pada kartu. | **{Judul katalog} · Tumbler**. Jelajahi katalog dan saring produk menurut harga serta ketersediaan. |
 | Detail | Menilai satu model sebelum membeli | H1 nama produk. H2 Pilihan varian, Spesifikasi, Perawatan, Pengiriman. | **{Nama produk} · Tumbler**. Ringkas kapasitas, bahan, dan jenis tutup dari spesifikasi yang tersedia. |
 | Kontak dan kebijakan | Memeriksa bantuan, ketentuan, atau pengiriman | H1 Kontak atau judul kebijakan. H2 topik bantuan dan ketentuan terkait. | **{Judul halaman} · Tumbler**. Deskripsikan isi dan tujuan halaman. |
@@ -94,7 +94,7 @@ Putih mendominasi storefront dan memberi latar netral untuk foto tumbler. Pink m
 | Peran | Nilai | Pemakaian |
 | --- | --- | --- |
 | Putih | `#FFFFFF` | Halaman, header, kartu, galeri, dan teks di atas merah |
-| Pink muda | `#FFF1F4` | Chip terpilih serta ringkasan keranjang dan checkout |
+| Pink muda | `#FFF1F4` | Latar Flash Sale, chip terpilih serta ringkasan keranjang dan checkout |
 | Merah | `#B91C3C` | Tombol utama, harga promo, tautan, dan fokus pada latar terang |
 | Merah tua | `#8F1730` | Footer dan hover tombol utama |
 | Teks gelap | `#261B20` | Judul dan isi |

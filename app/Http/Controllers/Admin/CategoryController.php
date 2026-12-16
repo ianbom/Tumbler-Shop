@@ -44,7 +44,7 @@ class CategoryController extends Controller
     {
         $categories->update($category, $request);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Category berhasil diperbarui.');
+        return back()->with('success', 'Category berhasil diperbarui.');
     }
 
     public function destroy(Category $category, CategoryManagementService $categories): RedirectResponse

@@ -12,11 +12,17 @@ class ProductController extends Controller
 {
     public function index(Request $request, ProductBrowsingService $products): Response
     {
-        return Inertia::render('customer/products/list-product', $products->productListData($request));
+        $data = $products->productListData($request);
+        $request->attributes->set('search_results', $data['products']->total());
+
+        return Inertia::render('customer/products/list-product', $data);
     }
 
     public function show(Request $request, ProductBrowsingService $products): Response
     {
-        return Inertia::render('customer/products/detail-product', $products->productDetailData($request));
+        $data = $products->productDetailData($request);
+        $request->attributes->set('viewed_product', $data['product']['id']);
+
+        return Inertia::render('customer/products/detail-product', $data);
     }
 }

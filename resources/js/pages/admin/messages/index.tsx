@@ -109,14 +109,14 @@ export default function Messages() {
                             className={
                                 'truncate ' +
                                 (!last && id === 0
-                                    ? 'text-green-700'
+                                    ? 'text-green-600'
                                     : 'text-muted-foreground')
                             }
                         >
                             {last ? last.text || 'Photo' : c.preview}
                         </span>
                         {badge > 0 && (
-                            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-xs text-white">
+                            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
                                 {badge}
                             </span>
                         )}
@@ -162,7 +162,7 @@ export default function Messages() {
                         />
                     </label>
                     <div className="mt-1">{[0, 1, 2, 3].map(row)}</div>
-                    <p className="mt-5 mb-2 flex items-center gap-2 px-1 text-base">
+                    <p className="mt-5 mb-2 flex items-center gap-2 px-1 text-base font-medium">
                         <MessageSquareText size={16} />
                         All Messages
                     </p>
@@ -213,7 +213,7 @@ export default function Messages() {
                             {(threads[selected] ?? []).map((m, i) => (
                                 <div
                                     key={i}
-                                    className="max-w-[85%] self-end rounded-2xl bg-primary px-4 py-2 break-words text-white"
+                                    className="max-w-[85%] self-end rounded-2xl bg-primary px-4 py-2 break-words text-primary-foreground"
                                 >
                                     {m.image && (
                                         <img
@@ -313,7 +313,7 @@ export default function Messages() {
                     </section>
                 ) : (
                     <section className="hidden flex-1 flex-col items-center justify-center gap-2 text-muted-foreground md:flex">
-                        <span className="grid size-12 place-items-center rounded-full bg-muted">
+                        <span className="grid size-12 place-items-center rounded-full bg-muted text-xl">
                             💬
                         </span>
                         Select a conversation to start messaging

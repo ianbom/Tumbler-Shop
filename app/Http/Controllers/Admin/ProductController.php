@@ -27,12 +27,15 @@ class ProductController extends Controller
 
     public function index(Request $request, ProductManagementService $products): Response
     {
-        return inertia('admin/products/index', $products->indexData($request));
+        return inertia('admin/products/index', [
+            ...$products->indexData($request),
+            'message' => $request->session()->get('success'),
+        ]);
     }
 
     public function create(ProductManagementService $products): Response
     {
-        return inertia('admin/products/form', [
+        return inertia('admin/products/create', [
             'mode' => 'create',
             'product' => null,
             'options' => $products->options(),
@@ -46,8 +49,12 @@ class ProductController extends Controller
         return redirect()->route('admin.products.show', $product)->with('success', 'Product berhasil dibuat.');
     }
 
-    public function show(Product $product, ProductManagementService $products): Response
+    public function show(Product $product, ProductManagementService $products): Response|RedirectResponse
     {
+        if ($product->status === 'published') {
+            return to_route('detail', ['product' => $product->slug]);
+        }
+
         return inertia('admin/products/show', [
             'product' => $products->showData($product),
         ]);
@@ -55,7 +62,7 @@ class ProductController extends Controller
 
     public function edit(Product $product, ProductManagementService $products): Response
     {
-        return inertia('admin/products/form', [
+        return inertia('admin/products/edit', [
             'mode' => 'edit',
             'product' => $products->formData($product),
             'options' => $products->options(),
@@ -80,7 +87,7 @@ class ProductController extends Controller
     {
         $products->archive($product);
 
-        return back()->with('success', 'Product berhasil diarsipkan.');
+        return back()->with('success', 'Product archived.');
     }
 
     public function duplicate(Product $product, ProductManagementService $products): RedirectResponse
@@ -88,6 +95,17 @@ class ProductController extends Controller
         $copy = $products->duplicate($product);
 
         return redirect()->route('admin.products.edit', $copy)->with('success', 'Product berhasil diduplikasi sebagai draft.');
+    }
+
+    public function bulk(Request $request, ProductManagementService $products): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', 'in:publish,archive,delete'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ]);
+
+        return back()->with('success', $products->bulk($data['ids'], $data['action']));
     }
 
     public function destroy(Product $product, ProductManagementService $products): RedirectResponse

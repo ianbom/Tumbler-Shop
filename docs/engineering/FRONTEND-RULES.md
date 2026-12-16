@@ -40,7 +40,7 @@ Kelola pencarian, filter, urutan, dan halaman lewat query yang dapat dibagikan. 
 
 ## Editor, konten, dan aset
 
-Ikuti [panduan admin](../ui-ux/admin/DESIGN.md) untuk demo berbahasa Inggris. [Form produk](../../resources/js/pages/admin/products/create.tsx) memakai data lokal. Semua perubahan demo direset saat muat ulang.
+Ikuti [panduan admin](../ui-ux/admin/DESIGN.md) untuk panel berbahasa Inggris. [Form produk](../../resources/js/components/admin/products/product-form.tsx) mengirim perubahan melalui Inertia ke Laravel. Props panel menyertakan `adminUser` untuk nama dan avatar. Modul demo lain tetap terpisah.
 
 Detail produk memakai `HTMLRender` untuk deskripsi teks dan HTML. Renderer melakukan escape teks biasa dan penyaringan HTML berbasis regex. Perlakukan penyaringan ini sebagai normalisasi lama. Untuk konten tak tepercaya, gunakan render terstruktur atau sanitasi dengan daftar izin yang sesuai sebelum menyisipkan HTML mentah. Tinjau batas data saat mengubah editor, renderer, atau asal HTML. [HTMLRender](../../resources/js/components/HTMLRender.tsx) · [Deskripsi produk](../../resources/js/pages/customer/products/detail-product.tsx#L1050)
 

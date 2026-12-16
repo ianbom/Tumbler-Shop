@@ -1,127 +1,109 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
-    Bell,
+    Boxes,
     ChartNoAxesColumn,
-    ChevronDown,
-    CircleHelp,
-    Headset,
     LayoutDashboard,
-    Mail,
-    MessageSquareText,
+    LayoutGrid,
+    MailCheck,
     Package,
     PanelLeft,
-    Plus,
-    ShoppingBag,
     ShoppingCart,
     SlidersHorizontal,
-    SquarePlus,
-    Store,
-    Wallet,
+    TicketPercent,
     Users,
+    Zap,
     Settings,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Toaster } from 'sonner';
 import { DemoProvider } from '@/components/admin/demo';
-import { Avatar, Menu } from '@/components/admin/shared';
+import { Menu } from '@/components/admin/shared';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { logout } from '@/routes';
 import admin from '@/routes/admin';
-import { edit } from '@/routes/profile';
 
-const links = [
-    ['Dashboard', LayoutDashboard, admin.dashboard.url()],
-    ['Products', Package, admin.products.index.url()],
-    ['Orders', ShoppingCart, admin.orders.index.url()],
-    ['Filters', SlidersHorizontal, admin.filters.index.url()],
-    ['Customers', Users, admin.customers.index.url()],
-    ['Analytics', ChartNoAxesColumn, admin.analytics.index.url()],
-    ['Messages', MessageSquareText, admin.messages.index.url()],
-    ['Add Apps', SquarePlus, admin.dashboard.url()],
-    ['Online Store', Store, admin.dashboard.url()],
-    ['Point of Sale', Wallet, admin.dashboard.url()],
-    ['Shop', ShoppingBag, admin.dashboard.url()],
-    ['Settings', Settings, admin.settings.index.url()],
-    ['Help Center', CircleHelp, admin.dashboard.url()],
-    ['Support', Headset, admin.dashboard.url()],
-] as const;
+const groups = {
+    Overview: [
+        ['Dashboard', LayoutDashboard, admin.dashboard.url()],
+        ['Analytics', ChartNoAxesColumn, admin.analytics.index.url()],
+    ],
+    Sales: [
+        ['Orders', ShoppingCart, admin.orders.index.url()],
+        ['Customers', Users, admin.customers.index.url()],
+        ['Flash Sale', Zap, admin.flashSales.index.url()],
+        ['Vouchers', TicketPercent, admin.vouchers.index.url()],
+    ],
+    Catalog: [
+        ['Products', Package, admin.products.index.url()],
+        ['Product Variants', Boxes, admin.productVariants.index.url()],
+        ['Categories', LayoutGrid, admin.categories.index.url()],
+    ],
+    Configuration: [
+        [
+            'Email Notifications',
+            MailCheck,
+            admin.emailNotifications.index.url(),
+        ],
+        ['Settings', Settings, admin.settings.index.url()],
+    ],
+} as const;
+const links = Object.values(groups).flat();
+
 export default function AdminLayout({ children }: PropsWithChildren) {
-    const { url } = usePage();
-    const path = url.split('?')[0];
+    const {
+        url,
+        props: { adminUser },
+    } = usePage<{ adminUser: { name: string; avatar_url: string | null } }>();
+    const path = url.split(/[?#]/)[0];
     const current =
         links.find(
             ([, , href]) => path === href || path.startsWith(href + '/'),
-        )?.[0] ?? 'Dashboard';
+        )?.[0] ??
+        (path === admin.messages.index.url() ? 'Messages' : 'Dashboard');
     const [collapsed, collapse] = useState(false);
     const [mobile, open] = useState(false);
-    const [channels, setChannels] = useState([
-        'Online Store',
-        'Point of Sale',
-        'Shop',
-    ]);
-    const [channel, choose] = useState('Online Store');
-    const [unread, setUnread] = useState(true);
     function sidebar(small: boolean) {
         return (
-            <div className="flex h-full flex-col bg-[#fffbfc] p-2">
+            <div className="flex h-full flex-col bg-sidebar p-2 text-sidebar-foreground">
                 <Link
                     href={admin.dashboard()}
                     onClick={() => open(false)}
-                    className="ka-nav mb-4 text-base"
+                    className="ka-nav mb-4 text-base font-medium"
                 >
                     <img
                         className="size-5 rounded object-contain"
-                        src="/img/icon.jpg"
+                        src="/img/icon.png"
                         alt="Kenkay"
                     />
-                    {!small && 'Kenkay'}
+                    {!small && 'Kenkay Dashboard'}
                 </Link>
-                <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto">
-                    {links.map(([name, Icon, href], i) => (
+                <nav
+                    aria-label="Admin"
+                    className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
+                >
+                    {Object.entries(groups).map(([group, items]) => (
                         <div
-                            key={name}
-                            className={i === 11 ? 'mt-auto pt-5' : ''}
+                            key={group}
+                            role="group"
+                            aria-label={group}
+                            className="grid shrink-0 gap-0.5 last:mt-auto"
                         >
-                            {i === 6 && !small && (
-                                <p className="px-3 py-2 text-xs text-muted-foreground">
-                                    Apps
+                            {small ? (
+                                <div className="mx-2 border-t" />
+                            ) : (
+                                <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">
+                                    {group}
                                 </p>
                             )}
-                            {i === 8 && (
-                                <div className="ka-between py-1 pl-3 text-xs text-muted-foreground">
-                                    {!small && 'Sales Channels'}
-                                    <Menu
-                                        label="Add sales channel"
-                                        trigger={<Plus />}
-                                    >
-                                        {links.slice(8, 11).map(([n]) => (
-                                            <button
-                                                key={n}
-                                                onClick={() =>
-                                                    setChannels((prev) =>
-                                                        prev.includes(n)
-                                                            ? prev.filter(
-                                                                  (x) =>
-                                                                      x !== n,
-                                                              )
-                                                            : [...prev, n],
-                                                    )
-                                                }
-                                            >
-                                                {channels.includes(n)
-                                                    ? 'Hide'
-                                                    : 'Add'}{' '}
-                                                {n}
-                                            </button>
-                                        ))}
-                                    </Menu>
-                                </div>
-                            )}
-                            {(!(i >= 8 && i <= 10) ||
-                                channels.includes(name)) && (
+                            {items.map(([name, Icon, href]) => (
                                 <Link
-                                    className="ka-nav"
+                                    key={name}
+                                    className={
+                                        small
+                                            ? 'ka-nav justify-center px-0!'
+                                            : 'ka-nav'
+                                    }
                                     href={href}
                                     title={name}
                                     aria-label={name}
@@ -133,7 +115,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                                     <Icon />
                                     {!small && name}
                                 </Link>
-                            )}
+                            ))}
                         </div>
                     ))}
                 </nav>
@@ -164,7 +146,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                     </SheetContent>
                 </Sheet>
                 <main className="min-w-0 flex-1">
-                    <header className="sticky top-0 z-40 flex h-14 items-center gap-3.5 border-b bg-white/85 px-4 backdrop-blur-md">
+                    <header className="sticky top-0 z-40 flex h-14 items-center gap-3.5 border-b bg-(--ka-header) px-4 backdrop-blur-md">
                         <button
                             className="ka-icon"
                             aria-label="Toggle sidebar"
@@ -176,89 +158,45 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                         >
                             <PanelLeft />
                         </button>
-                        <div className="h-4 border-l" />
-                        <div className="hidden items-center gap-4 md:flex">
+                        <nav
+                            aria-label="Breadcrumb"
+                            className="hidden items-center gap-4 border-l pl-4 md:flex"
+                        >
+                            <Link
+                                href={admin.dashboard()}
+                                className="text-muted-foreground"
+                            >
+                                Home
+                            </Link>
+                            <span aria-hidden>›</span>
+                            <span aria-current="page">{current}</span>
+                        </nav>
+                        <div className="ml-auto">
                             <Menu
                                 className="ka-btn border-none bg-transparent shadow-none"
-                                trigger={
-                                    <>
-                                        <Store />
-                                        {channel}
-                                        <ChevronDown />
-                                    </>
-                                }
-                                label="Sales channel"
-                            >
-                                {channels.map((n) => (
-                                    <button key={n} onClick={() => choose(n)}>
-                                        {n}
-                                    </button>
-                                ))}
-                                <Link href={admin.settings.index()}>
-                                    Settings
-                                </Link>
-                            </Menu>
-                            <div className="h-4 border-l" />
-                            <div className="hidden items-center gap-4 lg:flex">
-                                <Link
-                                    href={admin.dashboard()}
-                                    className="text-muted-foreground"
-                                >
-                                    Home
-                                </Link>
-                                <span aria-hidden>›</span>
-                                {current}
-                            </div>
-                        </div>
-                        <div className="ml-auto flex items-center gap-1">
-                            <Link
-                                href={admin.messages.index()}
-                                aria-label="Messages"
-                                className="ka-icon relative"
-                            >
-                                <Mail />
-                                <i className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                            </Link>
-                            <Menu
-                                trigger={
-                                    <>
-                                        <Bell />
-                                        {unread && (
-                                            <i className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                                        )}
-                                    </>
-                                }
-                                className="ka-icon relative"
-                                label="Notifications"
-                            >
-                                <Link
-                                    href={admin.orders.index()}
-                                    onClick={() => setUnread(false)}
-                                >
-                                    New order received
-                                </Link>
-                                <button onClick={() => setUnread(false)}>
-                                    {unread
-                                        ? 'Mark all as read'
-                                        : 'All caught up'}
-                                </button>
-                            </Menu>
-                            <Menu
-                                className="ka-btn ml-2 border-none bg-transparent shadow-none"
                                 label="Account"
                                 trigger={
                                     <>
-                                        <Avatar size={24} />
-                                        <span className="hidden sm:inline">
-                                            John Doe
+                                        {adminUser.avatar_url ? (
+                                            <img
+                                                className="size-6 rounded-full object-cover"
+                                                src={adminUser.avatar_url}
+                                                alt=""
+                                            />
+                                        ) : (
+                                            <span className="grid size-6 place-items-center rounded-full bg-muted">
+                                                {adminUser.name.slice(0, 1)}
+                                            </span>
+                                        )}
+                                        <span className="hidden max-w-32 truncate sm:inline">
+                                            {adminUser.name}
                                         </span>
                                     </>
                                 }
                             >
                                 <Link href={admin.settings.index()}>
-                                    Settings
+                                    My account
                                 </Link>
-                                <Link href={edit()}>My account</Link>
                                 <Link href={logout()} method="post" as="button">
                                     Log out
                                 </Link>

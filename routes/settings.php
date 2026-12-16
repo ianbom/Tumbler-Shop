@@ -1,23 +1,12 @@
 <?php
 
-use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', '/settings/profile');
-
-    Route::get('admin/settings/profile', fn () => to_route('profile.edit'));
-    Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
-});
+Route::get('settings', fn () => to_route(request()->user()->role === 'admin' ? 'admin.settings.index' : 'my-profile'))
+    ->middleware('auth');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    Route::get('admin/settings/security', fn () => to_route('security.edit'));
-    Route::get('settings/security', [SecurityController::class, 'edit'])->name('security.edit');
-
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');

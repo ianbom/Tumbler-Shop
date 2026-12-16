@@ -4,61 +4,74 @@ namespace App\Services\Admin;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class CategoryManagementService
 {
-    use StoresUploadedFiles;
     use ResolvesAdminPagination;
+    use StoresUploadedFiles;
 
     public function indexData(Request $request): array
     {
-        $search = $request->string('search')->toString();
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'availability' => 'nullable|in:active,inactive,empty',
+            'sort' => 'sometimes|in:name,slug,products,status,position,created',
+            'direction' => 'sometimes|in:asc,desc',
+            'page' => 'sometimes|integer|min:1|max:10000000',
+            'per_page' => 'sometimes|integer|in:5,10,20,50',
+        ]);
+        $search = $filters['search'] ?? '';
+        $availability = $filters['availability'] ?? '';
+        $sort = $filters['sort'] ?? 'position';
+        $direction = $filters['direction'] ?? 'asc';
+        $columns = ['name' => 'name', 'slug' => 'slug', 'products' => 'products_count', 'status' => 'is_active', 'position' => 'sort_order', 'created' => 'created_at'];
 
         return [
             'categories' => Category::query()
+                ->with('parent:id,name')
                 ->withCount('products')
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%")))
-                ->latest()
-                ->paginate($this->perPage($request))
+                ->when($availability === 'empty', fn ($query) => $query->doesntHave('products'))
+                ->when(in_array($availability, ['active', 'inactive'], true), fn ($query) => $query->where('is_active', $availability === 'active'))
+                ->orderBy($columns[$sort], $direction)->orderBy('id')
+                ->paginate($this->catalogPerPage($request))
                 ->withQueryString()
                 ->through(fn (Category $category): array => $this->row($category)),
-            'filters' => ['search' => $search],
-            'stats' => [
-                'total' => Category::query()->count(),
-                'active' => Category::query()->where('is_active', true)->count(),
-                'inactive' => Category::query()->where('is_active', false)->count(),
-            ],
+            'filters' => compact('search', 'availability', 'sort', 'direction'),
         ];
     }
 
     public function create(Request $request): Category
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active', true);
-        unset($data['image']);
+        $category = new Category;
+        $this->update($category, $request);
 
-        if ($request->hasFile('image')) {
-            $data['image_url'] = $this->storePublicFile($request->file('image'), 'images/categories');
-        }
-
-        return Category::query()->create($data);
+        return $category;
     }
 
     public function update(Category $category, Request $request): void
     {
         $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active');
         unset($data['image']);
+        $previous = $category->image_url;
 
         if ($request->hasFile('image')) {
-            $this->deletePublicFile($category->image_url);
-            $data['image_url'] = $this->storePublicFile($request->file('image'), 'images/categories');
+            $path = $request->file('image')->store('images/categories', 'public');
+            if (! $path) {
+                throw ValidationException::withMessages(['image' => 'Could not save the category image.']);
+            }
+            $data['image_url'] = Storage::disk('public')->url($path);
         }
 
-        $category->update($data);
+        $category->fill($data)->saveOrFail();
+
+        if ($category->wasChanged('image_url')) {
+            $this->deletePublicFile($previous);
+        }
     }
 
     public function delete(Category $category): void
@@ -80,6 +93,8 @@ class CategoryManagementService
             'name' => $category->name,
             'slug' => $category->slug,
             'description' => $category->description,
+            'parent' => $category->parent?->name,
+            'sort_order' => $category->sort_order,
             'image_url' => $category->image_url,
             'is_active' => $category->is_active,
             'products_count' => $category->products_count,

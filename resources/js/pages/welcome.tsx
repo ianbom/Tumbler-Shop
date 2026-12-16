@@ -6,11 +6,8 @@ import {
     ChevronRight,
     Grid2X2,
     MessageCircle,
-    Mountain,
-    Package,
     Pause,
     Play,
-    Truck,
     Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -20,8 +17,7 @@ import type { ProductCard } from '@/components/ShopProductCard';
 import ShopLayout from '@/layouts/shop-layout';
 import { flashSaleCountdown } from '@/lib/flash-sale';
 import { normalizeWhatsappPhone } from '@/lib/utils';
-import { about, contact, home, list, login, myOrder } from '@/routes';
-import { shipping } from '@/routes/policy';
+import { contact, home, list } from '@/routes';
 
 type Banner = {
     id: number;
@@ -495,11 +491,6 @@ function ProductCarousel({
                             </h2>
                             {flashSale && <FlashSaleTimer />}
                         </div>
-                        <p>
-                            {flashSale
-                                ? 'Diulang setiap hari pukul 00.00 WIB'
-                                : 'Produk favorit pelanggan Tumbler'}
-                        </p>
                     </div>
                     {products.length > 0 && (
                         <div className="shop-home-carousel-buttons">
@@ -551,196 +542,6 @@ function ProductCarousel({
                 )}
             </div>
         </section>
-    );
-}
-
-function HomeInformation({
-    contactHref,
-    orderHref,
-}: {
-    contactHref: string;
-    orderHref: string;
-}) {
-    return (
-        <>
-            <section className="shop-home-trust" aria-labelledby="home-trust">
-                <div className="shop-container">
-                    <div className="shop-home-centered">
-                        <p className="shop-home-eyebrow">
-                            Kenapa Belanja di Tumbler
-                        </p>
-                        <h2 id="home-trust">
-                            Bantuan Belanja dan Pesanan Tumbler
-                        </h2>
-                    </div>
-                    <div className="shop-home-trust-grid">
-                        <div>
-                            <Package size={32} aria-hidden="true" />
-                            <h3>Lacak Pesanan</h3>
-                            <p>
-                                Lihat status pesanan dan pengiriman dari akun
-                                Anda.
-                            </p>
-                            <Link className="shop-button" href={orderHref}>
-                                Cek Pesanan
-                            </Link>
-                        </div>
-                        <div>
-                            <MessageCircle size={32} aria-hidden="true" />
-                            <h3>Bantuan Belanja</h3>
-                            <p>
-                                Tanyakan stok, pilihan ukuran, atau detail
-                                produk ke tim Tumbler.
-                            </p>
-                            <HomeLink
-                                href={contactHref}
-                                className="shop-button shop-button-primary"
-                            >
-                                Hubungi CS
-                            </HomeLink>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section className="shop-home-story" aria-labelledby="home-story">
-                <div className="shop-container">
-                    <div className="shop-home-story-inner">
-                        <div className="shop-home-centered">
-                            <p className="shop-home-eyebrow">
-                                Tumbler · Botol minum
-                            </p>
-                            <h2 id="home-story">
-                                Botol Minum untuk Sehari-hari
-                            </h2>
-                            <p>
-                                Bandingkan model, warna, dan kapasitas dalam
-                                katalog Tumbler.
-                            </p>
-                            <div className="shop-home-story-highlights">
-                                <Link href={list.url()}>
-                                    <Package size={16} aria-hidden="true" />{' '}
-                                    Pilihan tumbler
-                                </Link>
-                                <HomeLink href={contactHref}>
-                                    <MessageCircle
-                                        size={16}
-                                        aria-hidden="true"
-                                    />{' '}
-                                    Bantuan stok dan ukuran
-                                </HomeLink>
-                            </div>
-                        </div>
-                        <div className="shop-home-story-grid">
-                            {[
-                                {
-                                    icon: Package,
-                                    eyebrow: 'Botol minum',
-                                    title: 'Katalog Tumbler',
-                                    description:
-                                        'Jelajahi tumbler tutup putar dan tumbler sedotan.',
-                                    href: list.url(),
-                                    label: 'Lihat Katalog',
-                                },
-                                {
-                                    icon: Package,
-                                    eyebrow: 'Pilihan terbaru',
-                                    title: 'Produk Baru',
-                                    description:
-                                        'Lihat model terbaru di katalog Tumbler.',
-                                    href: list.url({
-                                        query: { type: 'new_arrival' },
-                                    }),
-                                    label: 'Lihat Produk Baru',
-                                },
-                                {
-                                    icon: Mountain,
-                                    eyebrow: 'Profil Merek',
-                                    title: 'Tentang Tumbler',
-                                    description:
-                                        'Kenali Tumbler dan pilihan botol minumnya.',
-                                    href: about.url(),
-                                    label: 'Tentang Kami',
-                                },
-                            ].map(
-                                ({
-                                    icon: Icon,
-                                    eyebrow,
-                                    title,
-                                    description,
-                                    href,
-                                    label,
-                                }) => (
-                                    <article
-                                        key={title}
-                                        className="shop-home-story-card"
-                                    >
-                                        <span className="shop-home-story-tag">
-                                            {eyebrow}
-                                        </span>
-                                        <span className="shop-home-story-icon">
-                                            <Icon
-                                                size={22}
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                        <h3>{title}</h3>
-                                        <p>{description}</p>
-                                        <Link href={href}>
-                                            {label}
-                                            <ArrowRight
-                                                size={14}
-                                                aria-hidden="true"
-                                            />
-                                        </Link>
-                                    </article>
-                                ),
-                            )}
-                        </div>
-                        <div className="shop-home-story-footer shop-home-centered">
-                            <h3>Temukan Tumbler Pilihan Anda</h3>
-                            <p>
-                                Jelajahi katalog atau hubungi kami untuk
-                                informasi produk.
-                            </p>
-                            <div className="shop-home-actions">
-                                <HomeLink
-                                    href={contactHref}
-                                    className="shop-button shop-button-primary"
-                                >
-                                    Hubungi Tumbler
-                                </HomeLink>
-                                <Link href={list.url()} className="shop-button">
-                                    Jelajahi Katalog
-                                    <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section
-                className="shop-home-features"
-                aria-label="Pengiriman dan bantuan"
-            >
-                <div className="shop-container">
-                    <div className="shop-home-feature-grid">
-                        <Link href={shipping.url()}>
-                            <Truck size={27} aria-hidden="true" />
-                            <h2>Pengiriman</h2>
-                            <p>Lihat informasi pengiriman pesanan Tumbler.</p>
-                        </Link>
-                        <HomeLink href={contactHref}>
-                            <MessageCircle size={27} aria-hidden="true" />
-                            <h2>Bantuan Belanja</h2>
-                            <p>
-                                Hubungi tim Tumbler untuk pertanyaan seputar
-                                produk dan pesanan.
-                            </p>
-                        </HomeLink>
-                    </div>
-                </div>
-            </section>
-        </>
     );
 }
 
@@ -901,10 +702,6 @@ export default function Welcome({
                         )}
                     </div>
                 </section>
-                <HomeInformation
-                    contactHref={contactHref}
-                    orderHref={isAuthenticated ? myOrder.url() : login.url()}
-                />
             </div>
         </ShopLayout>
     );

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
     ArrowUpDown,
     ChevronLeft,
@@ -8,11 +8,11 @@ import {
     UserPlus,
     Users,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useDemo } from '@/components/admin/demo';
-import { Avatar, Find, Menu, Modal } from '@/components/admin/shared';
-import { customers } from '@/data/admin/customers';
-import { detail } from '@/routes/admin/customers';
+import { useState, useEffect, useRef } from 'react';
+import CustomerForm from '@/components/admin/customer-form';
+import { Find, Menu, money } from '@/components/admin/shared';
+import type { Customer } from '@/data/admin/customers';
+import { index, detail, status } from '@/routes/admin/customers';
 const headings = {
     name: 'Name',
     phone: 'Phone',
@@ -20,41 +20,53 @@ const headings = {
     spent: 'Total spent',
     last: 'Last order',
 };
-export default function Customers() {
-    const [rows, set] = useDemo('customers', customers);
-    const [query, search] = useState(''),
-        [filter, by] = useState('All'),
-        [adding, add] = useState(false);
-    const [page, go] = useState(0),
-        [checked, check] = useState<number[]>([]);
-    const [sorting, sort] = useState<{
-        key: keyof typeof headings | 'id';
-        dir: number;
-    }>({ key: 'id', dir: 1 });
-    const filtered = rows
-        .filter(
-            (r) =>
-                (filter === 'All' || (filter === 'Active') === r.active) &&
-                (r.name + r.email + r.phone)
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-        )
-        .sort(
-            (a, b) =>
-                String(a[sorting.key]).localeCompare(
-                    String(b[sorting.key]),
-                    'en',
-                    { numeric: true },
-                ) * sorting.dir,
+type Props = {
+    customers: {
+        data: Customer[];
+        current_page: number;
+        last_page: number;
+        from: number | null;
+        to: number | null;
+        total: number;
+    };
+    stats: number[];
+    filters: {
+        filter: string;
+        search: string | null;
+        sort: string;
+        direction: string;
+        page?: number;
+    };
+};
+export default function Customers({ customers, filters, stats }: Props) {
+    const { data: visible, current_page: page } = customers;
+    const { filter } = filters;
+    const [adding, add] = useState(false);
+    const [checked, check] = useState<number[]>([]);
+    const [query, search] = useState(filters.search ?? '');
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
+    function visit(patch: Partial<Props['filters']>) {
+        clearTimeout(timer.current);
+        check([]);
+        router.get(
+            index.url(),
+            { ...filters, search: query, page: 1, ...patch },
+            { preserveState: true, preserveScroll: true, replace: true },
         );
-    const offset = page * 10,
-        visible = filtered.slice(offset, offset + 10);
+    }
 
     return (
         <>
             <div className="ka-title">
-                <h1 className="font-bold">Customers</h1>
-                <button className="ka-btn primary" onClick={() => add(true)}>
+                <h1 className="font-semibold">Customers</h1>
+                <button
+                    className="ka-btn primary"
+                    onClick={() => {
+                        clearTimeout(timer.current);
+                        add(true);
+                    }}
+                >
                     <UserPlus />
                     Add Customer
                 </button>
@@ -62,16 +74,12 @@ export default function Customers() {
             <div className="grid gap-4 md:grid-cols-3">
                 {[Users, UserCheck, UserPlus].map((Icon, i) => (
                     <div className="ka-card space-y-6 p-6" key={i}>
-                        <h2>{['Total', 'Active', 'New'][i]} Customers</h2>
+                        <h2 title={i === 2 ? 'Last 30 days' : undefined}>
+                            {['Total', 'Active', 'New'][i]} Customers
+                        </h2>
                         <div className="flex items-center gap-2 text-2xl font-bold">
                             <Icon size={20} />
-                            {
-                                [
-                                    rows.length,
-                                    rows.filter((r) => r.active).length,
-                                    rows.length - customers.length,
-                                ][i]
-                            }
+                            {stats[i]}
                         </div>
                     </div>
                 ))}
@@ -84,7 +92,11 @@ export default function Customers() {
                             value={query}
                             onChange={(v) => {
                                 search(v);
-                                go(0);
+                                clearTimeout(timer.current);
+                                timer.current = setTimeout(
+                                    () => visit({ search: v }),
+                                    300,
+                                );
                             }}
                         />
                     </div>
@@ -102,8 +114,7 @@ export default function Customers() {
                             <button
                                 key={t}
                                 onClick={() => {
-                                    by(t);
-                                    go(0);
+                                    visit({ filter: t });
                                 }}
                             >
                                 {t}
@@ -139,16 +150,25 @@ export default function Customers() {
                                         headings,
                                     ) as (keyof typeof headings)[]
                                 ).map((key) => (
-                                    <th key={key}>
+                                    <th
+                                        key={key}
+                                        className={
+                                            key === 'last'
+                                                ? 'text-sm'
+                                                : undefined
+                                        }
+                                    >
                                         <button
                                             className="flex items-center gap-2 uppercase"
                                             onClick={() =>
-                                                sort({
-                                                    key,
-                                                    dir:
-                                                        sorting.key === key
-                                                            ? -sorting.dir
-                                                            : 1,
+                                                visit({
+                                                    sort: key,
+                                                    direction:
+                                                        filters.sort === key &&
+                                                        filters.direction ===
+                                                            'asc'
+                                                            ? 'desc'
+                                                            : 'asc',
                                                 })
                                             }
                                         >
@@ -187,8 +207,12 @@ export default function Customers() {
                                             })}
                                             className="flex items-center gap-3 font-medium"
                                         >
-                                            {[1, 2, 4, 6, 8].includes(r.id) ? (
-                                                <Avatar size={32} id={r.id} />
+                                            {r.avatar_url ? (
+                                                <img
+                                                    src={r.avatar_url}
+                                                    className="size-8 rounded-full object-cover"
+                                                    alt=""
+                                                />
                                             ) : (
                                                 <span className="grid size-8 place-items-center rounded-full bg-muted">
                                                     {r.name[0]}
@@ -198,11 +222,11 @@ export default function Customers() {
                                         </Link>
                                     </td>
                                     <td className="text-muted-foreground">
-                                        {r.phone}
+                                        {r.phone ?? '—'}
                                     </td>
-                                    <td>{r.orders}</td>
-                                    <td>{r.spent.toLocaleString('en-US')}</td>
-                                    <td>{r.last}</td>
+                                    <td>{r.orders_count}</td>
+                                    <td>{money(r.spent)}</td>
+                                    <td>{r.last ?? '—'}</td>
                                     <td>
                                         <Menu>
                                             <Link
@@ -214,17 +238,33 @@ export default function Customers() {
                                             </Link>
                                             <button
                                                 onClick={() => {
-                                                    set(
-                                                        rows.map((x) =>
-                                                            x.id === r.id
-                                                                ? {
-                                                                      ...x,
-                                                                      active: !x.active,
-                                                                  }
-                                                                : x,
-                                                        ),
+                                                    router.patch(
+                                                        status.url(r.id),
+                                                        {
+                                                            is_active:
+                                                                !r.active,
+                                                        },
+                                                        {
+                                                            preserveScroll: true,
+                                                            onSuccess: () => {
+                                                                check([]);
+
+                                                                if (
+                                                                    page > 1 &&
+                                                                    visible.length ===
+                                                                        1 &&
+                                                                    filter !==
+                                                                        'All'
+                                                                ) {
+                                                                    visit({
+                                                                        page:
+                                                                            page -
+                                                                            1,
+                                                                    });
+                                                                }
+                                                            },
+                                                        },
                                                     );
-                                                    go(0);
                                                 }}
                                             >
                                                 {r.active
@@ -243,21 +283,21 @@ export default function Customers() {
                 </div>
             </section>
             <div className="ka-title">
-                Showing {filtered.length ? offset + 1 : 0} to{' '}
-                {offset + visible.length} of {filtered.length} results
+                Showing {customers.from ?? 0} to {customers.to ?? 0} of{' '}
+                {customers.total} results
                 <div className="flex gap-2">
                     <button
                         className="ka-btn"
-                        disabled={!page}
-                        onClick={() => go(page - 1)}
+                        disabled={page <= 1}
+                        onClick={() => visit({ page: page - 1 })}
                     >
                         <ChevronLeft />
                         Previous
                     </button>
                     <button
                         className="ka-btn"
-                        disabled={offset + 10 >= filtered.length}
-                        onClick={() => go(page + 1)}
+                        disabled={page >= customers.last_page}
+                        onClick={() => visit({ page: page + 1 })}
                     >
                         Next
                         <ChevronRight />
@@ -265,48 +305,11 @@ export default function Customers() {
                 </div>
             </div>
             {adding && (
-                <Modal title="Add Customer" close={() => add(false)}>
-                    <p>Fill in the details below to create a new customer.</p>
-                    <form
-                        className="grid gap-4"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            const d = new FormData(e.currentTarget);
-                            set([
-                                {
-                                    id: rows.length,
-                                    name: String(d.get('name')),
-                                    phone: String(d.get('phone')),
-                                    email: String(d.get('email')),
-                                    orders: 0,
-                                    spent: 0,
-                                    last: '—',
-                                    active: true,
-                                },
-                                ...rows,
-                            ]);
-                            go(0);
-                            by('All');
-                            search('');
-                            sort({ key: 'id', dir: -1 });
-                            add(false);
-                        }}
-                    >
-                        {['name', 'email', 'phone'].map((k) => (
-                            <label key={k} className="grid gap-2 capitalize">
-                                {k}
-                                <input
-                                    className="ka-input"
-                                    name={k}
-                                    type={k === 'email' ? 'email' : 'text'}
-                                    required
-                                    pattern=".*\S.*"
-                                />
-                            </label>
-                        ))}
-                        <button className="ka-btn primary">Add Customer</button>
-                    </form>
-                </Modal>
+                <CustomerForm
+                    close={() => {
+                        add(false);
+                    }}
+                />
             )}
         </>
     );

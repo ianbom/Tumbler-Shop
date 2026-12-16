@@ -23,6 +23,19 @@ function validationVariantPayload(array $attributes): array
     return ['weight' => 500, 'length' => 10, 'width' => 10, 'height' => 10, ...$attributes];
 }
 
+it('generates unique product URLs without reusing deleted slugs or breaking links on edit', function () {
+    $data = ['name' => 'Tumbler Flip Urban', 'status' => 'draft'];
+    $this->post(route('admin.products.store'), $data)->assertSessionHasNoErrors();
+    $first = Product::sole();
+    expect($first->slug)->toBe('tumbler-flip-urban');
+    $first->delete();
+    $this->post(route('admin.products.store'), $data)->assertSessionHasNoErrors();
+    $second = Product::sole();
+    expect($second->slug)->toBe('tumbler-flip-urban-2');
+    $this->put(route('admin.products.update', $second), [...$data, 'name' => 'New name'])->assertSessionHasNoErrors();
+    expect($second->refresh()->slug)->toBe('tumbler-flip-urban-2');
+});
+
 it('explains invalid product and variant fields in Indonesian for create and edit', function (bool $edit) {
     $payload = [...validationProductPayload(), 'name' => '', 'variants' => array_map('validationVariantPayload', [['sku' => 'VALIDATION-A', 'stock' => -1, 'regular_price' => 100000, 'sale_price' => 200000], ['sku' => 'VALIDATION-B', 'stock' => 'wrong']])];
     $product = $edit ? Product::query()->create(validationProductPayload()) : null;

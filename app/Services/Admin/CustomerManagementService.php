@@ -7,60 +7,60 @@ use Illuminate\Http\Request;
 
 class CustomerManagementService
 {
-    use ResolvesAdminPagination;
-
     public function indexData(Request $request): array
     {
-        $filters = [
-            'search' => $request->string('search')->toString(),
-            'is_active' => $request->string('is_active')->toString(),
-            'date_from' => $request->string('date_from')->toString(),
-            'date_to' => $request->string('date_to')->toString(),
-            'spent_min' => $request->string('spent_min')->toString(),
-            'spent_max' => $request->string('spent_max')->toString(),
-        ];
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'filter' => 'sometimes|in:All,Active,Inactive',
+            'sort' => 'sometimes|in:id,name,phone,orders,spent,last',
+            'direction' => 'sometimes|in:asc,desc',
+            'page' => 'sometimes|integer|min:1|max:10000000',
+        ]) + ['search' => null, 'filter' => 'All', 'sort' => 'id', 'direction' => 'desc'];
+        $columns = ['id' => 'id', 'name' => 'name', 'phone' => 'phone', 'orders' => 'orders_count', 'spent' => 'total_spent', 'last' => 'last_order_at'];
+        $customers = User::where('role', 'customer');
+        $counts = (clone $customers)->selectRaw('count(*) as total, sum(case when is_active = ? then 1 else 0 end) as active, sum(case when created_at >= ? then 1 else 0 end) as recent', [true, today()->subDays(29)])->first();
 
         return [
-            'customers' => User::query()
-                ->where('role', 'customer')
-                ->withCount(['orders', 'addresses'])
-                ->withSum(['orders as total_spent' => fn ($query) => $query->where('payment_status', 'paid')], 'grand_total')
-                ->when($filters['search'] !== '', fn ($query) => $query->where(fn ($query) => $query
-                    ->where('name', 'like', "%{$filters['search']}%")
-                    ->orWhere('email', 'like', "%{$filters['search']}%")
-                    ->orWhere('phone', 'like', "%{$filters['search']}%")))
-                ->when($filters['is_active'] !== '', fn ($query) => $query->where('is_active', $filters['is_active'] === 'active'))
-                ->when($filters['date_from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $filters['date_from']))
-                ->when($filters['date_to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $filters['date_to']))
-                ->when($filters['spent_min'] !== '', fn ($query) => $query->havingRaw('coalesce(total_spent, 0) >= ?', [$filters['spent_min']]))
-                ->when($filters['spent_max'] !== '', fn ($query) => $query->havingRaw('coalesce(total_spent, 0) <= ?', [$filters['spent_max']]))
-                ->latest()
-                ->paginate($this->perPage($request))
-                ->withQueryString()
-                ->through(fn (User $customer): array => $this->row($customer)),
+            'stats' => [(int) $counts->total, (int) $counts->active, (int) $counts->recent],
             'filters' => $filters,
+            'customers' => $customers
+                ->select('id', 'name', 'phone', 'avatar_url', 'is_active')
+                ->withCount('orders')
+                ->withMax('orders as last_order_at', 'created_at')
+                ->withCasts(['last_order_at' => 'datetime'])
+                ->withSum(['orders as total_spent' => fn ($q) => $q->where('payment_status', 'paid')], 'grand_total')
+                ->when(filled($filters['search']), function ($query) use ($filters) {
+                    $term = '%'.$filters['search'].'%';
+                    $query->where(fn ($q) => $q->where('name', 'like', $term)
+                        ->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term));
+                })
+                ->when($filters['filter'] !== 'All', fn ($q) => $q->where('is_active', $filters['filter'] === 'Active'))
+                ->orderBy($columns[$filters['sort']], $filters['direction'])
+                ->orderByDesc('id')
+                ->paginate(10)->through(fn (User $customer) => $this->row($customer)),
         ];
     }
 
     public function detailData(User $customer): array
     {
-        $this->ensureCustomer($customer);
+        abort_unless($customer->role === 'customer', 404);
 
         $customer->load([
             'addresses' => fn ($query) => $query->latest(),
-            'orders' => fn ($query) => $query->latest()->limit(20),
+            'orders' => fn ($query) => $query->latest()->latest('id')->limit(20),
             'wishlists.product.primaryImage',
             'customerNotifications' => fn ($query) => $query->latest()->limit(20),
-        ])->loadCount(['orders', 'addresses', 'wishlists', 'customerNotifications'])
+        ])->loadCount(['orders', 'orders as paid_orders' => fn ($q) => $q->where('payment_status', 'paid')])
             ->loadSum(['orders as total_spent' => fn ($query) => $query->where('payment_status', 'paid')], 'grand_total');
 
         return [
             'customer' => [
                 ...$this->row($customer),
-                'addresses_count' => $customer->addresses_count,
-                'wishlists_count' => $customer->wishlists_count,
-                'notifications_count' => $customer->customer_notifications_count,
-                'last_order_at' => $customer->orders->first()?->created_at?->toDateTimeString(),
+                'email' => $customer->email,
+                'google_linked' => filled($customer->google_id),
+                'registered_at' => $customer->created_at?->toFormattedDateString(),
+                'paid_orders' => $customer->paid_orders,
+                'last' => $customer->orders->first()?->created_at?->toFormattedDateString(),
                 'addresses' => $customer->addresses->map(fn ($address): array => [
                     'id' => $address->id,
                     'label' => $address->label,
@@ -100,30 +100,17 @@ class CustomerManagementService
         ];
     }
 
-    public function toggleActive(User $customer): void
-    {
-        $this->ensureCustomer($customer);
-        $customer->forceFill(['is_active' => ! $customer->is_active])->save();
-    }
-
-    private function ensureCustomer(User $customer): void
-    {
-        abort_unless($customer->role === 'customer', 404);
-    }
-
     private function row(User $customer): array
     {
         return [
             'id' => $customer->id,
             'name' => $customer->name,
-            'email' => $customer->email,
             'phone' => $customer->phone,
             'avatar_url' => $customer->avatar_url,
-            'is_active' => $customer->is_active,
-            'orders_count' => $customer->orders_count ?? 0,
-            'addresses_count' => $customer->addresses_count ?? 0,
-            'total_spent' => $customer->total_spent ?? 0,
-            'registered_at' => $customer->created_at?->toFormattedDateString(),
+            'active' => $customer->is_active,
+            'orders_count' => $customer->orders_count,
+            'spent' => (float) $customer->total_spent,
+            'last' => $customer->last_order_at?->toFormattedDateString(),
         ];
     }
 }

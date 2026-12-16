@@ -13,11 +13,11 @@ import {
     ExportButton,
     money,
     Overview,
-    SearchBox,
     Stars,
     useProducts,
 } from '@/components/admin/products/catalog';
 import type { Product } from '@/components/admin/products/catalog';
+import { SearchBox } from '@/components/admin/shared';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { create } from '@/routes/admin/products';
@@ -30,7 +30,7 @@ const dateLabel = (s: string) =>
         year: 'numeric',
     });
 export default function Shop() {
-    const [items] = useProducts(),
+    const [products] = useProducts(),
         [query, search] = useState(''),
         [sort, sortBy] = useState('Top Rated'),
         [list, layout] = useState(false),
@@ -45,6 +45,7 @@ export default function Shop() {
         [dates, calendar] = useState(false),
         [from, setFrom] = useState('2026-11-19'),
         [to, setTo] = useState('2026-12-16');
+    const items = products.filter((p) => p.publication !== 'Archived');
     const result = items
         .filter(
             (p) =>
@@ -177,7 +178,7 @@ export default function Shop() {
                         onClick={() => calendar(true)}
                     >
                         <Calendar size={16} />
-                        <span className="hidden sm:inline">
+                        <span className="hidden font-normal sm:inline">
                             {dateLabel(from)} – {dateLabel(to)}
                         </span>
                     </button>
@@ -321,7 +322,7 @@ export default function Shop() {
                                                 <del className="text-muted-foreground">
                                                     {money(p.oldPrice)}
                                                 </del>
-                                                <span className="text-primary">
+                                                <span className="font-medium text-primary">
                                                     {Math.round(
                                                         100 *
                                                             (1 -

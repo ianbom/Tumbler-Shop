@@ -6,6 +6,19 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+    resolve: {
+        alias: [
+            {
+                find: /^leaflet$/,
+                replacement: 'leaflet/dist/leaflet-src.esm.js',
+            },
+        ],
+    },
+    server: {
+        watch: {
+            ignored: ['**/tumbler-shop', '**/tumbler-shop-*'],
+        },
+    },
     optimizeDeps: {
         exclude: ['leaflet', 'react-leaflet'],
     },

@@ -4,8 +4,11 @@ namespace App\Services\Admin;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProductImageService
 {
@@ -28,7 +31,7 @@ class ProductImageService
         foreach ($images as $index => $image) {
             $uploadedImage = $request->file("images.{$image['_index']}.image");
             $storedImageUrl = $uploadedImage
-                ? Storage::url($uploadedImage->storeAs($folder, $this->makeFilename($product, $index, $uploadedImage->getClientOriginalExtension()), 'public'))
+                ? $this->upload($uploadedImage, $folder, $this->makeFilename($product, $index, $uploadedImage->extension()), "images.{$image['_index']}.image")
                 : $this->normalizeStoredImageUrl($image['image_url'] ?? null);
 
             $payload = [
@@ -63,26 +66,34 @@ class ProductImageService
         }
     }
 
+    public function upload(UploadedFile $file, string $folder, string $name, string $field): string
+    {
+        $path = $file->storeAs($folder, $name, 'public');
+        if ($path === false) {
+            throw ValidationException::withMessages([$field => 'Could not save the image.']);
+        }
+
+        return Storage::url($path);
+    }
+
     public function deleteStoredImage(?string $imageUrl): void
     {
         if (! $this->hasStoredImageUrl($imageUrl)) {
             return;
         }
 
-        // Handle full URLs: http://...../storage/products/...
-        if (str_contains($imageUrl, '/storage/')) {
-            $path = Str::after($imageUrl, '/storage/');
-            Storage::disk('public')->delete($path);
+        $path = Str::after($imageUrl, '/storage/');
+        if (! Str::startsWith($path, 'product/') || str_contains($path, '..')) {
             return;
         }
-
-        // Handle relative paths: storage/products/... or products/...
-        $path = ltrim($imageUrl, '/');
-        if (Str::startsWith($path, 'storage/')) {
-            $path = Str::after($path, 'storage/');
-        }
-
-        Storage::disk('public')->delete($path);
+        DB::afterCommit(function () use ($path): void {
+            $url = '/storage/'.$path;
+            if (! DB::table('product_images')->where('image_url', $url)->exists()
+                && ! DB::table('product_variants')->where('image_url', $url)->exists()
+                && ! DB::table('order_items')->where('product_image_url', $url)->exists()) {
+                Storage::disk('public')->delete($path);
+            }
+        });
     }
 
     private function hasStoredImageUrl(?string $imageUrl): bool

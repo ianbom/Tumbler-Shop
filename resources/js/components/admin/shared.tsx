@@ -76,10 +76,12 @@ export function Modal({
     title,
     close,
     children,
+    wide = false,
 }: {
     title: string;
     close: () => void;
     children: ReactNode;
+    wide?: boolean;
 }) {
     return (
         <Dialog.Root
@@ -93,6 +95,7 @@ export function Modal({
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
                 <Dialog.Content
+                    style={wide ? { width: 'min(1100px,94vw)' } : undefined}
                     aria-describedby={undefined}
                     className="ka fixed top-1/2 left-1/2 z-[60] grid max-h-[90dvh] w-[min(460px,94vw)] -translate-1/2 gap-4 overflow-auto rounded-[26px] bg-white p-6"
                 >
@@ -132,6 +135,36 @@ export function Tabs({
         </div>
     );
 }
+export function SearchBox({
+    value,
+    set,
+    placeholder = 'Search',
+    wide = false,
+}: {
+    value: string;
+    set: (s: string) => void;
+    placeholder?: string;
+    wide?: boolean;
+}) {
+    return (
+        <label
+            className={
+                'flex h-9 max-w-full items-center gap-2 rounded-full bg-muted px-3 text-muted-foreground ' +
+                (wide ? 'w-80' : 'w-50')
+            }
+        >
+            <Search size={16} />
+            <input
+                type="search"
+                aria-label={placeholder}
+                placeholder={placeholder}
+                className="min-w-0 flex-1 bg-transparent outline-none"
+                value={value}
+                onChange={(e) => set(e.target.value)}
+            />
+        </label>
+    );
+}
 export function Find({
     value,
     onChange,
@@ -155,6 +188,37 @@ export function Find({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
+        </label>
+    );
+}
+
+export const money = (value: number | string | null) =>
+    new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 0,
+    }).format(Number(value ?? 0));
+export const title = (s: string) =>
+    s.replaceAll('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+export function Field({
+    label,
+    error,
+    children,
+}: {
+    label: string;
+    error?: string;
+    children: ReactNode;
+}) {
+    return (
+        <label className="grid min-w-0 gap-1.5">
+            <span className="font-medium">{label}</span>
+            {children}
+            {error && (
+                <span role="alert" className="text-sm text-primary">
+                    {error}
+                </span>
+            )}
         </label>
     );
 }

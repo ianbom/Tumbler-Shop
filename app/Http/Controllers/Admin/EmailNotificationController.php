@@ -16,13 +16,26 @@ class EmailNotificationController extends Controller
 
     public function index(Request $request): Response
     {
-        $search = $request->string('search')->trim()->toString();
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:254',
+            'availability' => 'nullable|in:active,inactive',
+            'sort' => 'sometimes|in:email,is_active,created_at,updated_at',
+            'direction' => 'sometimes|in:asc,desc',
+            'page' => 'sometimes|integer|min:1|max:10000000',
+            'per_page' => 'sometimes|integer|in:5,10,20,50',
+        ]);
+        $search = $filters['search'] ?? '';
+        $availability = $filters['availability'] ?? '';
+        $sort = $filters['sort'] ?? 'created_at';
+        $direction = $filters['direction'] ?? 'desc';
 
         return inertia('admin/email-notifications/index', [
             'recipients' => EmailNotification::query()
                 ->when($search !== '', fn ($query) => $query->where('email', 'like', "%{$search}%"))
-                ->latest('id')->paginate($this->perPage($request))->withQueryString(),
-            'filters' => ['search' => $search],
+                ->when($availability !== '', fn ($query) => $query->where('is_active', $availability === 'active'))
+                ->orderBy($sort, $direction)->latest('id')
+                ->paginate($this->catalogPerPage($request))->withQueryString(),
+            'filters' => compact('search', 'availability', 'sort', 'direction'),
         ]);
     }
 
@@ -38,9 +51,9 @@ class EmailNotificationController extends Controller
         return to_route('admin.email-notifications.index')->with('success', 'Penerima email berhasil ditambahkan.');
     }
 
-    public function edit(EmailNotification $emailNotification): Response
+    public function edit(Request $request, EmailNotification $emailNotification): Response
     {
-        return inertia('admin/email-notifications/form', ['recipient' => $emailNotification]);
+        return $this->index($request)->with('recipient', $emailNotification);
     }
 
     public function update(EmailNotificationRequest $request, EmailNotification $emailNotification): RedirectResponse

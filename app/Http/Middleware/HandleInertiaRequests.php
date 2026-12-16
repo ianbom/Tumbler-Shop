@@ -42,7 +42,10 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         if ($request->routeIs('admin.*')) {
-            return parent::share($request);
+            return [
+                ...parent::share($request),
+                'adminUser' => $request->user()?->only('name', 'avatar_url'),
+            ];
         }
 
         return [

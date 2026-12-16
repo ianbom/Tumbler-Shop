@@ -16,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -143,6 +144,9 @@ it('retries a failed DOKU checkout with a new key without losing the cart or dou
             'payment' => ['url' => 'https://sandbox.doku.com/checkout-link-v2/retry', 'expired_date' => now()->addMinutes(30)->setTimezone('Asia/Jakarta')->format('YmdHis')],
         ]]);
     });
+    $variant = Cart::sole()->items()->first()->variant;
+    DB::table('variant_costs')->insert(['variant_id' => $variant->id, 'cost' => 12000]);
+    $variant->product->flashSale()->create();
     $rate = $this->actingAs($customer)->postJson(route('checkout.shipping-rates'), ['customer_address_id' => $address->id])->assertOk()->json('rates.0');
     $this->postJson(route('checkout.shipping-rate'), ['shipping_rate_id' => $rate['id']])->assertOk();
     $payload = ['customer_address_id' => $address->id, 'shipping_rate_id' => $rate['id'], 'idempotency_key' => (string) Str::uuid(), 'payment_method' => 'qris', 'no_return_refund_agreed' => true];
@@ -150,6 +154,11 @@ it('retries a failed DOKU checkout with a new key without losing the cart or dou
     $this->postJson(route('checkout.place-order'), $payload)->assertUnprocessable();
     expect($attempts)->toBe(1)->and(Cart::query()->sole()->items()->count())->toBe(1);
     $this->postJson(route('checkout.place-order'), [...$payload, 'idempotency_key' => (string) Str::uuid()])->assertOk();
+
+    $item = Order::latest('id')->first()->items->first();
+    expect((float) $item->analytics_snapshot['cost'])->toBe(12000.0)
+        ->and($item->analytics_snapshot['flash'])->toBeTrue()
+        ->and($item->toArray())->not->toHaveKey('analytics_snapshot');
 
     expect($attempts)->toBe(2)
         ->and(Order::query()->count())->toBe(2)

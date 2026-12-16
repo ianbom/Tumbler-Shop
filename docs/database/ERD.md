@@ -1,6 +1,10 @@
 # ERD
 
-Model relasional setelah migrasi pada basis data kosong. Ada 35 tabel termasuk ledger Laravel, dan 28 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+Model relasional setelah migrasi pada basis data kosong. Ada 39 tabel termasuk ledger Laravel, dan 29 FK fisik. [Kamus data](DATA-DICTIONARY.md) memuat setiap atribut, default, dan indeks. [Aturan database](DATABASE-RULES.md) memuat kondisi driver dan batas penggunaan dump historis.
+
+## Analytics
+
+`product_variants.id` mempunyai nol atau satu `variant_costs.variant_id`. Hubungan logis menghubungkan `store_events.visit_key` dengan `orders.visit_key`, `orders.campaign` dengan `campaign_spend.campaign` dan `flash_sale_history.product_id` dengan produk. [Kamus data Analytics](DATA-DICTIONARY.md#analytics).
 
 ## Ikhtisar modul
 

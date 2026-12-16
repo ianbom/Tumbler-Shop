@@ -1,48 +1,101 @@
-export const orders = [
-    'Apple MacBook Pro 14”',
-    'Sony WH-1000XM5 Headphones',
-    'Samsung Galaxy S24 Ultra',
-    'Nike Air Max 270',
-    'Apple Watch Series 9',
-    'iPad Pro 12.9” M2',
-    'Google Pixel Buds Pro',
-    'Dell UltraSharp 27” Monitor',
-    'Logitech MX Master 3S',
-    'Kindle Paperwhite 2024',
-].map((product, i) => ({
-    id: 'ORD' + String(i + 1).padStart(4, '0'),
-    product,
-    image: i,
-    date:
+export type OrderRow = {
+    key: number;
+    id: string;
+    product: string;
+    image: string | null;
+    date: string;
+    price: number;
+    amount: number;
+    status: string;
+};
+
+export type TimelineOrder = {
+    order_status: string;
+    payment_status: string;
+    shipping_status: string;
+    paid_at: string | null;
+    shipped_at: string | null;
+    delivered_at: string | null;
+    completed_at: string | null;
+    cancelled_at: string | null;
+    shipment_cancelled_at: string | null;
+    status_history: {
+        id: number;
+        status: string | null;
+        created_at: string;
+        reason: string | null;
+    }[];
+    trackings: { status: string; happened_at: string | null }[];
+};
+
+export function orderTimeline(order: TimelineOrder) {
+    const cancelled = ['cancelled', 'canceled'];
+    const orderCancelled = cancelled.includes(order.order_status);
+    const shipmentCancelled = cancelled.includes(order.shipping_status);
+    const cancellation = orderCancelled
+        ? 'Order'
+        : shipmentCancelled
+          ? 'Shipment'
+          : null;
+    const history = order.status_history.toReversed();
+    const tracking = order.trackings.toReversed();
+    const cancelledAt = orderCancelled
+        ? (order.cancelled_at ??
+          history.find((h) => cancelled.includes(h.status ?? ''))?.created_at)
+        : (order.shipment_cancelled_at ??
+          tracking.find((t) => cancelled.includes(t.status))?.happened_at);
+    const valid = (time: string | null) =>
+        !cancellation ||
+        !cancelledAt ||
+        !time ||
+        Date.parse(time) <= Date.parse(cancelledAt);
+    const stages = [
+        ['paid'],
         [
-            '01.10',
-            '30.09',
-            '25.09',
-            '25.09',
-            '20.09',
-            '19.09',
-            '18.09',
-            '11.09',
-            '10.09',
-            '09.09',
-        ][i] + '.2025',
-    price: [
-        1999.49, 349.5, 1199.99, 150, 429.5, 1099.55, 179.45, 599.75, 99,
-        149.99,
-    ][i],
-    amount: [1, 4, 2, 15, 2, 42, 2, 2, 3, 5][i],
-    status: [
-        'Delivered',
-        'Pending',
-        'Delivered',
-        'Delivered',
-        'Pending',
-        'Pending',
-        'Shipped',
-        'Shipped',
-        'Delivered',
-        'Pending',
-    ][i],
-    payment: [1, 4, 5, 9].includes(i) ? 'Unpaid' : 'Paid',
-}));
-export type Order = (typeof orders)[number];
+            'processing',
+            'ready_to_ship',
+            'shipment_created',
+            'creating',
+            'confirmed',
+            'allocated',
+        ],
+        ['shipped', 'picked', 'in_transit'],
+        ['delivered'],
+        ['completed'],
+    ];
+    const dates = [
+        order.paid_at,
+        null,
+        order.shipped_at,
+        order.delivered_at,
+        order.completed_at,
+    ];
+    let current = -1;
+    const times = stages.map((statuses, i) => {
+        const log = history.find(
+            (h) => statuses.includes(h.status ?? '') && valid(h.created_at),
+        );
+        const event = tracking.find(
+            (t) => statuses.includes(t.status) && valid(t.happened_at),
+        );
+        const time =
+            dates[i] && valid(dates[i])
+                ? dates[i]
+                : (log?.created_at ?? event?.happened_at);
+
+        if (
+            time ||
+            event ||
+            statuses.includes(order.order_status) ||
+            statuses.includes(order.shipping_status) ||
+            (i === 0 && order.payment_status === 'paid') ||
+            (i === 1 && shipmentCancelled)
+        ) {
+            current = i;
+        }
+
+        return time;
+    });
+
+    return { current, times, cancellation, cancelledAt };
+}

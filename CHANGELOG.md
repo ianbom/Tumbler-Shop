@@ -8,6 +8,10 @@ Riwayat Git lokal tidak memiliki tag rilis pada baseline `c36e930`. Bagian tangg
 
 ### Added
 
+- 2026-12-18 - BannerSeeder memuat delapan gambar public/banner dengan tujuan /list. Hero 16:9 hanya memakai banner aktif dan daftar admin tidak lagi menghitung KPI. Dua kali seeding lokal menghasilkan delapan baris. Sebelas tes Pest (658 asersi), tes carousel Node, TypeScript dan verifikasi Chrome pada 390 serta 1440 piksel lulus.
+
+- 2026-12-18 - Menu Banners dan modal buat serta edit untuk admin aktif. **Perubahan skema** menghapus `subtitle`, `button_text`, `image_mobile_url` dan `placement`. Semua banner aktif memakai satu gambar lintas layar. Rollback mengembalikan struktur kolom saja. Migrasi MySQL lokal, 10 tes Pest (574 asersi), tes carousel Node, ESLint, TypeScript dan alur unggah, edit serta tampilan beranda di Chrome dengan SQLite terisolasi lulus.
+
 - 2026-12-16 - Analytics admin mengganti data statis dengan sembilan tab laporan, perbandingan WIB, pemisahan demo/live, filter, CSV, peta, heatmap, RFM, perkiraan pengadaan dan analisis pemasaran. Migrasi menambahkan biaya, riwayat Flash Sale, aktivitas situs dan snapshot checkout. Data baru tidak mengisi transaksi historis secara retroaktif. Verifikasi lokal mencocokkan 295 pembayaran, 443 unit dan Rp74.410.000. Sembilan tab diuji di browser dengan respons Inertia simulasi berisi data lokal. Build, TypeScript, ESLint, Prettier dan Pint berkas terkait lulus. Dari 110 tes Pest, 106 lulus dan empat tes pengiriman memanggil rute arsip yang tidak terdaftar `admin.orders.shipments.store`.
 - 2026-12-16 - Slug produk otomatis di form admin dan tetap saat edit. SKU produk dan varian tetap manual. Sebanyak 23 tes Pest (173 asersi) dan pemeriksaan Chrome dengan data simulasi pada form buat dan edit lulus.
 

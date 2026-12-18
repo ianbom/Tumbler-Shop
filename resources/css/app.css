@@ -1801,7 +1801,7 @@ a.shop-product-action:hover {
 .shop-home-hero-media {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     border-radius: 20px;
     background: var(--shop-surface);
 }
@@ -1820,8 +1820,7 @@ a.shop-product-action:hover {
 }
 
 .shop-home-hero-media img {
-    object-fit: cover;
-    filter: brightness(0.93);
+    object-fit: contain;
 }
 
 .shop-home-hero-controls {
@@ -1878,12 +1877,6 @@ a.shop-product-action:hover {
     font: 650 clamp(40px, 6vw, 84px) / 1.02 var(--shop-heading);
     letter-spacing: -0.045em;
     overflow-wrap: anywhere;
-}
-
-.shop-home-hero-intro p {
-    max-width: 34ch;
-    color: #50444a;
-    font: 400 17px/1.58 var(--shop-font);
 }
 
 .shop-home-hero-actions {
@@ -2020,7 +2013,6 @@ a.shop-product-action:hover {
     }
 
     .shop-home-hero-media {
-        aspect-ratio: 64 / 27;
         border-radius: 28px;
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -90,6 +91,7 @@ Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('a
     Route::post('products/bulk', [AdminProductController::class, 'bulk'])->name('products.bulk');
     Route::resource('flash-sales', FlashSaleController::class)
         ->parameters(['flash-sales' => 'flashSale'])->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('banners', BannerController::class)->only(['index', 'store', 'update']);
     Route::resource('vouchers', VoucherController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update']);
     Route::get('product-variants', [ProductVariantController::class, 'index'])->name('product-variants.index');

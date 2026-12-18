@@ -31,10 +31,9 @@ class ProductBrowsingService
 
         return [
             'canRegister' => Features::enabled(Features::registration()),
-            'heroBanners' => fn () => $this->activeBanners('homepage')->get()->map(fn ($banner) => $this->bannerCard($banner))->toArray(),
+            'heroBanners' => fn () => Banner::query()->where('is_active', true)
+                ->orderBy('sort_order')->latest('id')->get(['id', 'title', 'image_desktop_url', 'button_url']),
             'heroFilters' => fn () => $this->heroFilters(),
-            'promoBanner' => fn () => $this->bannerCard($this->activeBanners('homepage')->skip(1)->first()),
-            'ctaBanner' => fn () => $this->bannerCard($this->activeBanners('cta')->first()),
             'wePresent' => fn () => $this->productsForSection('new_arrival', 5),
             'recentAdditions' => fn () => $this->productsForSection('new', 6),
             'flashSaleProducts' => fn () => $this->catalogProducts($request->user())
@@ -452,39 +451,13 @@ class ProductBrowsingService
             'sorts' => [
                 ['value' => 'latest', 'order' => 'desc', 'label' => 'Newest to Oldest'],
                 ['value' => 'latest', 'order' => 'asc', 'label' => 'Oldest to Newest'],
-                ['value' => 'name', 'order' => 'asc', 'label' => 'Name: A–Z'],
-                ['value' => 'name', 'order' => 'desc', 'label' => 'Name: Z–A'],
+                ['value' => 'name', 'order' => 'asc', 'label' => 'Name: Aâ€“Z'],
+                ['value' => 'name', 'order' => 'desc', 'label' => 'Name: Zâ€“A'],
                 ['value' => 'price', 'order' => 'asc', 'label' => 'Price: Low to High'],
                 ['value' => 'price', 'order' => 'desc', 'label' => 'Price: High to Low'],
                 ['value' => 'featured', 'order' => 'desc', 'label' => 'Featured'],
                 ['value' => 'best_seller', 'order' => 'desc', 'label' => 'Best Seller'],
             ],
-        ];
-    }
-
-    private function activeBanners(string $placement)
-    {
-        return Banner::query()
-            ->where('is_active', true)
-            ->where('placement', $placement)
-            ->orderBy('sort_order')
-            ->orderByDesc('created_at');
-    }
-
-    private function bannerCard(?Banner $banner): ?array
-    {
-        if (! $banner) {
-            return null;
-        }
-
-        return [
-            'id' => $banner->id,
-            'title' => $banner->title,
-            'subtitle' => $banner->subtitle,
-            'image_desktop_url' => $banner->image_desktop_url,
-            'image_mobile_url' => $banner->image_mobile_url,
-            'button_text' => $banner->button_text,
-            'button_url' => $banner->button_url,
         ];
     }
 

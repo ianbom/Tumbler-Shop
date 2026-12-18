@@ -52,6 +52,7 @@ export default function CatalogList({
         | 'Variants'
         | 'Categories'
         | 'Recipients'
+        | 'Banners'
         | 'Vouchers'
         | 'Flash Sales';
     url: string;

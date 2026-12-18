@@ -2,13 +2,13 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Boxes,
     ChartNoAxesColumn,
+    Images,
     LayoutDashboard,
     LayoutGrid,
     MailCheck,
     Package,
     PanelLeft,
     ShoppingCart,
-    SlidersHorizontal,
     TicketPercent,
     Users,
     Zap,
@@ -40,6 +40,7 @@ const groups = {
         ['Categories', LayoutGrid, admin.categories.index.url()],
     ],
     Configuration: [
+        ['Banners', Images, admin.banners.index.url()],
         [
             'Email Notifications',
             MailCheck,

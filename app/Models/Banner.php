@@ -7,12 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
     'title',
-    'subtitle',
     'image_desktop_url',
-    'image_mobile_url',
-    'button_text',
     'button_url',
-    'placement',
     'sort_order',
     'is_active',
 ])]

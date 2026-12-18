@@ -1,0 +1,1 @@
+import{t as e}from"./product-form-DxXHpyut.js";export{e as default};

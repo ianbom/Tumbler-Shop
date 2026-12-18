@@ -22,10 +22,7 @@ import { contact, home, list } from '@/routes';
 type Banner = {
     id: number;
     title: string;
-    subtitle: string | null;
-    image_desktop_url: string | null;
-    image_mobile_url: string | null;
-    button_text: string | null;
+    image_desktop_url: string;
     button_url: string | null;
 };
 
@@ -43,7 +40,7 @@ type HomeSort = {
 };
 
 type Props = {
-    heroBanners: (Banner | null)[];
+    heroBanners: Banner[];
     heroFilters: HeroFilters;
     flashSaleProducts: ProductCard[];
     mostLoved: (Omit<ProductCard, 'title'> & { name: string })[];
@@ -57,27 +54,6 @@ type HeroFilters = {
     sizes: string[];
     colors: { name: string; hex: string }[];
 };
-
-const defaultBanner: Banner = {
-    id: 0,
-    title: 'Temukan tumbler untuk rutinitasmu',
-    subtitle: 'Jelajahi model, warna, dan kapasitas dalam katalog demo.',
-    image_desktop_url: '/img/tumbler/hero.webp',
-    image_mobile_url: '/img/tumbler/site/hero-mobile.webp',
-    button_text: null,
-    button_url: null,
-};
-
-const extraHeroPhotos = [
-    {
-        url: '/img/tumbler/site/collection-daily.webp',
-        alt: 'Botol minum untuk sehari-hari',
-    },
-    {
-        url: '/img/tumbler/site/collection-travel.webp',
-        alt: 'Termos untuk perjalanan',
-    },
-];
 
 const sorts = [
     { label: 'Terbaru', sort: 'latest', order: 'desc' },
@@ -113,51 +89,17 @@ function Hero({
     contactHref,
     filters,
 }: {
-    banners: (Banner | null)[];
+    banners: Banner[];
     contactHref: string;
     filters: HeroFilters;
 }) {
-    const slides: (Banner & { imageAlt?: string })[] = banners.filter(
-        (banner): banner is Banner =>
-            Boolean(banner?.image_desktop_url || banner?.image_mobile_url),
-    );
-
-    if (slides.length === 0) {
-        slides.push(defaultBanner);
-    }
-
-    if (slides.length === 1) {
-        const primary = slides[0];
-
-        for (const { url, alt } of extraHeroPhotos) {
-            if (
-                url !== primary.image_desktop_url &&
-                url !== primary.image_mobile_url
-            ) {
-                slides.push({
-                    ...primary,
-                    image_desktop_url: url,
-                    image_mobile_url: null,
-                    imageAlt: alt,
-                });
-            }
-        }
-    }
-
-    const total = slides.length;
+    const total = banners.length;
     const [index, setIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const [paused, setPaused] = useState(false);
     const [size, setSize] = useState('');
     const [color, setColor] = useState('');
-    const banner = slides[index % total];
-    const href =
-        banner.button_url &&
-        /^(?:\/(?![/\\])|https?:\/\/)/i.test(banner.button_url)
-            ? banner.button_url
-            : list.url();
-
     useEffect(() => {
         if (
             total < 2 ||
@@ -177,6 +119,17 @@ function Hero({
         return () => window.clearInterval(timer);
     }, [total, paused, hovered, focused]);
 
+    if (!total) {
+        return null;
+    }
+
+    const banner = banners[index % total];
+    const href =
+        banner.button_url &&
+        /^(?:\/(?![/\\])|https?:\/\/)/i.test(banner.button_url)
+            ? banner.button_url
+            : list.url();
+
     return (
         <section
             className="shop-home-hero max-md:flex max-md:flex-col"
@@ -193,13 +146,12 @@ function Hero({
             <div className="shop-home-hero-caption">
                 <h1 id="home-hero-title">{banner.title}</h1>
                 <div className="shop-home-hero-intro">
-                    <p>{banner.subtitle || defaultBanner.subtitle}</p>
                     <div className="shop-home-hero-actions">
                         <HomeLink
                             href={href}
                             className="shop-home-hero-catalog"
                         >
-                            {banner.button_text || 'Lihat katalog'}
+                            Lihat katalog
                         </HomeLink>
                         <HomeLink
                             href={contactHref}
@@ -214,20 +166,9 @@ function Hero({
             <div className="shop-home-hero-media max-md:order-first max-md:mb-6">
                 <HomeLink href={href} className="shop-home-hero-link">
                     <picture>
-                        {banner.image_mobile_url && (
-                            <source
-                                media="(max-width: 767px)"
-                                srcSet={banner.image_mobile_url}
-                            />
-                        )}
                         <img
-                            src={
-                                banner.image_desktop_url ??
-                                banner.image_mobile_url ??
-                                defaultBanner.image_desktop_url ??
-                                undefined
-                            }
-                            alt={banner.imageAlt ?? banner.title}
+                            src={banner.image_desktop_url}
+                            alt={banner.title}
                             fetchPriority={index === 0 ? 'high' : undefined}
                         />
                     </picture>

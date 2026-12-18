@@ -69,10 +69,10 @@ it('seeds the Tumbler catalog, content, and local test accounts', function () {
     }
 
     $images = $categoryImages->values()
-        ->merge(Banner::pluck('image_desktop_url'))->merge(Banner::pluck('image_mobile_url'));
+        ->merge(Banner::pluck('image_desktop_url'));
 
     foreach ($images as $image) {
-        expect(is_file(public_path(ltrim($image, '/'))))->toBeTrue();
+        expect(is_file(public_path(rawurldecode(ltrim($image, '/')))))->toBeTrue();
     }
 });
 
@@ -102,7 +102,7 @@ it('preserves edits, stock and reservations when rerun', function () {
     $customPhoto = $customProduct->primaryImage()->firstOrFail();
     $user = User::where('role', 'admin')->firstOrFail();
     $setting = SiteSetting::where('key', 'store_name')->firstOrFail();
-    $banner = Banner::where('placement', 'homepage')->firstOrFail();
+    $banner = Banner::firstOrFail();
     $category = Category::where('slug', 'tumbler-sedotan')->sole();
     $customCategory = Category::where('slug', 'tumbler-termos')->sole();
     $deletedImage = $product->images()->where('is_primary', false)->firstOrFail();
@@ -114,7 +114,7 @@ it('preserves edits, stock and reservations when rerun', function () {
     $customPhoto->update(['image_url' => '/storage/admin-travel.webp']);
     $user->update(['password' => 'changed-password-test']);
     $setting->update(['value' => 'Nama toko dari admin']);
-    $banner->update(['title' => 'Banner dari admin', 'image_desktop_url' => '/storage/admin-banner.webp', 'image_mobile_url' => '/img/tumbler/hero.webp']);
+    $banner->update(['title' => 'Banner dari admin', 'image_desktop_url' => '/storage/admin-banner.webp']);
     $category->update(['image_url' => null]);
     $customCategory->update(['image_url' => '/storage/admin-category.webp']);
     $deletedImage->update(['image_url' => '/img/tumbler/harian-pink.webp']);
@@ -140,7 +140,6 @@ it('preserves edits, stock and reservations when rerun', function () {
         ->and($setting->refresh()->value)->toBe('Kenkay Drinkware')
         ->and($banner->refresh()->title)->toBe('Banner dari admin')
         ->and($banner->image_desktop_url)->toBe('/storage/admin-banner.webp')
-        ->and($banner->image_mobile_url)->toBe('/img/tumbler/site/hero-mobile.webp')
         ->and($category->refresh()->image_url)->toBe('/img/tumbler/categories/tumbler-sedotan.webp')
         ->and($customCategory->refresh()->image_url)->toBe('/storage/admin-category.webp')
         ->and($deletedImage->refresh()->trashed())->toBeTrue()

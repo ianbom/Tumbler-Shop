@@ -561,24 +561,20 @@ PK `(id)`, INDEX `(event_type)`, INDEX `(biteship_order_id)`, INDEX `(biteship_t
 
 ### `banners`
 
-Materi promosi visual dan tujuan tombol. [Migrasi 2026-04-30 000021](../../database/migrations/2026_04_30_000021_create_banners_table.php) · [BannerRequest](../../app/Http/Requests/Admin/BannerRequest.php)
+Banner beranda dan tujuan tombol. [Migrasi penyederhanaan](../../database/migrations/2026_12_18_000001_simplify_banners.php) [Migrasi 2026-04-30 000021](../../database/migrations/2026_04_30_000021_create_banners_table.php) · [BannerRequest](../../app/Http/Requests/Admin/BannerRequest.php)
 
 | Kolom | Tipe deklaratif | NULL | Default | Fungsi |
 |---|---|---|---|---|
 | `id` | `bigint unsigned` | Tidak | — | Identitas baris. Bertambah otomatis. |
 | `title` | `varchar(180)` | Tidak | — | Judul yang ditampilkan. |
-| `subtitle` | `varchar(255)` | Ya | — | Subjudul materi promosi. |
-| `image_desktop_url` | `text` | Tidak | — | URL gambar banner desktop. |
-| `image_mobile_url` | `text` | Ya | — | URL gambar banner seluler bila tersedia. |
-| `button_text` | `varchar(100)` | Ya | — | Teks tombol banner. |
+| `image_desktop_url` | `text` | Tidak | — | URL gambar banner untuk desktop dan ponsel. |
 | `button_url` | `text` | Ya | — | Tujuan tombol banner. |
-| `placement` | `varchar(100)` | Tidak | `'homepage'` | Lokasi penempatan banner, default homepage. |
 | `sort_order` | `integer` | Tidak | `0` | Urutan tampilan. |
 | `is_active` | `boolean` | Tidak | `true` | Penanda entri aktif. |
 | `created_at` | `timestamp` | Ya | — | Waktu pembuatan baris. |
 | `updated_at` | `timestamp` | Ya | — | Waktu pembaruan terakhir baris. |
 
-PK `(id)`, INDEX `(placement, is_active, sort_order)`.
+PK `(id)`, INDEX `(is_active, sort_order)`.
 
 ### `pages`
 

@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class BannerRequest extends FormRequest
 {
@@ -21,13 +20,9 @@ class BannerRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:180'],
-            'subtitle' => ['nullable', 'string', 'max:255'],
-            'image_desktop' => [$banner ? 'nullable' : 'required', 'file', 'image', 'max:4096'],
-            'image_mobile' => ['nullable', 'file', 'image', 'max:2048'],
-            'button_text' => ['nullable', 'string', 'max:100'],
-            'button_url' => ['nullable', 'string', 'max:255'],
-            'placement' => ['required', Rule::in(['homepage', 'promo', 'cta'])],
-            'sort_order' => ['required', 'integer', 'min:0'],
+            'image_desktop' => [$banner ? 'nullable' : 'required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'button_url' => ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?![/\\\\])[^\\s\\\\]*|https?://[^/\\s\\\\]+[^\\s\\\\]*)$~i'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

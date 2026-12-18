@@ -118,8 +118,8 @@ class AdminPageController extends Controller
             'title' => 'Banners',
             'group' => 'Content Management',
             'table' => 'banners',
-            'description' => 'Manage homepage and campaign banner placements.',
-            'columns' => ['title', 'placement', 'sort_order', 'is_active'],
+            'description' => 'Manage homepage banners.',
+            'columns' => ['title', 'button_url', 'sort_order', 'is_active'],
         ],
         'pages' => [
             'title' => 'Pages',
@@ -482,7 +482,7 @@ class AdminPageController extends Controller
 
     private function searchableColumns(string $table): array
     {
-        return collect(['name', 'title', 'slug', 'code', 'key', 'type', 'placement'])
+        return collect(['name', 'title', 'slug', 'code', 'key', 'type'])
             ->filter(fn (string $column): bool => $this->hasColumn($table, $column))
             ->values()
             ->all();

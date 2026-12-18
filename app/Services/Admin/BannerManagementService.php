@@ -2,99 +2,66 @@
 
 namespace App\Services\Admin;
 
+use App\Http\Requests\Admin\BannerRequest;
 use App\Models\Banner;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class BannerManagementService
 {
     use ResolvesAdminPagination;
-    use StoresUploadedFiles;
 
     public function indexData(Request $request): array
     {
-        $filters = [
-            'search' => $request->string('search')->toString(),
-            'placement' => $request->string('placement')->toString(),
-            'is_active' => $request->string('is_active')->toString(),
-        ];
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:180',
+            'availability' => 'nullable|in:active,inactive',
+            'sort' => 'sometimes|in:title,button_url,sort_order,is_active,created_at',
+            'direction' => 'sometimes|in:asc,desc',
+        ]);
+        $filters['search'] ??= '';
+        $filters['availability'] ??= '';
+        $filters += ['sort' => 'sort_order', 'direction' => 'asc'];
 
         return [
-            'banners' => Banner::query()
-                ->when($filters['search'] !== '', fn ($query) => $query->where(fn ($query) => $query
-                    ->where('title', 'like', "%{$filters['search']}%")
-                    ->orWhere('subtitle', 'like', "%{$filters['search']}%")))
-                ->when($filters['placement'] !== '', fn ($query) => $query->where('placement', $filters['placement']))
-                ->when($filters['is_active'] !== '', fn ($query) => $query->where('is_active', $filters['is_active'] === 'active'))
-                ->orderBy('sort_order')
-                ->latest()
-                ->paginate($this->perPage($request))
-                ->withQueryString()
-                ->through(fn (Banner $banner): array => $this->row($banner)),
             'filters' => $filters,
-            'placements' => $this->placements(),
+            'banners' => Banner::query()
+                ->when($filters['search'] !== '', fn ($q) => $q->where('title', 'like', "%{$filters['search']}%"))
+                ->when($filters['availability'] !== '', fn ($q) => $q->where('is_active', $filters['availability'] === 'active'))
+                ->orderBy($filters['sort'], $filters['direction'])->latest('id')
+                ->paginate($this->catalogPerPage($request))->withQueryString(),
         ];
     }
 
-    public function create(Request $request): Banner
+    public function save(Banner $banner, BannerRequest $request): void
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active', true);
-        unset($data['image_desktop'], $data['image_mobile']);
+        $banner->fill($request->safe()->except('image_desktop'));
+        $file = $request->file('image_desktop');
+        if (! $file) {
+            $banner->save();
 
-        $data['image_desktop_url'] = $this->storePublicFile($request->file('image_desktop'), 'images/banners');
-
-        if ($request->hasFile('image_mobile')) {
-            $data['image_mobile_url'] = $this->storePublicFile($request->file('image_mobile'), 'images/banners');
+            return;
         }
 
-        return Banner::query()->create($data);
-    }
+        $previous = $banner->image_desktop_url;
+        $path = $file->store('images/banners', 'public');
+        if (! $path) {
+            throw ValidationException::withMessages(['image_desktop' => 'Image upload failed. Please try again.']);
+        }
+        $banner->image_desktop_url = '/storage/'.$path;
+        try {
+            $banner->save();
+        } catch (Throwable $error) {
+            Storage::disk('public')->delete($path);
 
-    public function update(Banner $banner, Request $request): void
-    {
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active');
-        unset($data['image_desktop'], $data['image_mobile']);
-
-        if ($request->hasFile('image_desktop')) {
-            $this->deletePublicFile($banner->image_desktop_url);
-            $data['image_desktop_url'] = $this->storePublicFile($request->file('image_desktop'), 'images/banners');
+            throw $error;
         }
 
-        if ($request->hasFile('image_mobile')) {
-            $this->deletePublicFile($banner->image_mobile_url);
-            $data['image_mobile_url'] = $this->storePublicFile($request->file('image_mobile'), 'images/banners');
+        if ($previous && preg_match('~^/storage/images/banners/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$~', $previous)
+            && ! Banner::where('image_desktop_url', $previous)->exists()) {
+            Storage::disk('public')->delete(substr($previous, strlen('/storage/')));
         }
-
-        $banner->update($data);
-    }
-
-    public function delete(Banner $banner): void
-    {
-        $this->deletePublicFile($banner->image_desktop_url);
-        $this->deletePublicFile($banner->image_mobile_url);
-        $banner->delete();
-    }
-
-    public function row(Banner $banner): array
-    {
-        return [
-            'id' => $banner->id,
-            'title' => $banner->title,
-            'subtitle' => $banner->subtitle,
-            'image_desktop_url' => $banner->image_desktop_url,
-            'image_mobile_url' => $banner->image_mobile_url,
-            'button_text' => $banner->button_text,
-            'button_url' => $banner->button_url,
-            'placement' => $banner->placement,
-            'sort_order' => $banner->sort_order,
-            'is_active' => $banner->is_active,
-            'created_at' => $banner->created_at?->toFormattedDateString(),
-        ];
-    }
-
-    public function placements(): array
-    {
-        return ['homepage', 'promo', 'cta'];
     }
 }
